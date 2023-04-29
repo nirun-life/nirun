@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ~ Copyright (c) 2021-2023 NSTDA
+  -->
+<odoo>
+    <record id="ni_medication_dispense_action" model="ir.actions.act_window">
+        <field name="name">Medications Dispense</field>
+        <field name="res_model">ni.medication.dispense</field>
+        <field name="view_mode">tree,form,calendar,pivot,graph,activity</field>
+        <field name="context">{'search_default_period_today': True}</field>
+    </record>
+    <record id="ni_medication_dispense_action_completed" model="ir.actions.act_window">
+        <field name="name">Medications dispense</field>
+        <field name="res_model">ni.medication.dispense</field>
+        <field name="view_mode">tree,form,calendar,pivot,graph,activity</field>
+        <field name="context">{'search_default_state_completed': True}</field>
+    </record>
+    <record id="ni_medication_dispense_view_search" model="ir.ui.view">
+        <field name="name">ni.medication.dispense.view.search</field>
+        <field name="model">ni.medication.dispense</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="medication_id" />
+                <field name="patient_id" />
+                <field name="encounter_id" />
+                <separator />
+                <filter
+                    name="occurrence_today"
+                    string="Today"
+                    domain="[('occurrence', '=', context_today().strftime('%Y-%m-%d'))]"
+                />
+                <filter name="occurrence" string="Occurrence" date="occurrence" />
+                <separator />
+                <filter
+                    name="at_morning"
+                    string="At morning"
+                    domain="[('dosage_when.code', 'in', ['WAKE', 'CM', 'ACM', 'PCM', 'MORN'])]"
+                />
+                <filter
+                    name="at_noon"
+                    string="At noon"
+                    domain="[('dosage_when.code', 'in', ['CD', 'ACD', 'PCD', 'AFT'])]"
+                />
+                <filter
+                    name="at_evening"
+                    string="At evening"
+                    domain="[('dosage_when.code', 'in', ['CV', 'ACV', 'PCV', 'EVE'])]"
+                />
+                <filter name="at_night" string="At night" domain="[('dosage_when.code', 'in', ['HS'])]" />
+                <separator />
+                <filter
+                    name="state_to_dispense"
+                    string="To Dispense"
+                    domain="[('state', 'in', ['preparation', 'in-progress', 'suspended'])]"
+                />
+                <filter name="state_dispensed" string="Dispensed" domain="[('state', '=', 'completed')]" />
+                <filter name="state_abort" string="Abort" domain="[('state', 'in', ['not-done', 'abort'])]" />
+                <separator />
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
+                <group string="Group by">
+                    <filter name="group_by_patient" string="Patient" context="{'group_by': 'patient_id'}" />
+                    <filter name="group_by_medication" string="Medication" context="{'group_by': 'medication_id'}" />
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="ni_medication_dispense_view_tree" model="ir.ui.view">
+        <field name="name">ni.medication.dispense.view.tree</field>
+        <field name="model">ni.medication.dispense</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state in ['preparation']" multi_edit="1">
+                <field name="company_id" invisible="1" />
+                <field name="patient_id" invisible="1" />
+                <field name="encounter_id" invisible="1" />
+                <field name="category_id" optional="hide" />
+                <field name="occurrence" optional="show" />
+                <field name="medication_id" />
+                <field name="dosage_id" optional="show" />
+                <field name="state" optional="hide" />
+                <field name="active" invisible="1" />
+                <control>
+                    <create string="Add dispense" context="{}" />
+                </control>
+            </tree>
+        </field>
+    </record>
+    <record id="ni_medication_dispense_view_form" model="ir.ui.view">
+        <field name="name">ni.medication.dispense.view.form</field>
+        <field name="model">ni.medication.dispense</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="id" invisible="True" />
+                <field name="active" invisible="True" />
+                <field name="state" invisible="1" />
+                <sheet>
+                    <field
+                        name="medication_image_1920"
+                        class="oe_avatar"
+                        options="{'preview_image': 'medication_image_128'}"
+                        widget="image"
+                    />
+                    <div class="oe_title">
+                        <label for="medication_id" />
+                        <h4>
+                            <field name="medication_id" class="w-100" nolabel="True" />
+                        </h4>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1" options="{'no_open': True}" />
+                            <field
+                                name="patient_id"
+                                invisible="context.get('default_patient_id')"
+                                options="{'no_open': True}"
+                            />
+                            <field
+                                name="encounter_id"
+                                invisible="context.get('default_encounter_id')"
+                                options="{'no_open': True}"
+                            />
+                            <field name="category_id" options="{'no_open': True}" />
+                        </group>
+                        <group>
+                            <field name="occurrence" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="detail" string="Detail">
+                            <group>
+                                <group class="w-75" string="Dosage">
+                                    <label for="timing_id" />
+                                    <div class="o_row">
+                                        <field
+                                            name="timing_tmpl_id"
+                                            options="{'no_create':True, 'no_create_edit':True}"
+                                            attrs="{'invisible': [('timing_id', '!=', False)], 'required':[('timing_id', '=', False)]}"
+                                            placeholder="choose from..."
+                                        />
+                                        <span
+                                            class="oe_edit_only"
+                                            attrs="{'invisible': ['|', ('timing_id', '!=', False), ('timing_tmpl_id','!=', False)]}"
+                                        >
+                                            or
+                                        </span>
+                                        <field
+                                            name="timing_id"
+                                            domain="[('id', '=', False)]"
+                                            options="{'no_quick_create':True}"
+                                            attrs="{'invisible': [('timing_tmpl_id', '!=', False)], 'required':[('timing_tmpl_id', '=', False)]}"
+                                            placeholder="create new..."
+                                        />
+                                    </div>
+                                    <label for="dose" />
+                                    <div class="o_row">
+                                        <field name="dose" />
+                                        <field name="dose_unit_id" attrs="{'required': [('dose', '!=', 0 )]}" />
+                                    </div>
+                                    <field
+                                        name="additional_ids"
+                                        widget="many2many_tags"
+                                        options="{'color_field': 'color'}"
+                                    />
+                                    <field name="method_id" />
+                                    <field name="route_id" />
+                                    <field name="site_id" />
+                                </group>
+                                <div class="w-25">
+                                    <separator string="Template" />
+                                    <field name="medication_dosage_ids" invisible="1" />
+                                    <field name="medication_dosage_count" invisible="1" />
+                                    <field name="medication_dose_unit_id" invisible="1" />
+                                    <p
+                                        class="text-muted"
+                                        attrs="{'invisible': ['|',('medication_id', '=', False), ('medication_dosage_count', '>', 0)]}"
+                                    >
+                                        There is no template for this medication
+                                    </p>
+                                    <div class="o_row">
+                                        <field
+                                            name="dosage_tmpl_id"
+                                            context="{'show_text': True, 'show_additional':True}"
+                                            options="{'no_create':True}"
+                                            widget="radio"
+                                        />
+                                        <label
+                                            class="oe_edit_only"
+                                            for="dosage_id"
+                                            string="or"
+                                            attrs="{'invisible': ['|', '|',  ('medication_dosage_count', '=', 0), ('dosage_tmpl_id', '!=', False), ('dosage_id', '!=', False)]}"
+                                        />
+                                        <field
+                                            name="dosage_id"
+                                            domain="[('id', '=', False)]"
+                                            context="{'show_text': True, 'show_additional':True, 'default_dose_unit_id': medication_dose_unit_id}"
+                                            placeholder="create new..."
+                                            attrs="{'invisible': [('dosage_tmpl_id', '!=', False)]}"
+                                            options="{'no_quick_create':True, 'always_reload':True}"
+                                            invisible="1"
+                                        />
+                                    </div>
+                                </div>
+                            </group>
+                            <field name="text" placeholder="Describe more additional dosage here..." />
+                        </page>
+                        <page name="note" string="Note">
+                            <field name="note" placeholder="Further information about the dispense" />
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" groups="base.group_user" />
+                    <field name="message_ids" />
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="ni_medication_dispense_view_activity" model="ir.ui.view">
+        <field name="name">ni.medication.dispense.view.activity</field>
+        <field name="model">ni.medication.dispense</field>
+        <field name="arch" type="xml">
+            <activity string="Medication dispense">
+                <field name="patient_id" />
+                <templates>
+                    <div t-name="activity-box">
+                        <div>
+                            <field name="name" display="full" />
+                            <field
+                                name="patient_id"
+                                display="full"
+                                invisible="context.get('default_patient_id', False)"
+                                muted="1"
+                            />
+                        </div>
+                    </div>
+                </templates>
+            </activity>
+        </field>
+    </record>
+    <record id="ni_medication_dispense_view_pivot" model="ir.ui.view">
+        <field name="name">ni.medication.dispense.view.pivot</field>
+        <field name="model">ni.medication.dispense</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="medication_id" type="row" />
+                <field name="category_id" type="col" />
+            </pivot>
+        </field>
+    </record>
+    <record id="ni_medication_dispense_view_graph" model="ir.ui.view">
+        <field name="name">ni.medication.dispense.view.graph</field>
+        <field name="model">ni.medication.dispense</field>
+        <field name="arch" type="xml">
+            <graph>
+                <field name="medication_id" type="col" />
+                <field name="category_id" type="col" />
+            </graph>
+        </field>
+    </record>
+</odoo>
