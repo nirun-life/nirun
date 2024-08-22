@@ -6,13 +6,13 @@
     <record id="ni_medication_dispense_action" model="ir.actions.act_window">
         <field name="name">Medications Dispense</field>
         <field name="res_model">ni.medication.dispense</field>
-        <field name="view_mode">tree,form,calendar,pivot,graph,activity</field>
+        <field name="view_mode">tree,form,pivot,graph,activity</field>
         <field name="context">{'search_default_period_today': True}</field>
     </record>
     <record id="ni_medication_dispense_action_completed" model="ir.actions.act_window">
         <field name="name">Medications dispense</field>
         <field name="res_model">ni.medication.dispense</field>
-        <field name="view_mode">tree,form,calendar,pivot,graph,activity</field>
+        <field name="view_mode">tree,form,pivot,graph,activity</field>
         <field name="context">{'search_default_state_completed': True}</field>
     </record>
     <record id="ni_medication_dispense_view_search" model="ir.ui.view">
@@ -73,8 +73,10 @@
                 <field name="company_id" invisible="1" />
                 <field name="patient_id" invisible="1" />
                 <field name="encounter_id" invisible="1" />
+                <field name="identifier" optional="hide" />
                 <field name="category_id" optional="hide" />
                 <field name="occurrence" optional="show" />
+                <field name="medication_request_id" groups="base.group_no_one" optional="hide" />
                 <field name="name" />
                 <field name="dosage_id" optional="show" />
                 <field name="quantity_display" optional="show" />
@@ -113,10 +115,10 @@
                             />
                         </div>
                         <div>
-                            <field name="name" placeholder="ชื่อยา" />
+                            <field name="medication_id" class="w-100" nolabel="True" placeholder="ค้นหาด้วยชื่อยา..." />
                         </div>
                         <div>
-                            <field name="medication_id" class="w-100" nolabel="True" placeholder="ค้นหาด้วยชื่อยา..." />
+                            <field name="name" placeholder="ชื่อยา" />
                         </div>
                     </div>
                     <group>
@@ -150,7 +152,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page name="dosage" string="Dosage">
+                        <page name="dosage" string="Dosage" icon="fa-indent">
                             <div class="d-lg-flex">
                                 <!-- These two div are used to position org_chart -->
                                 <div class="flex-grow-1">
@@ -186,8 +188,8 @@
                                                 options="{'no_open': True}"
                                             />
                                         </div>
-                                        <field name="method_id" options="{'no_open': True}" />
                                         <field name="route_id" options="{'no_open': True}" />
+                                        <field name="method_id" options="{'no_open': True}" />
                                         <field name="site_id" options="{'no_open': True}" />
                                         <field
                                             name="additional_ids"
