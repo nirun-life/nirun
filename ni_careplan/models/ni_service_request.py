@@ -8,7 +8,8 @@ class ServiceRequest(models.Model):
     @api.model
     def default_get(self, fields):
         res = super(ServiceRequest, self).default_get(fields)
-        res["intent"] = "plan"
+        if "careplan_id" in res:
+            res["intent"] = "plan"
         return res
 
     careplan_id = fields.Many2one(
