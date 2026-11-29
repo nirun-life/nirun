@@ -312,7 +312,6 @@ class DeviceRequest(models.Model):
             # 3) TRANSFER → ปิดเดิม + สร้างใหม่
             # ==================================================
             elif rec.request_type == "request_transfer":
-
                 # ปิดประวัติเก่าของ holder เดิม
                 if last_history:
                     last_history.end_date = approve_date

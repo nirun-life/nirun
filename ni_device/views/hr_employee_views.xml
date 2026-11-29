@@ -27,7 +27,7 @@
                     type="object"
                     class="oe_stat_button"
                     icon="fa-archive"
-                    attrs="{'invisible': [('holder_count', '=', 0)]}"
+                    invisible="holder_count == 0"
                 >
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_value">
@@ -41,7 +41,7 @@
                 <page string="Devices">
                     <field name="device_count" invisible="1" />
                     <!-- Empty state -->
-                    <div class="oe_empty_state" attrs="{'invisible': [('device_count', '!=', 0)]}">
+                    <div class="oe_empty_state" invisible="device_count != 0">
                         <p class="text-muted">No devices assigned to this employee.</p>
                     </div>
                     <!-- Kanban -->
@@ -49,8 +49,8 @@
                         name="device_ids"
                         nolabel="1"
                         mode="kanban"
-                        attrs="{'invisible': [('device_count', '=', 0)]}"
                         context="{'default_holder_employee_id': active_id}"
+                        invisible="device_count == 0"
                     />
                 </page>
             </xpath>

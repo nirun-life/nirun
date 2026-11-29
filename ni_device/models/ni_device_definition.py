@@ -77,8 +77,8 @@ class DeviceDefinition(models.Model):
 
     @api.depends("device_ids.usage_ids")
     def _compute_usage_count(self):
-        data = self.env["ni.device.usage"].read_group(
-            [("definition_id", "in", self.ids)], ["definition_id"], ["definition_id"]
+        data = self.env["ni.device.usage"]._read_group(
+            [("definition_id", "in", self.ids)], ["definition_id"], ["__count"]
         )
         counts = {d["definition_id"][0]: d["definition_id_count"] for d in data}
         for rec in self:

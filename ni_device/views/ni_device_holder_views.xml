@@ -27,7 +27,12 @@
         <field name="name">ni.device.holder.view.tree</field>
         <field name="model">ni.device.holder</field>
         <field name="arch" type="xml">
-            <tree create="0" edit="0" decoration-muted="end_date" decoration-info="not end_date">
+            <tree
+                create="0"
+                edit="0"
+                decoration-muted="end_date"
+                decoration-info="not end_date"
+            >
                 <field name="request_id" invisible="1" />
                 <field name="device_identifier" string="Identifier" />
                 <field name="device_id" string="Device Name" />
@@ -35,9 +40,23 @@
                 <field name="start_date" string="Start Date" widget="date" />
                 <field name="end_date" string="End Date" widget="date" />
                 <field name="display_duration" optional="show" />
-                <field name="duration_days" groups="base.group_no_one" optional="hide" />
-                <field name="holder_partner_id" widget="many2one_avatar" groups="base.group_no_one" optional="hide" />
-                <field name="holder_employee_id" widget="many2one_avatar" groups="base.group_no_one" optional="hide" />
+                <field
+                    name="duration_days"
+                    groups="base.group_no_one"
+                    optional="hide"
+                />
+                <field
+                    name="holder_partner_id"
+                    widget="many2one_avatar"
+                    groups="base.group_no_one"
+                    optional="hide"
+                />
+                <field
+                    name="holder_employee_id"
+                    widget="many2one_avatar"
+                    groups="base.group_no_one"
+                    optional="hide"
+                />
             </tree>
         </field>
     </record>
@@ -59,10 +78,18 @@
                                 <field name="device_identifier" />
                             </div>
                             <div>
-                                <field name="holder_partner_id" widget="many2one_avatar" />
+                                <field
+                                    name="holder_partner_id"
+                                    widget="many2one_avatar"
+                                />
                             </div>
                             <div class="o_kanban_record_subtitle">
-                                <i class="fa fa-calendar" aria-label="Period" role="img" title="Period" />
+                                <i
+                                    class="fa fa-calendar"
+                                    aria-label="Period"
+                                    role="img"
+                                    title="Period"
+                                />
                                 <field name="start_date" widget="date" />
                                 -
                                 <t t-if="record.end_date.raw_value">
