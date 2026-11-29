@@ -23,8 +23,8 @@ class DeviceHolder(models.Model):
     device_identifier = fields.Char(
         related="device_id.identifier", string="Device Identifier"
     )
-    start_date = fields.Datetime(string="Start Date", required=True)
-    end_date = fields.Datetime(string="End Date")
+    start_date = fields.Datetime(required=True)
+    end_date = fields.Datetime()
 
     request_id = fields.Many2one("ni.device.request", string="Related Request")
 

@@ -2,7 +2,8 @@
 
 {
     "name": "Device",
-    "summary": "Medical device management including tracking, requests, and maintenance",
+    "summary": "Medical device management including tracking, requests, "
+    "and maintenance",
     "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
