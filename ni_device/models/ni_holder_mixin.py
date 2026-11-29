@@ -1,6 +1,23 @@
 from odoo import api, fields, models
 
 
+def boolean_search_value(operator, value):
+    """Return the Boolean value that a search on a Boolean field asks for.
+
+    Odoo 16 and 17 pass ``=`` or ``!=``. Odoo 19 passes ``in`` or ``not in``
+    with ``[True]``. Both forms are accepted so the search keeps working.
+    """
+    if operator in ("=", "!="):
+        wanted = bool(value)
+        return wanted if operator == "=" else not wanted
+    if operator in ("in", "not in"):
+        values = {bool(v) for v in value}
+        if len(values) == 1:
+            wanted = values.pop()
+            return wanted if operator == "in" else not wanted
+    raise NotImplementedError(f"Unsupported search: {operator} {value!r}")
+
+
 class HolderMixin(models.AbstractModel):
     _name = "ni.holder.mixin"
     _description = "Mixin for common holder fields"
@@ -65,11 +82,10 @@ class HolderMixin(models.AbstractModel):
             [("user_id", "=", user.id)]
         ).ids
 
-        if value:  # is_holder = True
+        if boolean_search_value(operator, value):
             return [("holder_partner_id", "in", partner_ids)]
-        else:  # is_holder = False
-            return [
-                "|",
-                ("holder_partner_id", "not in", partner_ids),
-                ("holder_partner_id", "=", False),
-            ]
+        return [
+            "|",
+            ("holder_partner_id", "not in", partner_ids),
+            ("holder_partner_id", "=", False),
+        ]

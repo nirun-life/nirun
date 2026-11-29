@@ -1,4 +1,5 @@
 from odoo import _, fields, models
+from odoo.exceptions import AccessError, UserError
 
 
 class DeviceRepairHistory(models.Model):
@@ -125,8 +126,46 @@ class DeviceRepairHistory(models.Model):
         for rec in self:
             rec.can_action_as_holder = rec.is_holder or rec.is_manager
 
+    def _check_repair_access(self, from_states):
+        """Check that the caller may move these repairs, before any sudo.
+
+        The caller must be a patient user who holds the device or a manager,
+        the repair and its device must be in the active companies, and each
+        repair must be in one of ``from_states``.
+        """
+        if not self.env.user.has_group("ni_patient.group_user"):
+            raise AccessError(_("You are not allowed to change device repairs."))
+        self.check_access("read")
+        self.device_id.check_access("read")
+        companies = self.env.companies
+        for rec in self:
+            if rec.company_id not in companies or (
+                rec.device_id.company_id and rec.device_id.company_id not in companies
+            ):
+                raise AccessError(
+                    _(
+                        "Repair %s belongs to a company you are not working in.",
+                        rec.display_name,
+                    )
+                )
+            if not (rec.device_id.is_holder or rec.device_id.is_manager):
+                raise AccessError(
+                    _(
+                        "Only the device holder or a manager can change repair %s.",
+                        rec.display_name,
+                    )
+                )
+            if rec.state not in from_states:
+                raise UserError(
+                    _(
+                        "Repair %s cannot do this in its current status.",
+                        rec.display_name,
+                    )
+                )
+
     def action_submit(self):
-        for rec in self.sudo():  # ← สำคัญ!
+        self._check_repair_access(("draft",))
+        for rec in self.sudo():
             rec.state = "damaged"
             rec.device_id.availability_status = "damaged"
 
@@ -165,9 +204,14 @@ class DeviceRepairHistory(models.Model):
         }
 
     def action_confirm(self):
+        state_action = self.env.context.get("state_action")
+        if state_action == "repairing":
+            self._check_repair_access(("damaged",))
+        elif state_action == "repair_result":
+            self._check_repair_access(("damaged", "repairing"))
+        else:
+            raise UserError(_("Unknown repair step."))
         for rec in self.sudo():
-            state_action = rec.env.context.get("state_action")
-
             # -----------------------
             # 1) ดำเนินการซ่อม
             # -----------------------
