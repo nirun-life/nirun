@@ -1,4 +1,24 @@
 from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+from .ni_holder_mixin import boolean_search_value
+
+# Fields a requester may fill in. Everything else on a request (status,
+# approval, acknowledgement) is set by the workflow.
+REQUESTER_FIELDS = {
+    "company_id",
+    "device_id",
+    "dispose_type_id",
+    "holder_employee_id",
+    "holder_partner_id",
+    "image_1920",
+    "new_holder_employee_id",
+    "new_holder_partner_id",
+    "new_holder_type",
+    "request_reason",
+    "request_type",
+    "state",
+}
 
 
 class DeviceRequest(models.Model):
@@ -162,31 +182,99 @@ class DeviceRequest(models.Model):
             )
 
     def _search_is_transfer_to_me(self, operator, value):
-        if operator not in ("=", "!="):
-            raise NotImplementedError()
-
         user = self.env.user
         partner = user.partner_id
 
         domain = [
+            "&",
             ("request_type", "=", "request_transfer"),
+            "&",
             ("new_holder_partner_id", "!=", False),
             "|",
             ("new_holder_partner_id.user_id", "=", user.id),
             ("new_holder_partner_id", "=", partner.id),
         ]
-
-        if (operator == "=" and not value) or (operator == "!=" and value):
-            return ["!"] + domain
-
-        return domain
+        if boolean_search_value(operator, value):
+            return domain
+        return ["!"] + domain
 
     @api.depends("device_id", "device_id.image_1920")
     def _compute_device_image(self):
         for rec in self.with_context(bin_size=False):
             rec.device_image_1920 = rec.device_id.image_1920
 
+    def _check_requester_access(self):
+        """Check the caller's role, company and the device before any sudo."""
+        user = self.env.user
+        if not user.has_group("ni_patient.group_user"):
+            raise AccessError(_("You are not allowed to request device changes."))
+        self.device_id.check_access_rights("read")
+        self.device_id.check_access_rule("read")
+        companies = self.env.companies
+        is_manager = user.has_group("ni_patient.group_manager")
+        for rec in self:
+            # read the device as the caller, so is_holder is the caller's
+            device = rec.device_id.with_env(self.env)
+            if rec.company_id not in companies or rec.company_id != (
+                device.company_id or rec.company_id
+            ):
+                raise AccessError(
+                    _(
+                        "Request %s belongs to a company you are not working in.",
+                        rec.display_name,
+                    )
+                )
+            if rec.request_type == "request_hold":
+                allowed = (
+                    device.state == "available"
+                    and device.availability_status == "available"
+                )
+                employee = user.sudo().employee_id
+                own = rec.new_holder_employee_id.id == employee.id and (
+                    rec.new_holder_partner_id.id
+                    in (
+                        False,
+                        user.partner_id.id,
+                        employee.address_home_id.id,
+                        employee.work_contact_id.id,
+                    )
+                )
+                allowed = allowed and (is_manager or own)
+            elif rec.request_type == "request_dispose":
+                allowed = (
+                    device.can_request_as_holder
+                    or device.not_repairable
+                    or device.availability_status == "lost"
+                )
+            else:
+                allowed = device.can_request_as_holder
+            if rec.request_type != "request_hold" and (
+                rec.holder_employee_id != device.holder_employee_id
+                or rec.holder_partner_id != device.holder_partner_id
+            ):
+                allowed = False
+            if not allowed:
+                raise AccessError(
+                    _(
+                        "You cannot make this request for device %s.",
+                        device.display_name,
+                    )
+                )
+
     def action_submit(self):
+        self._check_requester_access()
+        for rec in self:
+            if rec.state != "draft":
+                raise UserError(
+                    _("Request %s has already been submitted.", rec.display_name)
+                )
+            if not (
+                rec.create_uid == self.env.user
+                or self.env.user.has_group("ni_patient.group_manager")
+            ):
+                raise AccessError(
+                    _("Only the requester can submit request %s.", rec.display_name)
+                )
         for rec in self.sudo():
             device = rec.device_id
 
@@ -348,12 +436,59 @@ class DeviceRequest(models.Model):
                 device.state = "available"
 
     def action_acknowledged(self):
+        self.check_access_rights("read")
+        self.check_access_rule("read")
+        for rec in self:
+            if (
+                rec.request_type != "request_transfer"
+                or rec.state not in ("pending", "approved")
+                or rec.company_id not in self.env.companies
+                or not rec.is_transfer_to_me
+            ):
+                raise AccessError(
+                    _(
+                        "Only the new holder can acknowledge request %s.",
+                        rec.display_name,
+                    )
+                )
         for rec in self.sudo():
-            if rec.request_type == "request_transfer":
-                if rec.is_transfer_to_me:
-                    rec.acknowledged = True
-                    rec.acknowledged_date = fields.Datetime.now()
+            rec.acknowledged = True
+            rec.acknowledged_date = fields.Datetime.now()
 
     @api.model_create_multi
     def create(self, vals_list):
-        return super(DeviceRequest, self.sudo()).create(vals_list)
+        if self.check_access_rights("create", raise_exception=False):
+            return super().create(vals_list)
+        # A requester has no create right: check what they send, create with
+        # sudo, then check the new requests before the transaction ends.
+        for vals in vals_list:
+            extra = set(vals) - REQUESTER_FIELDS
+            if extra:
+                raise AccessError(
+                    _(
+                        "You cannot set these fields on a request: %s",
+                        ", ".join(sorted(extra)),
+                    )
+                )
+            if vals.get("state", "draft") != "draft":
+                raise AccessError(_("A new request must be a draft."))
+        context = {
+            key: value
+            for key, value in self.env.context.items()
+            if not key.startswith("default_")
+            or (key[8:] in REQUESTER_FIELDS and key != "default_state")
+        }
+        records = (
+            super(DeviceRequest, self.with_env(self.env(context=context, su=True)))
+            .create(vals_list)
+            .with_env(self.env)
+        )
+        if records.sudo().filtered(
+            lambda r: r.state != "draft"
+            or r.approved_by
+            or r.approve_date
+            or r.acknowledged
+        ):
+            raise AccessError(_("A new request must be a draft."))
+        records._check_requester_access()
+        return records
