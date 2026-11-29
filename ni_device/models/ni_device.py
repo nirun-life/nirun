@@ -64,7 +64,7 @@ class Device(models.Model):
         store=True,
         readonly=False,
     )
-    barcode = fields.Char(related="identifier")
+    barcode = fields.Char(related="identifier", string="Barcode")
 
     type_ids = fields.Many2many(
         "ni.device.type",
@@ -181,7 +181,9 @@ class Device(models.Model):
     lost_date = fields.Date(string="Lost Report Date", tracking=True)
 
     birthdate = fields.Date(related="received_date", tracking=False)
-    deceased_date = fields.Date(related="disposed_date", tracking=False)
+    deceased_date = fields.Date(
+        related="disposed_date", string="Deceased Date", tracking=False
+    )
 
     holder_history_count = fields.Integer(compute="_compute_holder_history_count")
     request_count = fields.Integer(compute="_compute_request_count")

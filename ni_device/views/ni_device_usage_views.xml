@@ -179,7 +179,7 @@
                                         <t t-if="record.patient_id.raw_value">
                                             <strong
                                                 class="d-block text-truncate"
-                                                t-esc="record.patient_id.value"
+                                                t-out="record.patient_id.value"
                                             />
                                         </t>
                                         <t t-else="">
@@ -191,7 +191,7 @@
                                     <t t-if="!context.default_device_id">
                                         <t t-if="record.device_id.raw_value">
                                             <div class="text-truncate">
-                                                <t t-esc="record.device_id.value" />
+                                                <t t-out="record.device_id.value" />
                                             </div>
                                         </t>
                                         <t t-else="">
@@ -201,8 +201,11 @@
                                         </t>
                                     </t>
                                     <div class="text-muted small">
-                                        <i class="fa fa-clock-o me-1" />
-                                        <t t-esc="record.occurrence.value" />
+                                        <i
+                                            class="fa fa-clock-o me-1"
+                                            title="Occurrence"
+                                        />
+                                        <t t-out="record.occurrence.value" />
                                     </div>
                                 </div>
                                 <t t-if="record.res_name.raw_value">
@@ -211,8 +214,8 @@
                                         name="action_open_source"
                                         class="small text-truncate d-block text-decoration-none"
                                     >
-                                        <i class="fa fa-link me-1" />
-                                        <t t-esc="record.res_name.value" />
+                                        <i class="fa fa-link me-1" title="Reference" />
+                                        <t t-out="record.res_name.value" />
                                     </a>
                                 </t>
                                 <t
@@ -223,24 +226,19 @@
                                         class="fa fa-map-marker me-1"
                                         title="Location"
                                     />
-                                        <t t-esc="record.latitude.value" />
+                                        <t t-out="record.latitude.value" />
                                         ,
-                                        <t t-esc="record.longitude.value" />
+                                        <t t-out="record.longitude.value" />
                                     </div>
                                 </t>
                                 <!-- ── Footer: ผู้บันทึก ── -->
                                 <div
                                     class="d-flex align-items-center gap-1 mt-2 pt-1 border-top"
                                 >
-                                    <img
-                                        t-att-src="kanban_image('res.users', 'avatar_128', record.user_id.raw_value)"
-                                        class="rounded-circle"
-                                        style="width:18px;height:18px;object-fit:cover;"
-                                        alt="avatar"
-                                    />
-                                    <small
-                                        class="text-muted"
-                                        t-esc="record.user_id.value"
+                                    <field
+                                        name="user_id"
+                                        widget="many2one_avatar_user"
+                                        class="small text-muted"
                                     />
                                 </div>
                             </div>
