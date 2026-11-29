@@ -23,7 +23,6 @@ class DeviceUsage(models.Model):
             ("abort", "Stopped"),
             ("completed", "Completed"),
         ],
-        "State",
         required=True,
         default="in-progress",
     )

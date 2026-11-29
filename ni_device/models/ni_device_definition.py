@@ -17,7 +17,8 @@ class DeviceDefinition(models.Model):
         string="Definition Name",
         required=True,
         tracking=True,
-        help="The name/model of the device, e.g., portable blood pressure monitor, arm-type blood pressure monitor",
+        help="The name/model of the device, e.g., portable blood pressure monitor, "
+        "arm-type blood pressure monitor",
     )
 
     type_ids = fields.Many2many(
@@ -34,7 +35,7 @@ class DeviceDefinition(models.Model):
         tracking=True,
     )
 
-    model_number = fields.Char("Model Number", tracking=True)
+    model_number = fields.Char(tracking=True)
 
     currency_id = fields.Many2one(
         "res.currency", required=True, default=lambda self: self.env.company.currency_id
@@ -52,7 +53,7 @@ class DeviceDefinition(models.Model):
         help="Types of measurements supported by this device model",
     )
 
-    notes = fields.Html("Notes")
+    notes = fields.Html()
 
     company_id = fields.Many2one(
         "res.company",
@@ -80,7 +81,7 @@ class DeviceDefinition(models.Model):
         data = self.env["ni.device.usage"]._read_group(
             [("definition_id", "in", self.ids)], ["definition_id"], ["__count"]
         )
-        counts = {d["definition_id"][0]: d["definition_id_count"] for d in data}
+        counts = {definition.id: count for definition, count in data}
         for rec in self:
             rec.usage_count = counts.get(rec.id, 0)
 
