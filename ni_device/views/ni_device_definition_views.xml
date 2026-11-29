@@ -8,8 +8,11 @@
         <field name="res_model">ni.device.definition</field>
         <field name="view_mode">kanban,tree,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">There are no device definitions yet</p>
-            <p>Create a definition to specify the device model/type before adding a device</p>
+            <p
+                class="o_view_nocontent_smiling_face"
+            >There are no device definitions yet</p>
+            <p
+            >Create a definition to specify the device model/type before adding a device</p>
         </field>
     </record>
     <!-- ───────────────────────────────────────────────
@@ -24,8 +27,16 @@
                 <field name="manufacturer_id" string="Manufacturer" />
                 <field name="type_ids" string="Type" />
                 <separator />
-                <filter name="group_type" string="Device type" context="{'group_by': 'type_ids'}" />
-                <filter name="group_manufacturer" string="Manufacturer" context="{'group_by': 'manufacturer_id'}" />
+                <filter
+                    name="group_type"
+                    string="Device type"
+                    context="{'group_by': 'type_ids'}"
+                />
+                <filter
+                    name="group_manufacturer"
+                    string="Manufacturer"
+                    context="{'group_by': 'manufacturer_id'}"
+                />
             </search>
         </field>
     </record>
@@ -36,7 +47,7 @@
         <field name="name">ni.device.definition.view.tree</field>
         <field name="model">ni.device.definition</field>
         <field name="arch" type="xml">
-            <tree string="Device Definitions">
+            <tree>
                 <field name="name" string="Definition Name" />
                 <field name="type_ids" string="Type" widget="many2many_tags" />
                 <field name="manufacturer_id" string="Manufacturer" optional="show" />
@@ -54,7 +65,12 @@
         <field name="name">ni.device.definition.view.kanban</field>
         <field name="model">ni.device.definition</field>
         <field name="arch" type="xml">
-            <kanban string="Device Definitions" default_order="name" quick_add="false" sample="1">
+            <kanban
+                string="Device Definitions"
+                default_order="name"
+                quick_add="false"
+                sample="1"
+            >
                 <field name="id" />
                 <field name="name" />
                 <field name="type_ids" />
@@ -86,9 +102,13 @@
                                 </div>
                                 <div class="mb-1">
                                     <span class="text-muted small">
-                                        <t t-if="record.manufacturer_id and record.manufacturer_id.raw_value">
+                                        <t
+                                            t-if="record.manufacturer_id and record.manufacturer_id.raw_value"
+                                        >
                                             <t t-esc="record.manufacturer_id.value" />
-                                            <t t-if="record.model_number and record.model_number.raw_value">
+                                            <t
+                                                t-if="record.model_number and record.model_number.raw_value"
+                                            >
                                                 ·
                                                 <t t-esc="record.model_number.value" />
                                             </t>
@@ -98,13 +118,25 @@
                                 <!-- footer badges -->
                                 <div class="d-flex gap-2 pt-1 border-top">
                                     <span class="o_kanban_inline_stat_info">
-                                        <i class="fa fa-cubes text-info me-1" title="Devices" />
-                                        <strong class="text-info" t-esc="record.device_count.value" />
+                                        <i
+                                            class="fa fa-cubes text-info me-1"
+                                            title="Devices"
+                                        />
+                                        <strong
+                                            class="text-info"
+                                            t-esc="record.device_count.value"
+                                        />
                                         <span class="text-muted ms-1">Devices</span>
                                     </span>
                                     <span class="o_kanban_inline_stat_info">
-                                        <i class="fa fa-history text-primary me-1" title="History" />
-                                        <strong class="text-primary" t-esc="record.usage_count.value" />
+                                        <i
+                                            class="fa fa-history text-primary me-1"
+                                            title="History"
+                                        />
+                                        <strong
+                                            class="text-primary"
+                                            t-esc="record.usage_count.value"
+                                        />
                                         <span class="text-muted ms-1">Usages</span>
                                     </span>
                                 </div>
@@ -126,11 +158,29 @@
                 <sheet>
                     <!-- Smart Buttons -->
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_devices" type="object" class="oe_stat_button" icon="fa-cubes">
-                            <field name="device_count" widget="statinfo" string="Device" />
+                        <button
+                            name="action_view_devices"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-cubes"
+                        >
+                            <field
+                                name="device_count"
+                                widget="statinfo"
+                                string="Device"
+                            />
                         </button>
-                        <button name="action_view_usage" type="object" class="oe_stat_button" icon="fa-history">
-                            <field name="usage_count" widget="statinfo" string="Usage" />
+                        <button
+                            name="action_view_usage"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-history"
+                        >
+                            <field
+                                name="usage_count"
+                                widget="statinfo"
+                                string="Usage"
+                            />
                         </button>
                     </div>
                     <!-- Image + Title -->
@@ -144,9 +194,16 @@
                         <div class="oe_title flex-grow-1">
                             <label for="name" string="Definition Name" />
                             <h1>
-                                <field name="name" placeholder="e.g., portable blood pressure monitor" />
+                                <field
+                                    name="name"
+                                    placeholder="e.g., portable blood pressure monitor"
+                                />
                             </h1>
-                            <field name="type_ids" widget="many2many_tags" placeholder="Select device type..." />
+                            <field
+                                name="type_ids"
+                                widget="many2many_tags"
+                                placeholder="Select device type..."
+                            />
                         </div>
                     </div>
                     <!-- Details -->
@@ -158,7 +215,10 @@
                             <field name="currency_id" invisible="1" />
                         </group>
                         <group string="Measurement">
-                            <field name="observation_type_ids" widget="many2many_tags" />
+                            <field
+                                name="observation_type_ids"
+                                widget="many2many_tags"
+                            />
                         </group>
                     </group>
                     <separator string="Note" />

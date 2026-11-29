@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2025 NSTDA
   -->
@@ -19,7 +19,7 @@
         <field name="inherit_id" ref="ni_observation.ni_encounter_ob_line_view_form" />
         <field name="arch" type="xml">
             <field name="occurrence" position="after">
-                <field name="device_id" attrs="{'invisible': [('device_id', '=', False)]}" />
+                <field name="device_id" invisible="not device_id" />
             </field>
         </field>
     </record>
@@ -29,7 +29,7 @@
         <field name="inherit_id" ref="ni_observation.ni_patient_ob_line_view_form" />
         <field name="arch" type="xml">
             <field name="occurrence" position="after">
-                <field name="device_id" attrs="{'invisible': [('device_id', '=', False)]}" />
+                <field name="device_id" invisible="not device_id" />
             </field>
         </field>
     </record>
