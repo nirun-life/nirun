@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="view_device_report_lost_wizard" model="ir.ui.view">
         <field name="name">ni.device.report.lost.wizard.form</field>
@@ -7,10 +8,15 @@
                 <group>
                     <field name="action_type" />
                     <field name="device_id" />
-                    <field name="note" attrs="{'required':[('action_type','=','lost')]}" />
+                    <field name="note" required="action_type == 'lost'" />
                 </group>
                 <footer>
-                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" />
+                    <button
+                        name="action_confirm"
+                        string="Confirm"
+                        type="object"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" special="cancel" class="btn-secondary" />
                 </footer>
             </form>

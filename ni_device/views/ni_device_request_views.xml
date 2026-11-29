@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2025 NSTDA
   -->
@@ -35,7 +35,9 @@
         <field name="name">My Device Holding Request</field>
         <field name="res_model">ni.device.request</field>
         <field name="view_mode">tree,form</field>
-        <field name="domain">[('|'), ('is_holder', '=', True), ('is_transfer_to_me', '=', True)]</field>
+        <field
+            name="domain"
+        >[('|'), ('is_holder', '=', True), ('is_transfer_to_me', '=', True)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No Requests</p>
         </field>
@@ -85,13 +87,16 @@
         <field name="name">ni.device.request.view.tree</field>
         <field name="model">ni.device.request</field>
         <field name="arch" type="xml">
-            <tree string="Device Holder History" create="0">
+            <tree create="0">
                 <field name="identifier" />
                 <field name="device_id" />
                 <field name="holder_name" />
                 <field name="create_date" widget="date" />
                 <field name="request_type" optional="show" />
-                <field name="new_holder_name" invisible="not context.get('show_new_holder')" />
+                <field
+                    name="new_holder_name"
+                    invisible="not context.get('show_new_holder')"
+                />
                 <field name="request_reason" optional="show" />
                 <field
                     name="state"
@@ -100,15 +105,20 @@
                     decoration-warning="state == 'pending'"
                     decoration-danger="state == 'rejected'"
                 />
-                <field name="write_date" string="Date Updated" widget="date" optional="hide" />
+                <field
+                    name="write_date"
+                    string="Date Updated"
+                    widget="date"
+                    optional="hide"
+                />
                 <button
                     name="action_approve"
                     type="object"
                     string="Approved"
                     icon="fa-check-circle"
                     groups="ni_patient.group_manager"
-                    attrs="{'invisible': [('state', '!=', 'pending' )]}"
                     class="btn-info"
+                    invisible="state != 'pending'"
                 />
             </tree>
         </field>
@@ -130,7 +140,7 @@
                         string="Acknowledged"
                         class="btn-primary oe_highlight"
                         groups="ni_patient.group_user"
-                        attrs="{'invisible': ['|','|',('state','=','draft'),('acknowledged', '=', True),('is_transfer_to_me', '=', False)]}"
+                        invisible="((state == 'draft' or acknowledged) or not is_transfer_to_me)"
                     />
                     <button
                         name="action_approve"
@@ -138,18 +148,24 @@
                         string="Approved"
                         class="btn-primary oe_highlight"
                         groups="ni_patient.group_manager"
-                        attrs="{'invisible': [('state', '!=', 'pending')]}"
+                        invisible="state != 'pending'"
                     />
                     <button
                         name="action_reject"
                         type="object"
                         string="Rejected"
                         groups="ni_patient.group_manager"
-                        attrs="{'invisible': [('state', '!=', 'pending')]}"
+                        invisible="state != 'pending'"
                     />
                 </header>
                 <sheet>
-                    <field name="device_image" class="oe_avatar" options="{'zoom': true}" widget="image" readonly="1" />
+                    <field
+                        name="device_image"
+                        class="oe_avatar"
+                        options="{'zoom': true}"
+                        widget="image"
+                        readonly="1"
+                    />
                     <div class="oe_title">
                         <field name="identifier" readonly="1" />
                         <h1>
@@ -162,22 +178,30 @@
                                     name="holder_employee_id"
                                     readonly="1"
                                     widget="many2one_avatar"
-                                    attrs="{'invisible': [('holder_employee_id','=',False)]}"
+                                    invisible="not holder_employee_id"
                                 />
                                 <field
                                     name="holder_partner_id"
                                     readonly="1"
                                     widget="many2one_avatar"
-                                    attrs="{'invisible':[('holder_employee_id','!=',False)]}"
+                                    invisible="holder_employee_id"
                                 />
                                 <field name="request_type" readonly="1" />
-                                <field name="create_date" string="Request Date" readonly="1" />
                                 <field
-                                    name="dispose_type_id"
-                                    attrs="{'invisible': [('request_type', '!=', 'request_dispose')]}"
+                                    name="create_date"
+                                    string="Request Date"
                                     readonly="1"
                                 />
-                                <field name="request_reason" readonly="1" widget="html" />
+                                <field
+                                    name="dispose_type_id"
+                                    readonly="1"
+                                    invisible="request_type != 'request_dispose'"
+                                />
+                                <field
+                                    name="request_reason"
+                                    readonly="1"
+                                    widget="html"
+                                />
                                 <field
                                     name="image_1920"
                                     style="float: left; margin-right: 10px;"
@@ -185,42 +209,42 @@
                                     options="{'zoom': true}"
                                     widget="image"
                                     readonly="1"
-                                    attrs="{'invisible':[('request_type','=', 'request_hold')]}"
+                                    invisible="request_type == 'request_hold'"
                                 />
                                 <!--                            <group string="New Holder"-->
                                 <!--                                 attrs="{'invisible': [('request_type', '!=', 'request_transfer')]}">-->
                                 <separator
                                     string="New Holder"
-                                    attrs="{'invisible': [('request_type', '!=', 'request_transfer')]}"
+                                    invisible="request_type != 'request_transfer'"
                                 />
                                 <field
                                     name="company_id"
                                     groups="base.group_multi_company"
                                     readonly="True"
-                                    attrs="{'invisible': [('request_type', '!=', 'request_transfer')]}"
+                                    invisible="request_type != 'request_transfer'"
                                 />
                                 <field
                                     name="new_holder_employee_id"
                                     widget="many2one_avatar"
                                     readonly="1"
-                                    attrs="{'invisible': ['|',('request_type', '!=', 'request_transfer'),('new_holder_employee_id','=',False)]}"
+                                    invisible="(request_type != 'request_transfer' or not new_holder_employee_id)"
                                 />
                                 <field
                                     name="new_holder_partner_id"
                                     widget="many2one_avatar"
                                     readonly="1"
-                                    attrs="{'invisible':['|',('request_type', '!=', 'request_transfer'),('new_holder_employee_id','!=',False)]}"
+                                    invisible="(request_type != 'request_transfer' or new_holder_employee_id)"
                                 />
                                 <field
                                     name="acknowledged"
-                                    attrs="{'invisible': [('request_type', '!=', 'request_transfer')]}"
                                     readonly="1"
+                                    invisible="request_type != 'request_transfer'"
                                 />
                                 <field
                                     name="acknowledged_date"
                                     string="At"
                                     readonly="1"
-                                    attrs="{'invisible': [('request_type', '!=', 'request_transfer')]}"
+                                    invisible="request_type != 'request_transfer'"
                                 />
                             </group>
                             <group string="Approval">
@@ -236,27 +260,31 @@
                                     name="approved_by"
                                     string="By"
                                     readonly="1"
-                                    attrs="{'invisible': [('state','=','pending')]}"
                                     widget="many2one_avatar"
+                                    invisible="state == 'pending'"
                                 />
                                 <field
                                     name="approve_date"
                                     string="At"
                                     readonly="1"
-                                    attrs="{'invisible': [('state', 'not in', ['approved', 'rejected'])]}"
+                                    invisible="state not in ['approved', 'rejected']"
                                 />
                                 <field
                                     name="approval_note"
                                     type="html"
                                     options="{'collaborative': true, 'resizable': false}"
                                     placeholder="Task description..."
-                                    attrs="{'invisible': [('state', 'not in', ['approved', 'rejected'])]}"
                                     readonly="1"
+                                    invisible="state not in ['approved', 'rejected']"
                                 />
                             </group>
                         </group>
                     </div>
-                    <group string="Debug" groups="base.group_no_one" attrs="{'invisible':[('state','=','draft')]}">
+                    <group
+                        string="Debug"
+                        groups="base.group_no_one"
+                        invisible="state == 'draft'"
+                    >
                         <group>
                             <field name="holder_employee_id" />
                             <field name="holder_partner_id" />
@@ -292,36 +320,44 @@
                             name="holder_employee_id"
                             readonly="1"
                             widget="many2one_avatar"
-                            attrs="{'invisible': ['|',('holder_employee_id','=',False),('request_type','=','request_hold')]}"
+                            invisible="(not holder_employee_id or request_type == 'request_hold')"
                         />
                         <field
                             name="holder_partner_id"
                             readonly="1"
                             widget="many2one_avatar"
-                            attrs="{'invisible':['|','|',('holder_employee_id','!=',False),('holder_partner_id','=',False),('request_type','=','request_hold')]}"
+                            invisible="((holder_employee_id or not holder_partner_id) or request_type == 'request_hold')"
                         />
                     </group>
                     <group
                         string="New Holder"
-                        attrs="{'invisible':[('request_type','!=','request_hold'),('request_type','!=','request_transfer')]}"
+                        invisible="request_type != 'request_hold' and request_type != 'request_transfer'"
                     >
-                        <field name="company_id" groups="base.group_multi_company" readonly="True" />
-                        <field name="new_holder_type" widget="radio" options="{'horizontal': True}" />
+                        <field
+                            name="company_id"
+                            groups="base.group_multi_company"
+                            readonly="True"
+                        />
+                        <field
+                            name="new_holder_type"
+                            widget="radio"
+                            options="{'horizontal': True}"
+                        />
                         <field
                             name="new_holder_employee_id"
                             widget="many2one_avatar"
-                            attrs="{'invisible': [('new_holder_type','!=','employee')]}"
                             options="{'no_create': True, 'no_create_edit': True}"
+                            invisible="new_holder_type != 'employee'"
                         />
                         <field
                             name="new_holder_partner_id"
-                            attrs="{'invisible': [('new_holder_type','!=','partner')]}"
+                            invisible="new_holder_type != 'partner'"
                         />
                     </group>
                     <group string="Detail">
                         <field
                             name="dispose_type_id"
-                            attrs="{'invisible': [('request_type', '!=', 'request_dispose')]}"
+                            invisible="request_type != 'request_dispose'"
                         />
                         <field name="request_reason" />
                         <field
@@ -330,12 +366,17 @@
                             class="oe_avatar"
                             options="{'zoom': true}"
                             widget="image"
-                            attrs="{'invisible': [('request_type', '=', 'request_hold')]}"
+                            invisible="request_type == 'request_hold'"
                         />
                     </group>
                 </sheet>
                 <footer>
-                    <button name="action_submit" type="object" string="Submit" class="btn-primary" />
+                    <button
+                        name="action_submit"
+                        type="object"
+                        string="Submit"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" class="btn-secondary" special="cancel" />
                 </footer>
             </form>
@@ -356,7 +397,12 @@
                     </group>
                 </sheet>
                 <footer>
-                    <button string="Confirm" type="object" name="action_confirm_approval" class="btn-primary" />
+                    <button
+                        string="Confirm"
+                        type="object"
+                        name="action_confirm_approval"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" special="cancel" />
                 </footer>
             </form>

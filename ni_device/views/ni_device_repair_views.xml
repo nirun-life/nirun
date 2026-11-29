@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2025 NSTDA
   -->
@@ -46,20 +46,20 @@
                         string="Perform Repair"
                         type="object"
                         class="btn-primary"
-                        attrs="{'invisible':['|',('state','!=','damaged'),('can_action_as_holder','=',False)]}"
+                        invisible="(state != 'damaged' or not can_action_as_holder)"
                     />
                     <button
                         name="action_repair_result"
                         string="Confirm Repair Result"
                         type="object"
-                        attrs="{'invisible':['|',('state','!=','damaged'),('can_action_as_holder','=',False)]}"
+                        invisible="(state != 'damaged' or not can_action_as_holder)"
                     />
                     <button
                         name="action_repair_result"
                         string="Confirm Repair Result"
                         type="object"
                         class="btn-primary"
-                        attrs="{'invisible':['|',('state','!=','repairing'),('can_action_as_holder','=',False)]}"
+                        invisible="(state != 'repairing' or not can_action_as_holder)"
                     />
                 </header>
                 <sheet>
@@ -70,13 +70,13 @@
                                 name="device_holder_emp_id"
                                 readonly="1"
                                 widget="many2one_avatar"
-                                attrs="{'invisible': [('device_holder_emp_id','=',False)]}"
+                                invisible="not device_holder_emp_id"
                             />
                             <field
                                 name="device_holder_partner_id"
                                 readonly="1"
                                 widget="many2one_avatar"
-                                attrs="{'invisible':[('device_holder_emp_id','!=',False)]}"
+                                invisible="device_holder_emp_id"
                             />
                             <field name="damage_date" readonly="1" widget="date" />
                             <field name="note" readonly="1" />
@@ -100,10 +100,16 @@
                                 decoration-muted="state == 'not_repairable'"
                                 readonly="1"
                             />
-                            <field name="create_uid" string="Repair Requester" readonly="1" />
+                            <field
+                                name="create_uid"
+                                string="Repair Requester"
+                                readonly="1"
+                            />
                         </group>
                     </group>
-                    <notebook attrs="{'invisible': [('state', 'not in', ['completed', 'repairing','not_repairable'])]}">
+                    <notebook
+                        invisible="state not in ['completed', 'repairing', 'not_repairable']"
+                    >
                         <page string="Duration and Cost" icon="fa-clock-o">
                             <group>
                                 <group string="Repair Estimation">
@@ -121,7 +127,7 @@
                                 <group
                                     string="Repair Confirmation"
                                     readonly="1"
-                                    attrs="{'invisible': [('state', 'not in', ['completed','not_repairable'])]}"
+                                    invisible="state not in ['completed', 'not_repairable']"
                                 >
                                     <field name="repair_technician_id" readonly="1" />
                                     <field name="repair_cost" readonly="1" />
@@ -173,13 +179,13 @@
                             name="device_holder_emp_id"
                             readonly="1"
                             widget="many2one_avatar"
-                            attrs="{'invisible': [('device_holder_emp_id','=',False)]}"
+                            invisible="not device_holder_emp_id"
                         />
                         <field
                             name="device_holder_partner_id"
                             readonly="1"
                             widget="many2one_avatar"
-                            attrs="{'invisible':[('device_holder_emp_id','!=',False)]}"
+                            invisible="device_holder_emp_id"
                         />
                         <field name="damage_date" widget="date" />
                         <field name="note" />
@@ -193,7 +199,12 @@
                     </group>
                 </sheet>
                 <footer>
-                    <button name="action_submit" string="Submit" type="object" class="btn-primary" />
+                    <button
+                        name="action_submit"
+                        string="Submit"
+                        type="object"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" special="cancel" />
                 </footer>
             </form>
@@ -210,11 +221,20 @@
                         <field name="estimated_cost" />
                         <field name="estimated_duration" />
                         <field name="estimated_note" />
-                        <field name="estimated_attachment_ids" widget="many2many_binary" string="Attachments" />
+                        <field
+                            name="estimated_attachment_ids"
+                            widget="many2many_binary"
+                            string="Attachments"
+                        />
                     </group>
                 </sheet>
                 <footer>
-                    <button string="Confirm" type="object" name="action_confirm" class="btn-primary" />
+                    <button
+                        string="Confirm"
+                        type="object"
+                        name="action_confirm"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" special="cancel" />
                 </footer>
             </form>
@@ -245,13 +265,22 @@
                         <field name="repair_result" widget="radio" />
                         <field
                             name="repairing_note"
-                            attrs="{'required': [('repair_result', 'not in', ['repaired'])]}"
+                            required="repair_result not in ['repaired']"
                         />
-                        <field name="repair_attachment_ids" widget="many2many_binary" string="Attachments" />
+                        <field
+                            name="repair_attachment_ids"
+                            widget="many2many_binary"
+                            string="Attachments"
+                        />
                     </group>
                 </sheet>
                 <footer>
-                    <button string="Confirm" type="object" name="action_confirm" class="btn-primary" />
+                    <button
+                        string="Confirm"
+                        type="object"
+                        name="action_confirm"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" special="cancel" />
                 </footer>
             </form>
@@ -265,9 +294,14 @@
                 <field name="state" />
                 <templates>
                     <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click d-flex flex-column" style="height:100%;">
+                        <div
+                            class="oe_kanban_global_click d-flex flex-column"
+                            style="height:100%;"
+                        >
                             <!-- ชื่อ + badge -->
-                            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <div
+                                class="d-flex align-items-start justify-content-between gap-2 mb-1"
+                            >
                                 <div style="min-width:0;">
                                     <strong
                                         class="o_kanban_record_title d-block"
@@ -289,21 +323,36 @@
                                 </div>
                             </div>
                             <div>
-                                <label for="damage_date" class="text-muted me-2">Damaged:</label>
+                                <label
+                                    for="damage_date"
+                                    class="text-muted me-2"
+                                >Damaged:</label>
                                 <field name="damage_date" widget="date" />
                             </div>
                             <div>
-                                <label for="repair_duration" class="text-muted me-2">Repair Duration:</label>
+                                <label
+                                    for="repair_duration"
+                                    class="text-muted me-2"
+                                >Repair Duration:</label>
                                 <field name="repair_duration" />
                                 <span class="text-muted ms-1">day(s)</span>
                             </div>
                             <div>
-                                <label for="repair_cost" class="text-muted me-2">Repair Cost:</label>
+                                <label
+                                    for="repair_cost"
+                                    class="text-muted me-2"
+                                >Repair Cost:</label>
                                 <field name="repair_cost" />
                             </div>
                             <!-- footer -->
-                            <div class="d-flex align-items-center mt-auto pt-1 border-top">
-                                <field name="create_uid" widget="many2one_avatar" readonly="1" />
+                            <div
+                                class="d-flex align-items-center mt-auto pt-1 border-top"
+                            >
+                                <field
+                                    name="create_uid"
+                                    widget="many2one_avatar"
+                                    readonly="1"
+                                />
                             </div>
                         </div>
                     </t>
