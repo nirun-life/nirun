@@ -1,6 +1,6 @@
 # Device (`ni_device`)
 
-Odoo 17.0 module that manages medical devices, device definitions, holder workflows,
+Odoo 18.0 module that manages medical devices, device definitions, holder workflows,
 repair tracking, and usage logging for Nirun. It also connects device activity back into
 observation and patient contexts so equipment use can be tracked alongside clinical
 records.
