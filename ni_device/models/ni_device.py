@@ -20,7 +20,7 @@ class Device(models.Model):
     _order = "name"
 
     name = fields.Char(string="Device Name", required=True, tracking=True)
-    identifier = fields.Char("Identifier", readonly=True)
+    identifier = fields.Char(readonly=True)
 
     definition_id = fields.Many2one(
         "ni.device.definition",
@@ -29,7 +29,8 @@ class Device(models.Model):
         index=True,
         tracking=True,
         ondelete="restrict",
-        help="This model/type of device includes, for example, a portable blood pressure monitor.",
+        help="This model/type of device includes, for example, a portable blood "
+        "pressure monitor.",
     )
 
     manufacturer_id = fields.Many2one(
@@ -42,7 +43,6 @@ class Device(models.Model):
     )
     manufacture_date = fields.Date("Manufacturer Date")
     serial_number = fields.Char(
-        "Serial Number",
         required=True,
         help="If no serial number is available, you may enter - instead.",
         tracking=True,
@@ -58,14 +58,13 @@ class Device(models.Model):
         "res.currency", required=True, default=lambda self: self.env.company.currency_id
     )
     price = fields.Monetary(
-        "Price",
         currency_field="currency_id",
         tracking=True,
         compute="_compute_from_definition",
         store=True,
         readonly=False,
     )
-    barcode = fields.Char(string="Barcode", related="identifier")
+    barcode = fields.Char(related="identifier")
 
     type_ids = fields.Many2many(
         "ni.device.type",
@@ -86,7 +85,6 @@ class Device(models.Model):
             ("lost", "Lost"),
         ],
         default="available",
-        string="Availability Status",
         tracking=True,
     )
 
@@ -163,14 +161,12 @@ class Device(models.Model):
         string="Repair History",
     )
     repair_cost = fields.Monetary(
-        string="Repair Cost",
         currency_field="currency_id",
         compute="_compute_repair_cost",
         store=True,
     )
 
     received_date = fields.Date(
-        string="Received Date",
         help="The date the device was received and registered in the system.",
         required=True,
         tracking=True,
@@ -380,7 +376,7 @@ class Device(models.Model):
             employee = self.env.user.employee_id
 
         partner = (
-            (employee.user_id.partner_id or employee.address_home_id)
+            (employee.user_id.partner_id or employee.work_contact_id)
             if employee
             else False
         )

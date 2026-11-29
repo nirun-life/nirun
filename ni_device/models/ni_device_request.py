@@ -36,12 +36,9 @@ class DeviceRequest(models.Model):
             ("request_dispose", "Dispose Device"),
         ],
         required=True,
-        string="Request Type",
     )
 
-    request_reason = fields.Html(
-        string="Request Reason",
-    )
+    request_reason = fields.Html()
 
     dispose_type_id = fields.Many2one(
         "ni.device.dispose.type",
@@ -72,7 +69,7 @@ class DeviceRequest(models.Model):
         string="Holder Type",
     )
 
-    new_holder_name = fields.Char("New Holder Name", compute="_compute_new_holder_name")
+    new_holder_name = fields.Char(compute="_compute_new_holder_name")
 
     new_holder_partner_id = fields.Many2one(
         "res.partner",
@@ -84,9 +81,8 @@ class DeviceRequest(models.Model):
         check_company=True,
     )
 
-    acknowledged = fields.Boolean(string="Acknowledged")
+    acknowledged = fields.Boolean()
     acknowledged_date = fields.Datetime(
-        string="Acknowledged Date",
         readonly=True,
     )
 
@@ -109,9 +105,7 @@ class DeviceRequest(models.Model):
         readonly=True,
     )
 
-    approval_note = fields.Html(
-        string="Approval Note",
-    )
+    approval_note = fields.Html()
 
     @api.onchange("new_holder_type")
     def _onchange_holder_type(self):
@@ -127,7 +121,7 @@ class DeviceRequest(models.Model):
                 # autofill partner จาก employee
                 partner = (
                     rec.new_holder_employee_id.user_id.partner_id
-                    or rec.new_holder_employee_id.address_home_id
+                    or rec.new_holder_employee_id.work_contact_id
                 )
                 rec.new_holder_partner_id = partner  # สำหรับ field new_holder_id
 

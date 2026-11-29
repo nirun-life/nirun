@@ -13,7 +13,7 @@ class DeviceReportLostWizard(models.TransientModel):
         required=True,
         readonly=True,
     )
-    note = fields.Text(string="Note")
+    note = fields.Text()
 
     action_type = fields.Selection(
         [
@@ -23,8 +23,6 @@ class DeviceReportLostWizard(models.TransientModel):
         required=True,
         readonly=True,
     )
-
-    note = fields.Text(string="Note")
 
     def action_confirm(self):
         self.ensure_one()

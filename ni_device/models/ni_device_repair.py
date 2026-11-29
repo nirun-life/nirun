@@ -25,7 +25,6 @@ class DeviceRepairHistory(models.Model):
 
     # Date the device was damaged (Requirement)
     damage_date = fields.Datetime(
-        string="Damage Date",
         required=True,
         default=fields.Datetime.now,
     )
@@ -39,7 +38,6 @@ class DeviceRepairHistory(models.Model):
 
     # Repair Cost
     repair_cost = fields.Monetary(
-        string="Repair Cost",
         currency_field="currency_id",
     )
 
@@ -53,9 +51,7 @@ class DeviceRepairHistory(models.Model):
         string="Estimated Duration (days)",
     )
 
-    estimated_note = fields.Html(
-        string="Estimated Note",
-    )
+    estimated_note = fields.Html()
 
     estimated_attachment_ids = fields.Many2many(
         "ir.attachment",
@@ -72,14 +68,10 @@ class DeviceRepairHistory(models.Model):
     )
 
     # Additional Details
-    note = fields.Html(
-        string="Note",
-    )
+    note = fields.Html()
 
     # Additional Details
-    repairing_note = fields.Html(
-        string="Repairing Note",
-    )
+    repairing_note = fields.Html()
 
     repair_attachment_ids = fields.Many2many(
         "ir.attachment",
@@ -115,7 +107,6 @@ class DeviceRepairHistory(models.Model):
             ("not_repairable", "Not Repairable"),
         ],
         default="repaired",
-        string="Repair Result",
     )
 
     # Optional: Technician in charge
