@@ -1,3 +1,5 @@
+from markupsafe import Markup
+
 from odoo import _, fields, models
 
 
@@ -36,7 +38,7 @@ class DeviceReportLostWizard(models.TransientModel):
                     "lost_date": today,
                 }
             )
-            body = "<b>‼️ %s</b>" % _("Device reported as LOST")
+            body = Markup("<b>‼️ %s</b>") % _("Device reported as LOST")
         else:
             device.write(
                 {
@@ -45,10 +47,10 @@ class DeviceReportLostWizard(models.TransientModel):
                 }
             )
 
-            body = "<b>✅ %s</b>" % _("Device found and returned to available")
+            body = Markup("<b>✅ %s</b>") % _("Device found and returned to available")
 
         if self.note:
-            body += "<br/><i>Note:</i><br/>%s" % self.note
+            body += Markup("<br/><i>%s</i><br/>%s") % (_("Note:"), self.note)
 
         device.message_post(
             body=body,
