@@ -1,6 +1,6 @@
 # Device (`ni_device`)
 
-Odoo 16.0 module that manages medical devices, device definitions, holder workflows,
+Odoo 17.0 module that manages medical devices, device definitions, holder workflows,
 repair tracking, and usage logging for Nirun. It also connects device activity back into
 observation and patient contexts so equipment use can be tracked alongside clinical
 records.
@@ -47,6 +47,12 @@ observation views.
   form's "Create Observation Sheet" button opens
   `wizard/ni_device_create_observation_sheet.py`, which prompts for a patient and
   creates a sheet pre-populated with one line per the device's `observation_type_ids`.
+- When an employee is picked as holder (device, holder history, request wizard), the
+  holder partner is the employee's user partner, else the employee's work contact
+  (`work_contact_id`).
+- Every model that inherits `ni.device.usage.log.mixin` (the observation sheet) writes
+  an `ni.device.usage` row when it is created with a device, and replaces that row when
+  its device changes.
 - `ni.device.usage` has optional `latitude`/`longitude` fields for recording where a
   usage event happened.
 - `wizard/ni_device_report_lost.py` and `wizard/ni_device_report_lost_wizard.xml`
@@ -63,5 +69,8 @@ observation views.
 
 - Review `ni_device/tests/test_ni_device.py` after changing device defaults, definition
   propagation, repair workflow, or request approval behavior.
+- `tests/test_ni_device_holder_partner.py` covers the holder partner,
+  `tests/test_ni_device_usage_log.py` the usage log written by an observation sheet, and
+  `tests/test_ni_device_label_report.py` the device label report.
 - Re-check patient, observation, holder, repair, and label-printing flows after changing
   device lifecycle logic.

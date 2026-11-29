@@ -12,7 +12,6 @@ class Patient(models.Model):
 
     device_usage_count = fields.Integer(
         compute="_compute_device_usage_count",
-        string="Device Usage Count",
     )
 
     def _compute_device_usage_count(self):

@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 05:39+0000\n"
-"PO-Revision-Date: 2026-11-29 05:39+0000\n"
+"POT-Creation-Date: 2026-11-29 05:40+0000\n"
+"PO-Revision-Date: 2026-11-29 05:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -73,6 +73,16 @@ msgid "<i class=\"fa fa-cubes text-info me-1\" title=\"Devices\"/>"
 msgstr ""
 
 #. module: ni_device
+#: model_terms:ir.ui.view,arch_db:ni_device.ni_device_view_form
+msgid ""
+"<i class=\"fa fa-exclamation-triangle me-1\"/>\n"
+"                                Changing the template will overwrite the current data with information from the\n"
+"                                template."
+msgstr ""
+"<i class=\"fa fa-exclamation-triangle me-1\"/>\n"
+"                                การเปลี่ยนแม่แบบจะดึงข้อมูลจากแม่แบบมาทับข้อมูลปัจจุบัน"
+
+#. module: ni_device
 #: model_terms:ir.ui.view,arch_db:ni_device.ni_device_definition_view_kanban
 msgid "<i class=\"fa fa-history text-primary me-1\" title=\"History\"/>"
 msgstr ""
@@ -86,21 +96,12 @@ msgstr "<i class=\"fa fa-map-marker me-1\" title=\"ตำแหน่ง\"/>"
 #. module: ni_device
 #: model_terms:ir.ui.view,arch_db:ni_device.ni_device_view_form
 msgid ""
-"<small class=\"text-warning fst-italic\" attrs=\"{'invisible': ['|', ('id', '=', False), ('request_count', '&gt;', 0)]}\" groups=\"ni_patient.group_admin,base.group_no_one\">\n"
-"                                <i class=\"fa fa-exclamation-triangle me-1\"/>\n"
-"                                Changing the template will overwrite the current data with information from the\n"
-"                                template.\n"
-"                            </small>\n"
-"                            <small class=\"text-muted fst-italic\" attrs=\"{'invisible': [('request_count', '=', 0)]}\">\n"
+"<small class=\"text-muted fst-italic\" invisible=\"request_count == 0\">\n"
 "                                <i class=\"fa fa-lock me-1\"/>\n"
 "                                Device template is locked because a device request already exists for this device.\n"
 "                            </small>"
 msgstr ""
-"<small class=\"text-warning fst-italic\" attrs=\"{'invisible': ['|', ('id', '=', False), ('request_count', '&gt;', 0)]}\" groups=\"ni_patient.group_admin,base.group_no_one\">\n"
-"                                <i class=\"fa fa-exclamation-triangle me-1\"/>\n"
-"                                การเปลี่ยนแม่แบบจะดึงข้อมูลจากแม่แบบมาทับข้อมูลปัจจุบัน\n"
-"                            </small>\n"
-"                            <small class=\"text-muted fst-italic\" attrs=\"{'invisible': [('request_count', '=', 0)]}\">\n"
+"<small class=\"text-muted fst-italic\" invisible=\"request_count == 0\">\n"
 "                                <i class=\"fa fa-lock me-1\"/>\n"
 "                                ไม่สามารถเปลี่ยนแม่แบบอุปกรณ์ได้ เนื่องจากมีคำขอเกี่ยวกับอุปกรณ์นี้อยู่แล้ว\n"
 "                            </small>"
@@ -346,11 +347,6 @@ msgstr "ทะเบียนอุปกรณ์ที่ว่างอยู
 #: model:ir.ui.menu,name:ni_device.menu_device_state_available
 msgid "Available Devices"
 msgstr "อุปกรณ์ที่ว่างอยู่"
-
-#. module: ni_device
-#: model:ir.model.fields,field_description:ni_device.field_ni_device__barcode
-msgid "Barcode"
-msgstr "ฉลาก"
 
 #. module: ni_device
 #: model_terms:ir.ui.view,arch_db:ni_device.ni_device_definition_view_form
@@ -621,11 +617,6 @@ msgid "Deceased"
 msgstr "เสียชีวิต"
 
 #. module: ni_device
-#: model:ir.model.fields,field_description:ni_device.field_ni_device__deceased_date
-msgid "Deceased Date"
-msgstr "วันที่เสียชีวิต"
-
-#. module: ni_device
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_definition__price
 msgid "Default Price"
 msgstr "ราคาเริ่มต้น"
@@ -707,7 +698,6 @@ msgstr "แม่แบบอุปกรณ์"
 #. module: ni_device
 #: model:ir.actions.act_window,name:ni_device.ni_device_definition_action
 #: model_terms:ir.ui.view,arch_db:ni_device.ni_device_definition_view_kanban
-#: model_terms:ir.ui.view,arch_db:ni_device.ni_device_definition_view_tree
 msgid "Device Definitions"
 msgstr "แม่แบบอุปกรณ์"
 
@@ -738,7 +728,6 @@ msgstr "ประเภทการจำหน่ายอุปกรณ์"
 
 #. module: ni_device
 #: model:ir.model,name:ni_device.model_ni_device_holder
-#: model_terms:ir.ui.view,arch_db:ni_device.ni_device_request_view_tree
 msgid "Device Holder History"
 msgstr "ประวัติผู้ถือครองอุปกรณ์"
 
@@ -919,7 +908,6 @@ msgstr "ประเภทอุปกรณ์"
 
 #. module: ni_device
 #: model_terms:ir.ui.view,arch_db:ni_device.ni_device_usage_view_kanban
-#: model_terms:ir.ui.view,arch_db:ni_device.ni_device_usage_view_tree
 msgid "Device usage history"
 msgstr "ประวัติการใช้งานอุปกรณ์"
 
@@ -1022,11 +1010,12 @@ msgid "Employee"
 msgstr "พนักงาน"
 
 #. module: ni_device
+#: model:ir.model.fields,field_description:ni_device.field_ni_device__deceased_date
 #: model:ir.model.fields,field_description:ni_device.field_ni_device__disposed_date
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_holder__end_date
 #: model_terms:ir.ui.view,arch_db:ni_device.ni_device_holder_view_tree
 msgid "End Date"
-msgstr "วันที่สิ้นสุด"
+msgstr "วันที่เสียชีวิต"
 
 #. module: ni_device
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_repair__estimated_attachment_ids
@@ -1174,13 +1163,14 @@ msgid "ID"
 msgstr "รหัส"
 
 #. module: ni_device
+#: model:ir.model.fields,field_description:ni_device.field_ni_device__barcode
 #: model:ir.model.fields,field_description:ni_device.field_ni_device__identifier
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_repair__identifier
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_request__identifier
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_usage__identifier
 #: model_terms:ir.ui.view,arch_db:ni_device.ni_device_holder_view_tree
 msgid "Identifier"
-msgstr "รหัสอ้างอิงอุปกรณ์"
+msgstr "ฉลาก"
 
 #. module: ni_device
 #: model:ir.model.fields,help:ni_device.field_ni_device__message_needaction
@@ -1287,21 +1277,6 @@ msgid "Is Transfer To Me"
 msgstr "ผู้ถือครองใหม่รับทราบ"
 
 #. module: ni_device
-#: model:ir.model.fields,field_description:ni_device.field_ni_device____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_create_observation_sheet____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_definition____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_dispose_type____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_holder____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_label_layout____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_repair____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_report_lost_wizard____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_request____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_type____last_update
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_usage____last_update
-msgid "Last Modified on"
-msgstr "แก้ไขครั้งล่าสุดเมื่อ"
-
-#. module: ni_device
 #: model:ir.model.fields,field_description:ni_device.field_ni_device__write_uid
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_create_observation_sheet__write_uid
 #: model:ir.model.fields,field_description:ni_device.field_ni_device_definition__write_uid
@@ -1361,12 +1336,6 @@ msgstr "วันที่สูญหาย"
 #: model:ir.model.fields,field_description:ni_device.field_ni_device__lost_date
 msgid "Lost Report Date"
 msgstr "วันที่แจ้งสูญหาย"
-
-#. module: ni_device
-#: model:ir.model.fields,field_description:ni_device.field_ni_device__message_main_attachment_id
-#: model:ir.model.fields,field_description:ni_device.field_ni_device_definition__message_main_attachment_id
-msgid "Main Attachment"
-msgstr "เอกสารแนบหลัก"
 
 #. module: ni_device
 #: model:ir.model.fields,field_description:ni_device.field_ni_device__manufacturer_id

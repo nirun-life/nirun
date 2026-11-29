@@ -7,7 +7,6 @@ class DeviceLabelLayout(models.TransientModel):
 
     device_id = fields.Many2one("ni.device", required=True, readonly=True)
     quantity = fields.Integer(
-        string="Quantity",
         default=1,
         required=True,
     )

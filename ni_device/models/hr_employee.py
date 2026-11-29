@@ -22,12 +22,10 @@ class Employee(models.Model):
 
     device_count = fields.Integer(
         compute="_compute_device_and_holder",
-        string="Device Count",
     )
 
     holder_count = fields.Integer(
         compute="_compute_device_and_holder",
-        string="Holder Count",
     )
 
     device_search = fields.Char(

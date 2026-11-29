@@ -9,9 +9,7 @@ class HolderMixin(models.AbstractModel):
     holder_employee_id = fields.Many2one(
         "hr.employee", string="Holder (Employee)", check_company=True
     )
-    holder_name = fields.Char(
-        "Holder Name", compute="_compute_holder_name", tracking=True
-    )
+    holder_name = fields.Char(compute="_compute_holder_name")
 
     is_holder = fields.Boolean(
         compute="_compute_is_holder", store=False, search="_search_is_holder"
@@ -38,7 +36,7 @@ class HolderMixin(models.AbstractModel):
                 # autofill partner
                 partner = (
                     rec.holder_employee_id.user_id.partner_id
-                    or rec.holder_employee_id.address_home_id
+                    or rec.holder_employee_id.work_contact_id
                 )
                 rec.holder_partner_id = partner
 
