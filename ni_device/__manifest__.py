@@ -3,7 +3,7 @@
 {
     "name": "Device",
     "summary": "Medical device management including tracking, requests, and maintenance",
-    "version": "16.0.0.3.0",
+    "version": "16.0.0.3.1",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
