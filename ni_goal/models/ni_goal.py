@@ -106,11 +106,9 @@ class Goal(models.Model):
     )
     target_display = fields.Char(compute="_compute_target_display")
     observation_id = fields.Many2one(
-        "ni.observation", "Latest", compute="_compute_observation", compute_sudo=True
+        "ni.observation", "Latest", compute="_compute_observation"
     )
-    observation_ids = fields.Many2many(
-        "ni.observation", compute="_compute_observation", compute_sudo=True
-    )
+    observation_ids = fields.Many2many("ni.observation", compute="_compute_observation")
     address_observation_id = fields.Many2one(
         "ni.observation",
         "Baseline",
@@ -181,33 +179,24 @@ class Goal(models.Model):
 
     @api.depends("observation_type_id")
     def _compute_observation(self):
-        no_ob = self.filtered_domain([("observation_type_id", "=", False)])
-        if no_ob:
-            no_ob.update({"observation_id": False, "observation_ids": False})
-            _logger.info("Setted not ob")
-        ob = self - no_ob
-        if not ob:
-            _logger.info("Not found ob")
-            return
-        for rec in ob:
-            obs = self.env["ni.observation"].search(
-                [
-                    ("patient_id", "=", rec.patient_id.id),
-                    ("type_id", "=", rec.observation_type_id.id),
-                ],
-                order="occurrence desc",
-            )
-            _logger.info("Query")
-            if not obs:
-                rec.update({"observation_id": False, "observation_ids": False})
-            else:
-                _logger.debug("Updated ob")
-                rec.update(
-                    {
-                        "observation_id": obs[0].id,
-                        "observation_ids": [fields.Command.set(obs.ids)],
-                    }
+        # Only what the user may read: no search without the access right, and the
+        # record rules apply. The result is stored as superuser because 19.0 checks
+        # the read access to ni.observation on every many2many assignment, even an
+        # empty one.
+        Observation = self.env["ni.observation"]
+        readable = Observation.has_access("read")
+        for rec in self:
+            obs = Observation
+            if readable and rec.observation_type_id:
+                obs = Observation.search(
+                    [
+                        ("patient_id", "=", rec.patient_id.id),
+                        ("type_id", "=", rec.observation_type_id.id),
+                    ],
+                    order="occurrence desc",
                 )
+            rec.sudo().observation_ids = obs.ids
+            rec.observation_id = obs[:1]
 
     @api.depends(
         "observation_id",
