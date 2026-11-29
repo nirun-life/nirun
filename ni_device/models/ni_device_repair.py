@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 
 
 class DeviceRepairHistory(models.Model):
@@ -12,7 +12,6 @@ class DeviceRepairHistory(models.Model):
     )
     device_id = fields.Many2one(
         "ni.device",
-        string="Device",
         required=True,
         check_company=True,
         ondelete="cascade",
@@ -32,7 +31,6 @@ class DeviceRepairHistory(models.Model):
     # Currency (Required for Monetary Fields)
     currency_id = fields.Many2one(
         "res.currency",
-        string="Currency",
         default=lambda self: self.env.company.currency_id.id,
     )
 
@@ -83,7 +81,6 @@ class DeviceRepairHistory(models.Model):
 
     repair_technician_id = fields.Many2one(
         "res.partner",
-        string="Repair Technician",
         domain=[("is_company", "=", False)],
     )
 
@@ -112,7 +109,6 @@ class DeviceRepairHistory(models.Model):
     # Optional: Technician in charge
     technician_id = fields.Many2one(
         "res.partner",
-        string="Technician",
         domain=[("is_company", "=", False)],
     )
 
@@ -134,7 +130,7 @@ class DeviceRepairHistory(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Repair Result"),  # <<< ยืนยันผลการซ่อม
+            "name": self.env._("Repair Result"),  # <<< ยืนยันผลการซ่อม
             "res_model": "ni.device.repair",
             "res_id": self.id,  # <<< record เดิม
             "view_mode": "form",
@@ -151,7 +147,7 @@ class DeviceRepairHistory(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Begin Repair"),  # <<< ดำเนินการซ่อม
+            "name": self.env._("Begin Repair"),  # <<< ดำเนินการซ่อม
             "res_model": "ni.device.repair",
             "res_id": self.id,  # <<< record เดิม
             "view_mode": "form",

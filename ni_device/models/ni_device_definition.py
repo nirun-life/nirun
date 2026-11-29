@@ -30,7 +30,6 @@ class DeviceDefinition(models.Model):
 
     manufacturer_id = fields.Many2one(
         "res.partner",
-        string="Manufacturer",
         domain="[('is_company', '=', True)]",
         tracking=True,
     )

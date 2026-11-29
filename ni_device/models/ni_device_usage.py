@@ -30,11 +30,10 @@ class DeviceUsage(models.Model):
     company_id = fields.Many2one(
         "res.company", index=True, default=lambda self: self.env.company
     )
-    user_id = fields.Many2one("res.users", "User", default=lambda self: self.env.user)
+    user_id = fields.Many2one("res.users", default=lambda self: self.env.user)
 
     patient_id = fields.Many2one(
         "ni.patient",
-        "Patient",
         index=True,
     )
 

@@ -1,6 +1,6 @@
 from markupsafe import Markup
 
-from odoo import _, fields, models
+from odoo import fields, models
 
 
 class DeviceReportLostWizard(models.TransientModel):
@@ -9,7 +9,6 @@ class DeviceReportLostWizard(models.TransientModel):
 
     device_id = fields.Many2one(
         "ni.device",
-        string="Device",
         required=True,
         readonly=True,
     )
@@ -36,7 +35,7 @@ class DeviceReportLostWizard(models.TransientModel):
                     "lost_date": today,
                 }
             )
-            body = Markup("<b>‼️ %s</b>") % _("Device reported as LOST")
+            body = Markup("<b>‼️ %s</b>") % self.env._("Device reported as LOST")
         else:
             device.write(
                 {
@@ -45,10 +44,12 @@ class DeviceReportLostWizard(models.TransientModel):
                 }
             )
 
-            body = Markup("<b>✅ %s</b>") % _("Device found and returned to available")
+            body = Markup("<b>✅ %s</b>") % self.env._(
+                "Device found and returned to available"
+            )
 
         if self.note:
-            body += Markup("<br/><i>%s</i><br/>%s") % (_("Note:"), self.note)
+            body += Markup("<br/><i>%s</i><br/>%s") % (self.env._("Note:"), self.note)
 
         device.message_post(
             body=body,

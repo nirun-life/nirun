@@ -1,6 +1,6 @@
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class DeviceHolder(models.Model):
@@ -14,7 +14,6 @@ class DeviceHolder(models.Model):
     )
     device_id = fields.Many2one(
         "ni.device",
-        string="Device",
         check_company=True,
         index=True,
         required=True,
@@ -70,11 +69,11 @@ class DeviceHolder(models.Model):
     def _format_duration(self, delta):
         result = []
         if delta.years > 0:
-            result.append(_("%s Years") % delta.years)
+            result.append(self.env._("%s Years", delta.years))
         if delta.months > 0:
-            result.append(_("%s Months") % delta.months)
+            result.append(self.env._("%s Months", delta.months))
         if delta.days > 1:
-            result.append(_("%s Days") % delta.days)
+            result.append(self.env._("%s Days", delta.days))
         else:
-            result.append(_("%s Day") % delta.days)
+            result.append(self.env._("%s Day", delta.days))
         return " ".join(result)
