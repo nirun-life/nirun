@@ -1,8 +1,11 @@
 # Patients - Firstname and Lastname (`ni_patient_firstname`)
 
-> **Retired (decision D12, nirun-life/nirun#194).** This module is not ported to 17.0, 18.0 or 19.0. Patients keep the single
-> `res.partner.name` field. It is uninstalled at the 19.0 cutover together with `partner_firstname` (nirun-life/nirun#211),
-> after a copy of the first and last names.
+> **Retired (decision D12, nirun-life/nirun#194).** Nirun retires the entire first-name stack: `l10n_th_ni_patient_firstname`,
+> `ni_patient_firstname`, and the OCA module `partner_firstname`. None is ported to Nirun's 17.0, 18.0, or 19.0 stack. Patients
+> use the single `res.partner.name` field; separate first and last names and surname searching are no longer available.
+>
+> Before upgrading from 16.0, snapshot `res_partner.firstname` and `lastname`, then uninstall the three modules in the order
+> listed above. Follow the checks and snapshot procedure in nirun-life/nirun#211, step C.5.
 
 Odoo 16.0 auto-installed addon that adapts the patient form to use split first-name and last-name fields from
 `partner_firstname`.
