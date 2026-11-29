@@ -6,7 +6,7 @@
     <record id="ni_device_definition_action" model="ir.actions.act_window">
         <field name="name">Device Definitions</field>
         <field name="res_model">ni.device.definition</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="help" type="html">
             <p
                 class="o_view_nocontent_smiling_face"
@@ -44,10 +44,10 @@
          TREE
     ─────────────────────────────────────────────────── -->
     <record id="ni_device_definition_view_tree" model="ir.ui.view">
-        <field name="name">ni.device.definition.view.tree</field>
+        <field name="name">ni.device.definition.view.list</field>
         <field name="model">ni.device.definition</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" string="Definition Name" />
                 <field name="type_ids" string="Type" widget="many2many_tags" />
                 <field name="manufacturer_id" string="Manufacturer" optional="show" />
@@ -55,7 +55,7 @@
                 <field name="price" optional="hide" />
                 <field name="currency_id" invisible="1" />
                 <field name="device_count" string="Device count" />
-            </tree>
+            </list>
         </field>
     </record>
     <!-- ───────────────────────────────────────────────
@@ -80,7 +80,7 @@
                 <field name="usage_count" />
                 <field name="image_128" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_global_click o_kanban_card">
                             <!-- รูป -->
                             <div class="o_kanban_image me-1">
@@ -226,10 +226,7 @@
                         <field name="notes" nolabel="1" />
                     </div>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" />
-                    <field name="message_ids" />
-                </div>
+                <chatter />
             </form>
         </field>
     </record>
