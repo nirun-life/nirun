@@ -21,13 +21,13 @@
         <field name="name">All Device Holding History</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">ni.device.holder</field>
-        <field name="view_mode">tree,kanban</field>
+        <field name="view_mode">list,kanban</field>
     </record>
     <record id="ni_device_holder_view_tree" model="ir.ui.view">
-        <field name="name">ni.device.holder.view.tree</field>
+        <field name="name">ni.device.holder.view.list</field>
         <field name="model">ni.device.holder</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 create="0"
                 edit="0"
                 decoration-muted="end_date"
@@ -57,7 +57,7 @@
                     groups="base.group_no_one"
                     optional="hide"
                 />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_device_holder_view_kanban" model="ir.ui.view">
@@ -66,7 +66,7 @@
         <field name="arch" type="xml">
             <kanban>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <field name="duration_days" invisible="1" />
                         <div class="oe_kanban_details">
                             <div class="o_kanban_record_headings">
@@ -85,24 +85,24 @@
                             </div>
                             <div class="o_kanban_record_subtitle">
                                 <i
-                                    class="fa fa-calendar"
-                                    aria-label="Period"
-                                    role="img"
-                                    title="Period"
-                                />
+                                class="fa fa-calendar"
+                                aria-label="Period"
+                                role="img"
+                                title="Period"
+                            />
                                 <field name="start_date" widget="date" />
                                 -
                                 <t t-if="record.end_date.raw_value">
-                                    <field name="end_date" widget="date" />
-                                </t>
+                                <field name="end_date" widget="date" />
+                            </t>
                                 <t t-else="">Now</t>
                                 <t t-if="record.display_duration.raw_value">
-                                    <span class="badge bg-secondary ms-2">
+                                <span class="badge bg-secondary ms-2">
                                         (
                                         <field name="display_duration" />
                                         )
                                     </span>
-                                </t>
+                            </t>
                             </div>
                         </div>
                     </t>
