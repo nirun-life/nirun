@@ -201,6 +201,16 @@ class Device(models.Model):
         store=False,
     )
 
+    # birthdate and deceased_date are read-only aliases of received_date and
+    # disposed_date here, so the age.mixin checks on them never run on a device.
+    # Overriding them without @api.constrains keeps that and silences the
+    # "parameter is not writeable" warning.
+    def _check_birthdate(self):
+        return True
+
+    def _check_deceased_date(self):
+        return True
+
     def write(self, vals):
         if "definition_id" in vals:
             locked = self.filtered(
