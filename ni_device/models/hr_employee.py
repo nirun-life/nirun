@@ -5,13 +5,7 @@ from odoo import fields, models
 class Employee(models.Model):
     _inherit = "hr.employee"
 
-    device_ids = fields.One2many(
-        "ni.device",
-        "holder_employee_id",
-        compute="_compute_device_and_holder",
-        string="Devices",
-        store=True,
-    )
+    device_ids = fields.One2many("ni.device", "holder_employee_id", string="Devices")
 
     holder_ids = fields.One2many(
         "ni.device.holder",
@@ -58,16 +52,13 @@ class Employee(models.Model):
         return [("id", "in", employee_ids)]
 
     def _compute_device_and_holder(self):
-        Device = self.env["ni.device"]
         Holder = self.env["ni.device.holder"]
 
         for employee in self:
-            devices = Device.search([("holder_employee_id", "=", employee.id)])
             holders = Holder.search([("holder_employee_id", "=", employee.id)])
 
-            employee.device_ids = devices
             employee.holder_ids = holders
-            employee.device_count = len(devices)
+            employee.device_count = len(employee.device_ids)
             employee.holder_count = len(holders)
 
     def action_view_devices(self):
