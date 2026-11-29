@@ -76,7 +76,7 @@ class Employee(models.Model):
             "type": "ir.actions.act_window",
             "name": "Devices",
             "res_model": "ni.device",
-            "view_mode": "tree,form",
+            "view_mode": "list,form",
             "domain": [("holder_employee_id", "=", self.id)],
             "context": {"default_holder_employee_id": self.id},
         }
@@ -87,7 +87,7 @@ class Employee(models.Model):
             "type": "ir.actions.act_window",
             "name": "Device Holders",
             "res_model": "ni.device.holder",
-            "view_mode": "tree,form",
+            "view_mode": "list,form",
             "domain": [("holder_employee_id", "=", self.id)],
             "context": {"default_holder_employee_id": self.id},
         }

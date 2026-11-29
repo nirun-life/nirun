@@ -91,7 +91,7 @@ class DeviceDefinition(models.Model):
             "type": "ir.actions.act_window",
             "name": "Devices",
             "res_model": "ni.device",
-            "view_mode": "kanban,tree,form",
+            "view_mode": "kanban,list,form",
             "domain": [("definition_id", "=", self.id)],
             "context": {"default_definition_id": self.id},
         }
@@ -102,7 +102,7 @@ class DeviceDefinition(models.Model):
             "type": "ir.actions.act_window",
             "name": "Device Usage Logs",
             "res_model": "ni.device.usage",
-            "view_mode": "kanban,tree,form",
+            "view_mode": "kanban,list,form",
             "domain": [("device_id", "in", self.device_ids.ids)],
             "context": {"search_default_group_device": 1},
         }
