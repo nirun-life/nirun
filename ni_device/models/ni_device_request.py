@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class DeviceRequest(models.Model):
@@ -14,7 +14,6 @@ class DeviceRequest(models.Model):
     )
     device_id = fields.Many2one(
         "ni.device",
-        string="Device",
         required=True,
         index=True,
         check_company=True,
@@ -202,7 +201,7 @@ class DeviceRequest(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Approve Request"),
+            "name": self.env._("Approve Request"),
             "res_model": "ni.device.request",
             "res_id": self.id,  # <<< record เดิม
             "view_mode": "form",
@@ -219,7 +218,7 @@ class DeviceRequest(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Reject Request"),
+            "name": self.env._("Reject Request"),
             "res_model": "ni.device.request",
             "res_id": self.id,  # <<< record เดิม
             "view_mode": "form",

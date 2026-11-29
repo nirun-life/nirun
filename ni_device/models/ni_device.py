@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -35,7 +35,6 @@ class Device(models.Model):
 
     manufacturer_id = fields.Many2one(
         "res.partner",
-        string="Manufacturer",
         domain="[('is_company', '=', True)]",
         compute="_compute_from_definition",
         store=True,
@@ -110,7 +109,6 @@ class Device(models.Model):
     )
     company_id = fields.Many2one(
         "res.company",
-        string="Company",
         required=True,
         default=lambda self: self.env.company.id,
         tracking=True,
@@ -119,7 +117,6 @@ class Device(models.Model):
     holder_history_ids = fields.One2many(
         "ni.device.holder",
         "device_id",
-        string="Holder History",
     )
 
     request_ids = fields.One2many(
@@ -136,14 +133,12 @@ class Device(models.Model):
 
     pending_request_id = fields.Many2one(
         "ni.device.request",
-        string="Pending Request",
         compute="_compute_pending_request",
         store=True,
     )
 
     active_repair_id = fields.Many2one(
         "ni.device.repair",
-        string="Active Repair",
         compute="_compute_active_repair",
         store=True,
     )
@@ -209,11 +204,11 @@ class Device(models.Model):
             )
             if locked:
                 raise UserError(
-                    _(
+                    self.env._(
                         "Cannot change the device definition of %s: a device request "
-                        "already exists for this device."
+                        "already exists for this device.",
+                        ", ".join(locked.mapped("name")),
                     )
-                    % ", ".join(locked.mapped("name"))
                 )
         return super().write(vals)
 
@@ -320,7 +315,7 @@ class Device(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Report Device Repair"),
+            "name": self.env._("Report Device Repair"),
             "res_model": "ni.device.repair",
             "view_mode": "form",
             "view_id": self.env.ref(
@@ -336,7 +331,7 @@ class Device(models.Model):
     def action_request_hold(self):
         return self._action_open_request_wizard(
             request_type="request_hold",
-            action_name=_("Request Device Holding"),
+            action_name=self.env._("Request Device Holding"),
             employee_source="current_user",
             include_new_holder=True,
         )
@@ -344,21 +339,21 @@ class Device(models.Model):
     def action_request_return(self):
         return self._action_open_request_wizard(
             request_type="request_return",
-            action_name=_("Return Device"),
+            action_name=self.env._("Return Device"),
             employee_source="device_holder",
         )
 
     def action_request_transfer(self):
         return self._action_open_request_wizard(
             request_type="request_transfer",
-            action_name=_("Transfer Holder"),
+            action_name=self.env._("Transfer Holder"),
             employee_source="device_holder",
         )
 
     def action_request_dispose(self):
         return self._action_open_request_wizard(
             request_type="request_dispose",
-            action_name=_("Device Disposal"),
+            action_name=self.env._("Device Disposal"),
             employee_source="device_holder",
         )
 
@@ -452,7 +447,7 @@ class Device(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Create Observation Sheet"),
+            "name": self.env._("Create Observation Sheet"),
             "res_model": "ni.device.create.observation.sheet",
             "view_mode": "form",
             "target": "new",

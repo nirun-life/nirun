@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 
@@ -14,7 +14,7 @@ class DeviceCreateObservationSheet(models.TransientModel):
         device = self.device_id
         if not device.observation_type_ids:
             raise UserError(
-                _(
+                self.env._(
                     "Cannot create an observation sheet because this device does "
                     "not support any observation types."
                 )
