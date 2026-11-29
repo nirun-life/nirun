@@ -58,7 +58,7 @@ class DeviceUsage(models.Model):
 
     def init(self):
         tools.create_index(
-            self._cr,
+            self.env.cr,
             f"{self._table}_res_model_id_idx",
             self._table,
             ["res_model", "res_id"],

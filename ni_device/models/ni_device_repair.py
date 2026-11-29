@@ -56,7 +56,7 @@ class DeviceRepairHistory(models.Model):
     estimated_attachment_ids = fields.Many2many(
         "ir.attachment",
         "ni_device_repair_est_attachment_rel",
-        auto_join=True,
+        bypass_search_access=True,
         ondelete="cascade",
         string="Estimated Attachments",
     )
@@ -76,7 +76,7 @@ class DeviceRepairHistory(models.Model):
     repair_attachment_ids = fields.Many2many(
         "ir.attachment",
         "ni_device_repair_repair_attachment_rel",
-        auto_join=True,
+        bypass_search_access=True,
         ondelete="cascade",
         string="Attachments",
     )
