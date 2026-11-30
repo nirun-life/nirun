@@ -49,14 +49,11 @@ class MedicationDispense(models.Model):
                 rec.quantity_display = str(quantity)
 
     @api.model_create_multi
-    def create(self, vals):
-        if (
-            "state" in vals
-            and vals["state"] == "completed"
-            and "occurrence" not in vals
-        ):
-            vals["occurrence"] = fields.Datetime.now()
-        return super(MedicationDispense, self).create(vals)
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("state") == "completed" and "occurrence" not in vals:
+                vals["occurrence"] = fields.Datetime.now()
+        return super().create(vals_list)
 
     def write(self, vals):
         if (
