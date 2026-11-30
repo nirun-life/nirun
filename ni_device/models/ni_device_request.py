@@ -448,9 +448,10 @@ class DeviceRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if self.browse().has_access("create"):
+        if self.env.su or self.env.user.has_group("ni_patient.group_admin"):
             return super().create(vals_list)
-        # A requester has no create right: check what they send, create with
+        # A requester may create (19.0 checks the create right when the form
+        # opens), but only as a requester: check what they send, create with
         # sudo, then check the new requests before the transaction ends.
         for vals in vals_list:
             extra = set(vals) - REQUESTER_FIELDS
