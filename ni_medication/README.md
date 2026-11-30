@@ -1,6 +1,6 @@
 # Medication (`ni_medication`)
 
-Odoo 16.0 module that manages medication definitions, dosage structures, medication
+Odoo 17.0 module that manages medication definitions, dosage structures, medication
 requests, statements, dispensing, and suggestion helpers for Nirun. It ties medication
 workflows to patient, condition, practitioner, and timing data so prescribing stays
 structured and reusable.
@@ -67,3 +67,5 @@ suggestion flows.
 - `tests/test_ni_medication_flow.py` covers dispense create, request `copy_data` and the
   dispense pre-fill, the statement action, counts with the user's rights, name search,
   and the mL/mcL, mg/mcg and m²/cm² conversions.
+- `tests/test_ni_medication_display_name.py` covers the display names of ingredient,
+  dosage (with `show_text` / `show_additional`) and statement (with `show_patient`).

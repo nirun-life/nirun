@@ -1,5 +1,6 @@
 #  Copyright (c) 2021-2023 NSTDA
 from odoo import api, fields, models
+from odoo.osv.expression import NEGATIVE_TERM_OPERATORS
 
 
 class Medication(models.Model):
@@ -23,7 +24,6 @@ class Medication(models.Model):
     )
     form_id = fields.Many2one("ni.medication.form", index=True, tracking=True)
     ingredient = fields.Char(
-        "Ingredient",
         compute="_compute_ingredient",
         store=True,
         index=True,
@@ -94,28 +94,31 @@ class Medication(models.Model):
             ]
         )
         for rec in self:
-            statement_active_ids = statement.filtered(lambda s: s.medication_id == rec)
+            statement_active_ids = statement.filtered(
+                lambda s, med=rec: s.medication_id == med
+            )
             rec.patient_ids = statement_active_ids.mapped("patient_id")
             rec.patient_count = len(rec.patient_ids)
 
     @api.model
-    def _name_search(
-        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
-    ):
-        args = list(args or [])
-        if not (name == "" and operator == "ilike"):
-            if len(name.split()) > 1:
-                for n in name.split():
-                    args.append(("name", operator, n))
-            else:
-                args += [
-                    "|",
-                    "|",
-                    ("name", operator, name),
-                    ("manufacturer_name", operator, name),
-                    ("ingredient", operator, name),
-                ]
-        return self._search(args, limit=limit, access_rights_uid=name_get_uid)
+    def _name_search(self, name, domain=None, operator="ilike", limit=None, order=None):
+        # several words: every word in the name; one word: name, manufacturer
+        # or ingredient
+        if not name or operator in NEGATIVE_TERM_OPERATORS:
+            return super()._name_search(name, domain, operator, limit, order)
+        words = name.split()
+        if len(words) > 1:
+            name_domain = [("name", operator, word) for word in words]
+        else:
+            name_domain = [
+                "|",
+                "|",
+                ("name", operator, name),
+                ("manufacturer_name", operator, name),
+                ("ingredient", operator, name),
+            ]
+        domain = list(domain or []) + name_domain
+        return self._search(domain, limit=limit, order=order)
 
     @api.depends("ingredient_ids")
     def _compute_ingredient(self):

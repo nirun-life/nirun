@@ -49,8 +49,11 @@ class MedicationStatement(models.Model):
             res = {"value": {"condition_ids": condition.ids}}
         return res
 
-    def name_get(self):
-        return [(rec.id, rec._name_get()) for rec in self]
+    @api.depends("name", "medication_id", "patient_id", "dosage_id", "state")
+    @api.depends_context("show_patient", "show_dosage", "show_state", "show_occurrence")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = rec._name_get()
 
     def _name_get(self):
         rec = self
