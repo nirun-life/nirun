@@ -74,7 +74,6 @@ class MedicationRequest(models.Model):
             "res_model": "ni.medication.dispense",
             "type": "ir.actions.act_window",
             "target": self.env.context.get("target", "new"),
-            "view_type": "form",
             "views": [[False, "form"]],
             "context": ctx,
         }

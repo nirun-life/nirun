@@ -10,7 +10,9 @@ class MedicationSuggestion(models.Model):
     user_id = fields.Many2one(
         "res.users", required=False, help="this suggestion belong to user"
     )
-    line_ids = fields.One2many("ni.medication.suggest.line", "suggest_id", "Medication")
+    line_ids = fields.One2many(
+        "ni.medication.suggest.line", "suggest_id", "Medication Lines"
+    )
     line_count = fields.Integer(compute="_compute_line_display", store=True)
     line_display = fields.Char(
         "Medication", compute="_compute_line_display", store=True
@@ -43,4 +45,4 @@ class MedicationSuggestionLine(models.Model):
     reason_id = fields.Many2one(
         "ni.encounter.reason", domain="[('id', 'in', reason_ids)]"
     )
-    reason_ids = fields.Many2many(related="suggest_id.reason_ids")
+    reason_ids = fields.Many2many(related="suggest_id.reason_ids", string="Reasons")
