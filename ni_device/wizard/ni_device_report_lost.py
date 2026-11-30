@@ -1,6 +1,7 @@
 from markupsafe import Markup
 
 from odoo import _, fields, models
+from odoo.exceptions import AccessError, UserError
 
 
 class DeviceReportLostWizard(models.TransientModel):
@@ -26,8 +27,48 @@ class DeviceReportLostWizard(models.TransientModel):
 
     note = fields.Text(string="Note")
 
+    def _check_report_access(self):
+        """Check the caller may report the device lost or found, before any sudo.
+
+        The caller must be a patient user who can read the device, in one of the
+        active companies. Reporting a device lost needs its holder or a manager;
+        any patient user may report a lost device found.
+        """
+        device = self.device_id
+        if not self.env.user.has_group("ni_patient.group_user"):
+            raise AccessError(
+                _("You are not allowed to report a device lost or found.")
+            )
+        device.check_access_rights("read")
+        device.check_access_rule("read")
+        if device.company_id and device.company_id not in self.env.companies:
+            raise AccessError(
+                _(
+                    "Device %s belongs to a company you are not working in.",
+                    device.display_name,
+                )
+            )
+        if self.action_type == "lost":
+            if not (device.is_holder or device.is_manager):
+                raise AccessError(
+                    _(
+                        "Only the device holder or a manager can report %s lost.",
+                        device.display_name,
+                    )
+                )
+            if device.state == "disposed" or device.availability_status in (
+                "lost",
+                "disposed",
+            ):
+                raise UserError(
+                    _("Device %s cannot be reported lost.", device.display_name)
+                )
+        elif device.availability_status != "lost":
+            raise UserError(_("Device %s is not lost.", device.display_name))
+
     def action_confirm(self):
         self.ensure_one()
+        self._check_report_access()
         device = self.device_id.sudo()
         today = fields.Date.context_today(self)
 
