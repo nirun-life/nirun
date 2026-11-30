@@ -21,9 +21,8 @@
         <field name="name">ni.medication.dosage.view.kanban</field>
         <field name="model">ni.medication.dosage</field>
         <field name="arch" type="xml">
-            <kanban>
+            <kanban highlight_color="color">
                 <field name="sequence" widget="handle" />
-                <field name="color" widget="color_picker" />
                 <field name="timing_id" />
                 <field name="timing_tmpl_id" />
                 <field name="additional_ids" />
@@ -32,62 +31,31 @@
                 <field name="text" />
                 <field name="route_id" />
                 <templates>
+                    <t t-name="menu">
+                        <a class="dropdown-item" role="menuitem" type="open">Edit</a>
+                    </t>
                     <t t-name="card">
-                        <div
-                            t-attf-class="#{!selection_mode ? kanban_color(record.color.raw_value) : ''} oe_kanban_global_click"
-                        >
-                            <div
-                                class="o_dropdown_kanban dropdown"
-                                t-if="widget.editable"
-                            >
-                                <a
-                                    aria-label="Dropdown menu"
-                                    class="dropdown-toggle o-no-caret btn"
-                                    data-display="static"
-                                    data-toggle="dropdown"
-                                    href="#"
-                                    role="button"
-                                    title="Dropdown menu"
-                                >
-                                    <span class="fa fa-ellipsis-v" />
-                                </a>
-                                <div class="dropdown-menu" role="menu">
-                                    <t t-if="widget.editable">
-                                        <a
-                                            class="dropdown-item"
-                                            role="menuitem"
-                                            type="edit"
-                                        >Edit</a>
-                                    </t>
-                                    <ul
-                                        class="oe_kanban_colorpicker"
-                                        data-field="color"
-                                    />
-                                </div>
+                        <div class="oe_kanban_record">
+                            <div>
+                                <strong class="o_kanban_record_title">
+                                    <span>
+                                        <field name="timing_id" />
+                                        <field name="timing_tmpl_id" />
+                                    </span>
+                                </strong>
                             </div>
-                            <div t-attf-class="oe_kanban_record">
-                                <div>
-                                    <strong class="o_kanban_record_title">
-                                        <span>
-                                            <field name="timing_id" />
-                                            <field name="timing_tmpl_id" />
-                                        </span>
-                                    </strong>
-                                </div>
-                                <div>
-                                    <small class="o_kanban_record_subtitle">
-                                        <field name="text" />
-                                    </small>
-                                </div>
-                                <div class="my-2">
-                                    <field
-                                        name="additional_ids"
-                                        options="{'color_field': 'color'}"
-                                        widget="many2many_tags"
-                                    />
-                                </div>
+                            <div>
+                                <small class="o_kanban_record_subtitle">
+                                    <field name="text" />
+                                </small>
                             </div>
-                            <div class="oe_clear" />
+                            <div class="my-2">
+                                <field
+                                    name="additional_ids"
+                                    options="{'color_field': 'color'}"
+                                    widget="many2many_tags"
+                                />
+                            </div>
                         </div>
                     </t>
                 </templates>

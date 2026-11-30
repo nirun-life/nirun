@@ -17,7 +17,7 @@ class MedicationSuggestWizard(models.Model):
         return res
 
     encounter_id = fields.Many2one("ni.encounter", required=True)
-    reason_ids = fields.Many2many(related="encounter_id.reason_ids")
+    reason_ids = fields.Many2many(related="encounter_id.reason_ids", string="Reasons")
     reason_id = fields.Many2one(
         "ni.encounter.reason", domain="[('id', 'in', reason_ids)]"
     )

@@ -17,7 +17,7 @@ class Patient(models.Model):
 
     def _compute_medication_count(self):
         statement = self.env["ni.medication.statement"]
-        if not statement.check_access_rights("read", raise_exception=False):
+        if not statement.has_access("read"):
             self.medication_statement_count = 0
             return
         read = statement._read_group(

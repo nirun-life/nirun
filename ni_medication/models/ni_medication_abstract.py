@@ -13,9 +13,13 @@ class MedicationAbstract(models.AbstractModel):
     name = fields.Char("Medication Name", required=True)
     category_id = fields.Many2one("ni.medication.admin.location")
     medication_id = fields.Many2one("ni.medication", required=False)
-    medication_dosage_ids = fields.Many2many(related="medication_id.dosage_ids")
+    medication_dosage_ids = fields.Many2many(
+        related="medication_id.dosage_ids", string="Medication Dosages"
+    )
     medication_dosage_count = fields.Integer(related="medication_id.dosage_count")
-    medication_dose_unit_id = fields.Many2one(related="medication_id.dose_unit_id")
+    medication_dose_unit_id = fields.Many2one(
+        related="medication_id.dose_unit_id", string="Medication Dose Unit"
+    )
     medication_image_1920 = fields.Image(related="medication_id.image_1920")
     medication_image_1024 = fields.Image(related="medication_id.image_1024")
     medication_image_512 = fields.Image(related="medication_id.image_512")
@@ -43,7 +47,9 @@ class MedicationAbstract(models.AbstractModel):
         domain="[('id','in', medication_dosage_ids)]",
     )
     dosage_when = fields.Many2many(
-        related="dosage_id.timing_when", help="Use for search filter with `When`"
+        related="dosage_id.timing_when",
+        string="Dosage When",
+        help="Use for search filter with `When`",
     )
 
     @api.onchange("medication_id")

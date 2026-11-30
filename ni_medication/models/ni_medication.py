@@ -65,9 +65,7 @@ class Medication(models.Model):
     dosage_count = fields.Integer(compute="_compute_dosage_count")
     dose_unit_id = fields.Many2one("uom.uom", compute="_compute_dose_unit_id")
 
-    type = fields.Selection(
-        related="product_tmpl_id.type", default="consu", store=False
-    )
+    type = fields.Selection(related="product_tmpl_id.type", store=False)
 
     condition_code_ids = fields.Many2many(
         "ni.condition.code", "ni_medication_condition_code", "id", "code_id"
@@ -101,24 +99,25 @@ class Medication(models.Model):
             rec.patient_count = len(rec.patient_ids)
 
     @api.model
-    def _name_search(self, name, domain=None, operator="ilike", limit=None, order=None):
+    def _search_display_name(self, operator, value):
         # several words: every word in the name; one word: name, manufacturer
         # or ingredient
-        if not name or operator in NEGATIVE_TERM_OPERATORS:
-            return super()._name_search(name, domain, operator, limit, order)
-        words = name.split()
+        if (
+            not value
+            or not isinstance(value, str)
+            or operator in NEGATIVE_TERM_OPERATORS
+        ):
+            return super()._search_display_name(operator, value)
+        words = value.split()
         if len(words) > 1:
-            name_domain = [("name", operator, word) for word in words]
-        else:
-            name_domain = [
-                "|",
-                "|",
-                ("name", operator, name),
-                ("manufacturer_name", operator, name),
-                ("ingredient", operator, name),
-            ]
-        domain = list(domain or []) + name_domain
-        return self._search(domain, limit=limit, order=order)
+            return [("name", operator, word) for word in words]
+        return [
+            "|",
+            "|",
+            ("name", operator, value),
+            ("manufacturer_name", operator, value),
+            ("ingredient", operator, value),
+        ]
 
     @api.depends("ingredient_ids")
     def _compute_ingredient(self):
