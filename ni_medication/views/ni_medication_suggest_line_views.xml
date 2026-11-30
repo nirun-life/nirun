@@ -6,7 +6,7 @@
     <record id="ni_medication_suggest_line_action" model="ir.actions.act_window">
         <field name="name">Medication Suggestion Line</field>
         <field name="res_model">ni.medication.suggest.line</field>
-        <field name="view_mode">tree,form,calendar,pivot,graph,activity</field>
+        <field name="view_mode">list,form,calendar,pivot,graph,activity</field>
     </record>
     <record id="ni_medication_suggest_line_view_search" model="ir.ui.view">
         <field name="name">ni.medication.suggest.line.view.search</field>
@@ -18,15 +18,15 @@
         </field>
     </record>
     <record id="ni_medication_suggest_line_view_tree" model="ir.ui.view">
-        <field name="name">ni.medication.suggest.line.view.tree</field>
+        <field name="name">ni.medication.suggest.line.view.list</field>
         <field name="model">ni.medication.suggest.line</field>
         <field name="arch" type="xml">
-            <tree multi_edit="1">
+            <list multi_edit="1">
                 <field name="category_id" optional="hide" />
                 <field name="medication_id" />
                 <field name="dosage_id" optional="show" />
                 <field name="quantity" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_medication_suggestion_line_view_form" model="ir.ui.view">
@@ -93,7 +93,7 @@
                 <field name="medication_id" />
                 <field name="dosage_id" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="oe_kanban_global_click">
                             <div class="o_kanban_record_top">
                                 <div class="o_kanban_record_headings">
