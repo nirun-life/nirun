@@ -89,9 +89,9 @@ class Dosage(models.Model):
             if rec.dose and rec.dose_unit_id:
                 unit = rec.dose_unit_id.alias or rec.dose_unit_id.name
                 if rec.dose.is_integer():
-                    rec.display_dose = "{:d} {}".format(int(rec.dose), unit)
+                    rec.display_dose = f"{int(rec.dose):d} {unit}"
                 else:
-                    rec.display_dose = "{} {}".format(rec.dose, unit)
+                    rec.display_dose = f"{rec.dose} {unit}"
             else:
                 rec.display_dose = None
 
@@ -109,14 +109,14 @@ class Dosage(models.Model):
         rec = self
         name = rec.timing_id.name
         if self.route_id:
-            name = "{} {}".format(self.route_id.abbr or self.route_id.name, name)
+            name = f"{self.route_id.abbr or self.route_id.name} {name}"
         if self.display_dose:
-            name = "{} {}".format(self.display_dose, name)
+            name = f"{self.display_dose} {name}"
         if self._context.get("show_text") and self.text:
-            name = "{}\n{}".format(name, rec.text)
+            name = f"{name}\n{rec.text}"
         if self._context.get("show_additional") and self.additional_ids:
             additional = ", ".join(rec.additional_ids.mapped("name"))
-            name = "{}\n{}".format(name, additional)
+            name = f"{name}\n{additional}"
         return name
 
     @api.onchange("timing_type")
