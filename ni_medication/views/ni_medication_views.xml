@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2021-2023 NSTDA
   -->
@@ -7,7 +7,10 @@
         <field name="name">Medications</field>
         <field name="res_model">ni.medication</field>
         <field name="view_mode">tree,form,pivot,graph</field>
-        <field name="context" eval="{'default_categ_id': ref('product_category_medication')}" />
+        <field
+            name="context"
+            eval="{'default_categ_id': ref('product_category_medication')}"
+        />
     </record>
     <record id="ni_medication_view_search" model="ir.ui.view">
         <field name="name">ni.medication.view.search</field>
@@ -19,7 +22,11 @@
                 <field name="ingredient" />
                 <field name="form_id" />
                 <field name="amount" />
-                <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
             </search>
         </field>
     </record>
@@ -46,16 +53,29 @@
                 <field name="id" invisible="True" />
                 <field name="active" invisible="True" />
                 <sheet>
-                    <div name="button_box" class="oe_button_box" groups="base.group_user">
-                        <button name="open_statement" class="oe_stat_button" icon="fa-users" type="object">
-                            <field name="patient_count" string="Patients" widget="statinfo" />
+                    <div
+                        name="button_box"
+                        class="oe_button_box"
+                        groups="base.group_user"
+                    >
+                        <button
+                            name="open_statement"
+                            class="oe_stat_button"
+                            icon="fa-users"
+                            type="object"
+                        >
+                            <field
+                                name="patient_count"
+                                string="Patients"
+                                widget="statinfo"
+                            />
                         </button>
                     </div>
                     <widget
                         name="web_ribbon"
-                        attrs="{'invisible': [('active', '=', True)]}"
                         bg_color="bg-danger"
                         title="Archived"
+                        invisible="active"
                     />
                     <field
                         name="image_1920"
@@ -64,9 +84,17 @@
                         widget="image"
                     />
                     <div class="oe_title">
-                        <label string="Medication Name" class="oe_edit_only" for="name" />
+                        <label
+                            string="Medication Name"
+                            class="oe_edit_only"
+                            for="name"
+                        />
                         <h2>
-                            <field name="name" placeholder="e.g. Nstdamol (Paracetamol 500mg)" required="True" />
+                            <field
+                                name="name"
+                                placeholder="e.g. Nstdamol (Paracetamol 500mg)"
+                                required="True"
+                            />
                         </h2>
                         <field name="is_medication" invisible="True" />
                     </div>
@@ -76,26 +104,38 @@
                             <label string="Amount" for="amount_numerator" />
                             <div>
                                 <div class="o_row">
-                                    <field name="amount_numerator" class="oe_edit_only" />
+                                    <field
+                                        name="amount_numerator"
+                                        class="oe_edit_only"
+                                    />
                                     <field
                                         name="amount_numerator_unit"
                                         class="oe_edit_only"
-                                        options='{"create":False,"create_edit": False,"no_open": True}'
+                                        options="{&quot;create&quot;:False,&quot;create_edit&quot;: False,&quot;no_open&quot;: True}"
                                     />
                                     <span class="oe_edit_only">/</span>
-                                    <field name="amount_denominator" class="oe_edit_only" />
+                                    <field
+                                        name="amount_denominator"
+                                        class="oe_edit_only"
+                                    />
                                     <field
                                         name="amount_denominator_unit"
                                         class="oe_edit_only"
-                                        options='{"create":False,"create_edit": False,"no_open": True}'
+                                        options="{&quot;create&quot;:False,&quot;create_edit&quot;: False,&quot;no_open&quot;: True}"
                                     />
                                     <field name="amount" class="oe_read_only" />
                                 </div>
                                 <div class="o_row">
-                                    <i class="text-muted oe_edit_only ">เช่น 10 เม็ด/ 1 แผง, 1000 ml / 1 ขวด</i>
+                                    <i
+                                        class="text-muted oe_edit_only "
+                                    >เช่น 10 เม็ด/ 1 แผง, 1000 ml / 1 ขวด</i>
                                 </div>
                             </div>
-                            <field name="reason_ids" widget="many2many_tags" options="{'color_field': 'color'}" />
+                            <field
+                                name="reason_ids"
+                                widget="many2many_tags"
+                                options="{'color_field': 'color'}"
+                            />
                         </group>
                         <group>
                             <field name="manufacturer_name" />
@@ -116,7 +156,11 @@
                         <page name="condition" string="Condition">
                             <field name="condition_code_ids" />
                         </page>
-                        <page name="product" string="Product" groups="product.group_product_pricelist">
+                        <page
+                            name="product"
+                            string="Product"
+                            groups="product.group_product_pricelist"
+                        >
                             <div>
                                 <field name="sale_ok" />
                                 <label for="sale_ok" />
@@ -131,7 +175,11 @@
                                     <field name="categ_id" readonly="True" />
                                     <field name="list_price" />
                                     <field name="standard_price" />
-                                    <field name="uom_id" groups="uom.group_uom" options="{'no_create': True}" />
+                                    <field
+                                        name="uom_id"
+                                        groups="uom.group_uom"
+                                        options="{'no_create': True}"
+                                    />
                                     <field name="uom_po_id" invisible="1" />
                                     <label for="default_code" />
                                     <div>
@@ -141,7 +189,10 @@
                                             submitting by email.
                                         </i>
                                     </div>
-                                    <field name="company_id" groups="base.group_multi_company" />
+                                    <field
+                                        name="company_id"
+                                        groups="base.group_multi_company"
+                                    />
                                 </group>
                             </group>
                         </page>

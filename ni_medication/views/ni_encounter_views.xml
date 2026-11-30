@@ -28,18 +28,32 @@
                         type="action"
                         string="Suggestion"
                         icon="fa-briefcase"
-                        attrs="{'invisible': [('state', '!=', 'in-progress')]}"
+                        invisible="state != 'in-progress'"
                     />
                 </div>
-                <notebook name="med-detail" orientation="original" class="no_controller">
-                    <page name="rx" string="Rx" icon="fa-inbox" badge="medication_request_count">
+                <notebook
+                    name="med-detail"
+                    orientation="original"
+                    class="no_controller"
+                >
+                    <page
+                        name="rx"
+                        string="Rx"
+                        icon="fa-inbox"
+                        badge="medication_request_count"
+                    >
                         <field
                             name="medication_request_ids"
                             context="{'default_patient_id': patient_id, 'default_encounter_id': id, 'default_dose': 1.0, 'default_category_id': %(ni_medication.admin_location_community)d}"
                         />
                         <field name="medication_request_count" invisible="1" />
                     </page>
-                    <page name="mdr" string="Dispense" icon="fa-paper-plane-o" badge="medication_dispense_count">
+                    <page
+                        name="mdr"
+                        string="Dispense"
+                        icon="fa-paper-plane-o"
+                        badge="medication_dispense_count"
+                    >
                         <field
                             name="medication_dispense_ids"
                             context="{'default_patient_id': patient_id, 'default_encounter_id': id, 'default_dose': 1.0, 'default_category_id': %(ni_medication.admin_location_community)d}"
@@ -50,8 +64,8 @@
                             type="object"
                             icon="fa-paper-plane-o"
                             string="View Dispense"
-                            attrs="{'invisible': [('medication_request_count', '=', 0)]}"
                             groups="base.group_no_one"
+                            invisible="medication_request_count == 0"
                         />
                     </page>
                 </notebook>

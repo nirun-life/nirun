@@ -45,9 +45,7 @@ class MedicationRequest(models.Model):
                 else round(self.quantity, 2)
             )
             if rec.medication_dose_unit_id:
-                rec.quantity_display = "{} {}".format(
-                    quantity, rec.medication_dose_unit_id.name
-                )
+                rec.quantity_display = f"{quantity} {rec.medication_dose_unit_id.name}"
             else:
                 rec.quantity_display = str(quantity)
 
@@ -60,7 +58,7 @@ class MedicationRequest(models.Model):
 
         ctx.update(
             {
-                "default_{}".format(k): v
+                f"default_{k}": v
                 for k, v in request.items()
                 if k in self.env["ni.medication.dispense"]._fields
             }

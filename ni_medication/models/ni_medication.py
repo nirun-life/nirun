@@ -134,9 +134,7 @@ class Medication(models.Model):
         for rec in self:
             res = []
             if rec.amount_numerator and rec.amount_numerator_unit:
-                res.append(
-                    "{} {}".format(rec.amount_numerator, rec.amount_numerator_unit.name)
-                )
+                res.append(f"{rec.amount_numerator} {rec.amount_numerator_unit.name}")
 
             if rec.amount_denominator_unit:
                 denominator = []
