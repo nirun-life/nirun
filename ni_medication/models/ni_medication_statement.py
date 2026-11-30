@@ -56,13 +56,13 @@ class MedicationStatement(models.Model):
         rec = self
         name = rec.name or rec.medication_id.name
         if self.env.context.get("show_patient"):
-            name = "{}, {}".format(rec.patient_id._name_get(), name)
+            name = f"{rec.patient_id._name_get()}, {name}"
         if self.env.context.get("show_dosage") and rec.dosage_id:
-            name = "{} - {}".format(name, rec.dosage_id.display_name)
+            name = f"{name} - {rec.dosage_id.display_name}"
         if self.env.context.get("show_state"):
-            name = "{} ({})".format(name, rec._get_state_label())
+            name = f"{name} ({rec._get_state_label()})"
         if self.env.context.get("show_occurrence") and rec.occurrence:
-            name = "{} | {}".format(name, rec.occurrence_date)
+            name = f"{name} | {rec.occurrence_date}"
         return name
 
     @property

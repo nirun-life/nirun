@@ -20,8 +20,8 @@ class Patient(models.Model):
         if not statement.check_access_rights("read", raise_exception=False):
             self.medication_statement_count = 0
             return
-        read = statement.read_group(
-            [("patient_id", "in", self.ids)], ["patient_id"], ["patient_id"]
+        read = statement._read_group(
+            [("patient_id", "in", self.ids)], ["patient_id"], ["__count"]
         )
         data = {res["patient_id"][0]: res["patient_id_count"] for res in read}
         for patient in self:

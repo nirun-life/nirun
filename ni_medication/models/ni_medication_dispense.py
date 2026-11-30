@@ -42,9 +42,7 @@ class MedicationDispense(models.Model):
                 else round(self.quantity, 2)
             )
             if rec.medication_dose_unit_id:
-                rec.quantity_display = "{} {}".format(
-                    quantity, rec.medication_dose_unit_id.name
-                )
+                rec.quantity_display = f"{quantity} {rec.medication_dose_unit_id.name}"
             else:
                 rec.quantity_display = str(quantity)
 
@@ -62,7 +60,7 @@ class MedicationDispense(models.Model):
             and "occurrence" not in vals
         ):
             vals["occurrence"] = fields.Datetime.now()
-        return super(MedicationDispense, self).write(vals)
+        return super().write(vals)
 
     def action_print_label(self):
         return self.env.ref(

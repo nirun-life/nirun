@@ -25,7 +25,7 @@ class MedicationIngredient(models.Model):
     strength_denominator_unit = fields.Many2one("uom.uom", required=False)
 
     def name_get(self):
-        return [(rec.id, "{} {}".format(rec.name, rec.strength)) for rec in self]
+        return [(rec.id, f"{rec.name} {rec.strength}") for rec in self]
 
     @api.depends(
         "strength_numerator",
@@ -38,14 +38,10 @@ class MedicationIngredient(models.Model):
             res = []
             if rec.strength_numerator and rec.strength_numerator_unit:
                 res.append(
-                    "{} {}".format(
-                        rec.strength_numerator, rec.strength_numerator_unit.name
-                    )
+                    f"{rec.strength_numerator} {rec.strength_numerator_unit.name}"
                 )
             if rec.strength_denominator and rec.strength_denominator_unit:
                 res.append(
-                    "{} {}".format(
-                        rec.strength_denominator, rec.strength_denominator_unit.name
-                    )
+                    f"{rec.strength_denominator} {rec.strength_denominator_unit.name}"
                 )
             rec.strength = " / ".join(res)
