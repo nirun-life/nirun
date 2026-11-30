@@ -56,3 +56,5 @@ flows.
 
 - Re-check medication request, statement, dispense, and dosage flows after changing timing inheritance, vocabulary models, or
   wizard behavior.
+- `tests/test_ni_medication_flow.py` covers dispense create, request `copy_data` and the dispense pre-fill, the statement
+  action, counts with the user's rights, name search, and the mL/mcL, mg/mcg and m²/cm² conversions.

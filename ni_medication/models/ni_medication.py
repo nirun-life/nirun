@@ -154,15 +154,14 @@ class Medication(models.Model):
                 rec.manufacturer_name = rec.manufacturer_id.name
 
     def open_statement(self):
-        ctx = dict(self._context)
-        ctx.update(
-            {
-                "search_default_medication_id": self.id,
-                "search_default_state_active": True,
-                "search_default_group_by_location": True,
-            }
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "ni_medication.ni_medication_statement_action"
         )
-        action = self.env["ir.actions.act_window"].for_xml_id(
-            "ni_medication", "medication_statement_action"
+        action["context"] = dict(
+            self.env.context,
+            search_default_medication_id=self.id,
+            search_default_state_recorded=True,
+            search_default_group_by_patient=True,
         )
-        return dict(action, context=ctx)
+        return action
