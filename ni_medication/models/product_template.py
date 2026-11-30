@@ -14,7 +14,7 @@ class ProductTemplate(models.Model):
             ["product_tmpl_id"],
             ["__count"],
         )
-        result = {m["product_tmpl_id"][0]: m["product_tmpl_id_count"] for m in medi}
+        result = {template.id: count for template, count in medi}
         for rec in self:
             rec.medication_count = result.get(rec.id, 0)
             rec.is_medication = rec.medication_count > 0

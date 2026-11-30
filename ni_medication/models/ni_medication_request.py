@@ -100,7 +100,7 @@ class MedicationRequest(models.Model):
     def copy_data(self, default=None):
         vals_list = super().copy_data(default)
         # copy the timing of each request onto its own values
-        for rec, vals in zip(self, vals_list):
+        for rec, vals in zip(self, vals_list, strict=True):
             if not rec.timing_id:
                 continue
             vals.update(
