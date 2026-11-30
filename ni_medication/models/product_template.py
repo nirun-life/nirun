@@ -9,10 +9,10 @@ class ProductTemplate(models.Model):
     medication_count = fields.Integer(compute="_compute_is_medication")
 
     def _compute_is_medication(self):
-        medi = self.env["ni.medication"].read_group(
+        medi = self.env["ni.medication"]._read_group(
             [("product_tmpl_id", "in", self.ids)],
             ["product_tmpl_id"],
-            ["product_tmpl_id"],
+            ["__count"],
         )
         result = {m["product_tmpl_id"][0]: m["product_tmpl_id_count"] for m in medi}
         for rec in self:

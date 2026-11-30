@@ -9,7 +9,7 @@ class MedicationSuggestWizard(models.Model):
 
     @api.model
     def default_get(self, fields):
-        res = super(MedicationSuggestWizard, self).default_get(fields)
+        res = super().default_get(fields)
         if "reason_id" in fields and "reason_id" not in res and res.get("encounter_id"):
             reason = self.env["ni.encounter"].browse(res["encounter_id"]).reason_ids
             if reason:

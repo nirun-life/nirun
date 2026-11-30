@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2021-2023 NSTDA
   -->
@@ -46,15 +46,39 @@
                     string="At evening"
                     domain="[('dosage_when.code', 'in', ['CV', 'ACV', 'PCV', 'EVE'])]"
                 />
-                <filter name="at_night" string="At night" domain="[('dosage_when.code', 'in', ['HS'])]" />
+                <filter
+                    name="at_night"
+                    string="At night"
+                    domain="[('dosage_when.code', 'in', ['HS'])]"
+                />
                 <separator />
-                <filter name="state_draft" string="Currently" domain="[('state', '=', 'preparation')]" />
-                <filter name="state_recorded" string="Recorded" domain="[('state', '=', 'completed')]" />
+                <filter
+                    name="state_draft"
+                    string="Currently"
+                    domain="[('state', '=', 'preparation')]"
+                />
+                <filter
+                    name="state_recorded"
+                    string="Recorded"
+                    domain="[('state', '=', 'completed')]"
+                />
                 <separator />
-                <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
                 <group string="Group by">
-                    <filter name="group_by_patient" string="Patient" context="{'group_by': 'patient_id'}" />
-                    <filter name="group_by_medication" string="Medication" context="{'group_by': 'medication_id'}" />
+                    <filter
+                        name="group_by_patient"
+                        string="Patient"
+                        context="{'group_by': 'patient_id'}"
+                    />
+                    <filter
+                        name="group_by_medication"
+                        string="Medication"
+                        context="{'group_by': 'medication_id'}"
+                    />
                 </group>
             </search>
         </field>
@@ -109,22 +133,30 @@
                             />
                         </div>
                     </div>
-                    <group attrs="{'invisible': [('medication_id', '!=', False)]}">
+                    <group invisible="medication_id">
                         <field name="custom_checkbox_medication" string="Custom" />
                         Custom
                     </group>
                     <group
-                        attrs="{'invisible': [('medication_id', '=', False), ('custom_checkbox_medication', '=', False)]}"
+                        invisible="not medication_id and not custom_checkbox_medication"
                     >
                         <group>
-                            <field name="name" string="Display Name" placeholder="Medication name" />
+                            <field
+                                name="name"
+                                string="Display Name"
+                                placeholder="Medication name"
+                            />
                             <field name="occurrence" />
                             <field name="timing_bound_start" />
                             <field name="timing_bound_end" />
                             <field name="timing_bound_duration_days" />
                         </group>
                         <group>
-                            <field name="company_id" invisible="1" options="{'no_open': True}" />
+                            <field
+                                name="company_id"
+                                invisible="1"
+                                options="{'no_open': True}"
+                            />
                             <field
                                 name="patient_id"
                                 invisible="context.get('default_patient_id')"
@@ -143,7 +175,7 @@
                         </group>
                     </group>
                     <notebook
-                        attrs="{'invisible': [('medication_id', '=', False), ('custom_checkbox_medication', '=', False)]}"
+                        invisible="not medication_id and not custom_checkbox_medication"
                     >
                         <page name="condition" string="Condition">
                             <group>
@@ -156,7 +188,10 @@
                             <div name="dosage_page_content" />
                         </page>
                         <page name="note" string="Note">
-                            <field name="note" placeholder="Further information about the statement" />
+                            <field
+                                name="note"
+                                placeholder="Further information about the statement"
+                            />
                         </page>
                     </notebook>
                 </sheet>
@@ -182,8 +217,14 @@
                             <strong>
                                 <field name="name" />
                             </strong>
-                            <div t-if="record.dosage_display.raw_value" class="text-muted small">
-                                <label for="dosage_display" class="small text-muted me-2">Sig :</label>
+                            <div
+                                t-if="record.dosage_display.raw_value"
+                                class="text-muted small"
+                            >
+                                <label
+                                    for="dosage_display"
+                                    class="small text-muted me-2"
+                                >Sig :</label>
                                 <field name="dosage_display" />
                             </div>
                             <div t-if="record.condition_ids.raw_value" class="mt-1">

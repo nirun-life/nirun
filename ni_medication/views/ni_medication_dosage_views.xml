@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2021-2023 NSTDA
   -->
@@ -36,7 +36,10 @@
                         <div
                             t-attf-class="#{!selection_mode ? kanban_color(record.color.raw_value) : ''} oe_kanban_global_click"
                         >
-                            <div class="o_dropdown_kanban dropdown" t-if="widget.editable">
+                            <div
+                                class="o_dropdown_kanban dropdown"
+                                t-if="widget.editable"
+                            >
                                 <a
                                     aria-label="Dropdown menu"
                                     class="dropdown-toggle o-no-caret btn"
@@ -50,9 +53,16 @@
                                 </a>
                                 <div class="dropdown-menu" role="menu">
                                     <t t-if="widget.editable">
-                                        <a class="dropdown-item" role="menuitem" type="edit">Edit</a>
+                                        <a
+                                            class="dropdown-item"
+                                            role="menuitem"
+                                            type="edit"
+                                        >Edit</a>
                                     </t>
-                                    <ul class="oe_kanban_colorpicker" data-field="color" />
+                                    <ul
+                                        class="oe_kanban_colorpicker"
+                                        data-field="color"
+                                    />
                                 </div>
                             </div>
                             <div t-attf-class="oe_kanban_record">
@@ -99,7 +109,7 @@
                     options="{'color_field': 'color'}"
                 />
                 <field name="dose" />
-                <field name="dose_unit_id" attrs="{'required': [('dose', '!=', 0 )]}" />
+                <field name="dose_unit_id" required="dose != 0" />
                 <field name="text" optional="hide" />
                 <field name="as_need" optional="hide" />
                 <field name="site_id" optional="hide" />
@@ -118,46 +128,56 @@
                          reads this group's arch and splices it into request/
                          dispense/statement/suggest_line's forms too -->
                     <group name="dosage_fields" string="Dosage">
-                        <field name="dosage_display" placeholder="Summary of medication usage..." />
+                        <field
+                            name="dosage_display"
+                            placeholder="Summary of medication usage..."
+                        />
                         <label for="dose" />
                         <div class="o_row">
                             <field name="dose" />
                             <field
                                 name="dose_unit_id"
-                                attrs="{'required': [('dose', '!=', 0 )]}"
                                 placeholder="ex. tab, ml"
+                                required="dose != 0"
                             />
                         </div>
-                        <field name="timing_type" widget="radio" options="{'horizontal':True}" />
+                        <field
+                            name="timing_type"
+                            widget="radio"
+                            options="{'horizontal':True}"
+                        />
                         <field
                             name="meal_timing"
                             widget="radio"
                             options="{'horizontal':True}"
-                            attrs="{'invisible': [('timing_type', '!=', 'meal')]}"
+                            invisible="timing_type != 'meal'"
                         />
                         <field
                             name="meal_period_ids"
                             widget="many2many_checkboxes"
-                            attrs="{'invisible': [('timing_type', 'not in', ['meal'])]}"
+                            invisible="timing_type not in ['meal']"
                         />
                         <field
                             name="period_ids"
                             widget="many2many_checkboxes"
-                            attrs="{'invisible': [('timing_type', 'not in', ['period'])]}"
+                            invisible="timing_type not in ['period']"
                         />
                         <label
                             for="meal_offset"
-                            attrs="{'invisible': ['|', ('timing_type', '!=', 'meal'), ('meal_timing', '=', 'C')]}"
+                            invisible="(timing_type != 'meal' or meal_timing == 'C')"
                         />
                         <div
                             class="o_row"
-                            attrs="{'invisible': ['|', ('timing_type', '!=', 'meal'), ('meal_timing', '=', 'C')]}"
+                            invisible="(timing_type != 'meal' or meal_timing == 'C')"
                         >
                             <field name="meal_offset" class="o_narrow_field" />
                             <span>Minutes</span>
                         </div>
-                        <label for="timing_frequency" attrs="{'invisible': [('timing_type', '!=', 'custom')]}" />
-                        <div class="o_row" attrs="{'invisible': [('timing_type', '!=', 'custom')]}">
+                        <label
+                            for="timing_frequency"
+                            invisible="timing_type != 'custom'"
+                        />
+                        <div class="o_row" invisible="timing_type != 'custom'">
                             <field name="timing_frequency" class="oe_inline" />
                             <span>-</span>
                             <field name="timing_frequency_max" class="oe_inline" />
@@ -166,9 +186,9 @@
                         <label
                             string="Duration"
                             for="timing_duration"
-                            attrs="{'invisible': [('timing_type', '!=', 'custom')]}"
+                            invisible="timing_type != 'custom'"
                         />
-                        <div class="o_row" attrs="{'invisible': [('timing_type', '!=', 'custom')]}">
+                        <div class="o_row" invisible="timing_type != 'custom'">
                             <field name="timing_duration" class="oe_inline" />
                             <span>-</span>
                             <field name="timing_duration_max" class="oe_inline" />
@@ -182,9 +202,9 @@
                         <label
                             string="Repeat Every"
                             for="timing_period"
-                            attrs="{'invisible': [('timing_type', '!=', 'custom')]}"
+                            invisible="timing_type != 'custom'"
                         />
-                        <div class="o_row" attrs="{'invisible': [('timing_type', '!=', 'custom')]}">
+                        <div class="o_row" invisible="timing_type != 'custom'">
                             <field name="timing_period" class="oe_inline" />
                             <span>-</span>
                             <field name="timing_period_max" class="oe_inline" />
@@ -193,25 +213,31 @@
                         <field
                             name="timing_tod"
                             context="{'default_timing_id': id}"
-                            attrs="{'invisible': [('timing_type', '!=', 'custom')]}"
                             mode="kanban"
+                            invisible="timing_type != 'custom'"
                         />
                         <field name="as_need" />
                         <field
                             name="additional_ids"
                             widget="many2many_tags"
                             options="{'color_field': 'color'}"
-                            placeholder='ex. "with meals", "may cause drowsiness"'
+                            placeholder="ex. &quot;with meals&quot;, &quot;may cause drowsiness&quot;"
                         />
                     </group>
                     <!-- name= is load-bearing, see dosage_fields above -->
-                    <group name="dosage_administration_fields" string="Administration Method">
+                    <group
+                        name="dosage_administration_fields"
+                        string="Administration Method"
+                    >
                         <field name="route_id" placeholder="ex. IV, po" />
                         <field name="method_id" placeholder="ex. Inj" />
                         <field name="site_id" placeholder="ex. OD, OS" />
                     </group>
                 </group>
-                <field name="text" placeholder="Describe more additional dosage here..." />
+                <field
+                    name="text"
+                    placeholder="Describe more additional dosage here..."
+                />
             </form>
         </field>
     </record>

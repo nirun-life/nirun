@@ -57,7 +57,7 @@ class MedicationAbstract(models.AbstractModel):
         for vals in vals_list:
             if vals.get("dosage_tmpl_id") and not vals.get("dosage_id"):
                 vals["dosage_id"] = vals.get("dosage_tmpl_id")
-        return super(MedicationAbstract, self).create(vals_list)
+        return super().create(vals_list)
 
     def write(self, vals):
         if vals.get("dosage_tmpl_id") and not vals.get("dosage_id"):

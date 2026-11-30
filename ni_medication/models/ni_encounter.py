@@ -30,8 +30,8 @@ class Encounter(models.Model):
         if not statement.check_access_rights("read", raise_exception=False):
             self.medication_dispense_count = 0
             return
-        read = statement.read_group(
-            [("encounter_id", "in", self.ids)], ["encounter_id"], ["encounter_id"]
+        read = statement._read_group(
+            [("encounter_id", "in", self.ids)], ["encounter_id"], ["__count"]
         )
         data = {res["encounter_id"][0]: res["encounter_id_count"] for res in read}
         for enc in self:
