@@ -378,15 +378,16 @@ class Device(models.Model):
         self.ensure_one()
 
         if employee_source == "device_holder":
+            # the current holder, also when it is a contact without an employee
             employee = self.holder_employee_id
+            partner = self.holder_partner_id
         else:
             employee = self.env.user.employee_id
-
-        partner = (
-            (employee.user_id.partner_id or employee.work_contact_id)
-            if employee
-            else False
-        )
+            partner = (
+                (employee.user_id.partner_id or employee.work_contact_id)
+                if employee
+                else False
+            )
 
         context = {
             "default_device_id": self.id,

@@ -1,6 +1,6 @@
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import common, new_test_user
+from odoo.tests import Form, common, new_test_user
 from odoo.tools.safe_eval import safe_eval
 
 
@@ -223,6 +223,92 @@ class TestDeviceAccess(common.TransactionCase):
         with self.assertRaises(AccessError):
             request.with_user(self.stranger).action_submit()
         self.assertEqual(request.state, "draft")
+
+    def test_return_form_for_a_contact_holder(self):
+        """A holder with a contact but no employee returns through the form."""
+        contact_user = new_test_user(
+            self.env,
+            login="ni_device_contact_holder",
+            groups="base.group_user,ni_patient.group_user",
+            company_id=self.company.id,
+        )
+        device = self.env["ni.device"].create(
+            {
+                "name": "SN-ACCESS-4",
+                "definition_id": self.definition.id,
+                "serial_number": "SN-ACCESS-4",
+                "received_date": fields.Date.today(),
+                "company_id": self.company.id,
+                "holder_partner_id": contact_user.partner_id.id,
+                "state": "in_use",
+            }
+        )
+        action = device.with_user(contact_user).action_request_return()
+        self.assertEqual(
+            action["context"]["default_holder_partner_id"], contact_user.partner_id.id
+        )
+        requests = (
+            self.env["ni.device.request"]
+            .with_user(contact_user)
+            .with_context(**action["context"])
+        )
+        request = Form(requests, view=action["views"][0][0]).save()
+        request.action_submit()
+        self.assertEqual(request.state, "pending")
+
+    # ------------------------------------------------------------------
+    # Report lost / found
+    # ------------------------------------------------------------------
+
+    def _report(self, user, device, action_type):
+        wizard = (
+            self.env["ni.device.report.lost.wizard"]
+            .with_user(user)
+            .with_context(allowed_company_ids=self.company.ids)
+            .create({"device_id": device.id, "action_type": action_type})
+        )
+        return wizard.action_confirm()
+
+    def test_report_lost_and_found_in_the_same_company(self):
+        self._report(self.holder, self.device, "lost")
+        self.assertEqual(self.device.availability_status, "lost")
+        # any patient user of the company may report it found
+        self._report(self.stranger, self.device, "found")
+        self.assertEqual(self.device.availability_status, "available")
+
+    def test_report_lost_needs_the_holder_or_a_manager(self):
+        for user in (self.viewer, self.stranger):
+            with self.assertRaises(AccessError):
+                self._report(user, self.device, "lost")
+        self.assertEqual(self.device.availability_status, "available")
+        self._report(self.manager, self.device, "lost")
+        self.assertEqual(self.device.availability_status, "lost")
+
+    def test_report_read_only_user_cannot_report_found(self):
+        self.device.availability_status = "lost"
+        with self.assertRaises(AccessError):
+            self._report(self.viewer, self.device, "found")
+        self.assertEqual(self.device.availability_status, "lost")
+
+    def test_report_device_outside_active_companies(self):
+        with self.assertRaises(AccessError):
+            self._report(self.holder, self.other_device, "lost")
+        self.assertEqual(self.other_device.availability_status, "available")
+        self.other_device.availability_status = "lost"
+        with self.assertRaises(AccessError):
+            self._report(self.stranger, self.other_device, "found")
+        self.assertEqual(self.other_device.availability_status, "lost")
+        reports = self.other_device.message_ids.filtered(
+            lambda m: "reported as LOST" in m.body or "Device found" in m.body
+        )
+        self.assertFalse(reports)
+
+    def test_report_state(self):
+        with self.assertRaises(UserError):
+            self._report(self.holder, self.device, "found")
+        self._report(self.holder, self.device, "lost")
+        with self.assertRaises(UserError):
+            self._report(self.holder, self.device, "lost")
 
     # ------------------------------------------------------------------
     # Boolean searches
