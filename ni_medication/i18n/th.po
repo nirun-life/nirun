@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 17.0\n"
+"Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 16:36+0000\n"
 "PO-Revision-Date: 2026-11-29 16:36+0000\n"
@@ -157,17 +157,6 @@ msgstr ""
 "คำอธิบายของสินค้าที่คุณต้องการสื่อสารกับลูกค้า "
 "คำอธิบายนี้จะถูกคัดลอกไปยังทุกคำสั่งซื้อ, ใบส่งของ, และ "
 "ใบแจ้งหนี้/ใบเครดิตลูกค้า"
-
-#. module: ni_medication
-#: model:ir.model.fields,help:ni_medication.field_ni_medication__detailed_type
-msgid ""
-"A storable product is a product for which you manage stock. The Inventory app has to be installed.\n"
-"A consumable product is a product for which stock is not managed.\n"
-"A service is a non-material product you provide."
-msgstr ""
-"สินค้าที่สามารถเก็บในสต็อกคือสินค้าที่คุณจัดการสต็อก ต้องติดตั้งแอปสินค้าคงคลัง\n"
-"สินค้าที่ใช้หมดไปคือสินค้าที่ไม่ต้องจัดการสต็อก\n"
-"บริการคือผลิตภัณฑ์ที่ไม่ใช่วัสดุที่คุณให้บริการ"
 
 #. module: ni_medication
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_dosage_route_view_form
@@ -499,16 +488,6 @@ msgid "Can Image 1024 be zoomed"
 msgstr "สามารถขยายภาพ 1024 ได้"
 
 #. module: ni_medication
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__purchase_ok
-msgid "Can be Purchased"
-msgstr "สามารถซื้อ"
-
-#. module: ni_medication
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__sale_ok
-msgid "Can be Sold"
-msgstr "สามารถขายได้"
-
-#. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__category_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__category_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__category_id
@@ -565,6 +544,11 @@ msgid "Color Index"
 msgstr "ดัชนีสี"
 
 #. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__combo_ids
+msgid "Combo Choices"
+msgstr ""
+
+#. module: ni_medication
 #: model:ni.medication.admin.location,name:ni_medication.admin_location_community
 msgid "Community"
 msgstr "ที่บ้าน"
@@ -614,6 +598,13 @@ msgid "Configuration"
 msgstr "การกำหนดค่า"
 
 #. module: ni_medication
+#: model:ir.model.fields,help:ni_medication.field_ni_medication__uom_category_id
+msgid ""
+"Conversion between Units of Measure can only occur if they belong to the "
+"same category. The conversion will be made based on the ratios."
+msgstr ""
+
+#. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__standard_price
 msgid "Cost"
 msgstr "ต้นทุน"
@@ -622,6 +613,11 @@ msgstr "ต้นทุน"
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__cost_currency_id
 msgid "Cost Currency"
 msgstr "สกุลเงินต้นทุน"
+
+#. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__service_tracking
+msgid "Create on Order"
+msgstr ""
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__create_uid
@@ -798,7 +794,6 @@ msgstr "จ่าย :"
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_request_view_form
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_request_view_kanban
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_request_view_tree
-#, python-format
 msgid "Dispense"
 msgstr "จ่ายยา"
 
@@ -875,15 +870,10 @@ msgstr "จำนวนเอกสาร"
 #: model:ir.model,name:ni_medication.model_ni_medication_dosage
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__dosage_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__dosage_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__medication_dosage_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__dosage_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__medication_dosage_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__dosage_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__medication_dosage_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__dosage_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__medication_dosage_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__dosage_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__medication_dosage_ids
 #: model:ir.ui.menu,name:ni_medication.dosage_menu_categ
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_dispense_view_form
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_dispense_view_kanban
@@ -953,6 +943,15 @@ msgid "Dosage Template"
 msgstr "แม่แบบวิธีการใช้ยา"
 
 #. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__dosage_when
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__dosage_when
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__dosage_when
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__dosage_when
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__dosage_when
+msgid "Dosage When"
+msgstr "ช่วงเวลา"
+
+#. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__dose
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dosage__dose
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__dose
@@ -963,23 +962,13 @@ msgstr "ปริมาณ"
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__dose_unit_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__medication_dose_unit_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__dose_unit_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__medication_dose_unit_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dosage__dose_unit_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__dose_unit_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__medication_dose_unit_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__dose_unit_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__medication_dose_unit_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__dose_unit_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__medication_dose_unit_id
 msgid "Dose Unit"
 msgstr "หน่วย"
-
-#. module: ni_medication
-#: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_dosage_view_kanban
-msgid "Dropdown menu"
-msgstr "เมนู"
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__timing_duration
@@ -1077,7 +1066,7 @@ msgid "Extra Info"
 msgstr "ช้อมูลเพิ่มเติม"
 
 #. module: ni_medication
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__priority
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__is_favorite
 msgid "Favorite"
 msgstr "รายการโปรด"
 
@@ -1179,6 +1168,13 @@ msgstr "ให้วิธีการต่างๆ ในการบรร�
 #: model:ir.model.fields,help:ni_medication.field_ni_medication__sequence
 msgid "Gives the sequence order when displaying a product list"
 msgstr "เรียงลำดับตามลำดับเมื่อแสดงรายการผลิตภัณฑ์"
+
+#. module: ni_medication
+#: model:ir.model.fields,help:ni_medication.field_ni_medication__type
+msgid ""
+"Goods are tangible materials and merchandise you provide.\n"
+"A service is a non-material product you provide."
+msgstr ""
 
 #. module: ni_medication
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_dispense_view_search
@@ -1596,9 +1592,7 @@ msgstr "กำหนดมื้ออาหาร"
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__medication_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__medication_id
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest__line_display
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest__line_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__medication_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_wizard__suggest_line_ids
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_statement_view_search
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_suggest_view_form
 msgid "Medication"
@@ -1640,6 +1634,24 @@ msgid "Medication Dosage Period"
 msgstr "ระยะเวลาการใช้ยา"
 
 #. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__medication_dosage_ids
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__medication_dosage_ids
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__medication_dosage_ids
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__medication_dosage_ids
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__medication_dosage_ids
+msgid "Medication Dosages"
+msgstr "ขนาดและวิธีใช้ยา"
+
+#. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__medication_dose_unit_id
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__medication_dose_unit_id
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__medication_dose_unit_id
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__medication_dose_unit_id
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__medication_dose_unit_id
+msgid "Medication Dose Unit"
+msgstr "หน่วย"
+
+#. module: ni_medication
 #: model:ir.model,name:ni_medication.model_ni_medication_form
 msgid "Medication Form"
 msgstr "รูปแบบยา"
@@ -1655,6 +1667,12 @@ msgstr "รูปแบบยา"
 #: model:ir.model,name:ni_medication.model_ni_medication_ingredient
 msgid "Medication Ingredient"
 msgstr "ส่วนประกอบในยา"
+
+#. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest__line_ids
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_wizard__suggest_line_ids
+msgid "Medication Lines"
+msgstr "ชื่อยา"
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__name
@@ -1839,7 +1857,6 @@ msgstr "เช้า"
 #. module: ni_medication
 #. odoo-python
 #: code:addons/ni_medication/models/ni_medication_abstract.py:0
-#, python-format
 msgid "Must save medication link"
 msgstr ""
 
@@ -2110,19 +2127,14 @@ msgid "Product Template"
 msgstr "รูปแบบสินค้า"
 
 #. module: ni_medication
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__product_tag_ids
-msgid "Product Template Tags"
-msgstr "แท็กสินค้า"
-
-#. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__product_tooltip
 msgid "Product Tooltip"
 msgstr "คำแนะนำสินค้า"
 
 #. module: ni_medication
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__detailed_type
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__type
 msgid "Product Type"
-msgstr "ประเภทของสินค้า"
+msgstr "ประเภทสินค้า"
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__product_variant_ids
@@ -2135,13 +2147,18 @@ msgid "Properties"
 msgstr "คุณสมบัติ"
 
 #. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__purchase_ok
+msgid "Purchase"
+msgstr "สามารถซื้อ"
+
+#. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__description_purchase
 msgid "Purchase Description"
 msgstr "คำอธิบายการซื้อ"
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__uom_po_id
-msgid "Purchase UoM"
+msgid "Purchase Unit"
 msgstr "หน่วยวัดการซื้อ"
 
 #. module: ni_medication
@@ -2164,9 +2181,7 @@ msgstr "จำนวน"
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__reason_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest__reason_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__reason_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__reason_ids
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_wizard__reason_id
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_wizard__reason_ids
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_suggest_wizard_view_form
 msgid "Reason"
 msgstr "อาการ"
@@ -2177,6 +2192,12 @@ msgstr "อาการ"
 #: model:ir.model.fields,help:ni_medication.field_ni_medication_suggest_wizard__reason_ids
 msgid "Reason the encounter takes place"
 msgstr "สาเหตุที่เข้ารับบริการครั้งนั้น"
+
+#. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__reason_ids
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_wizard__reason_ids
+msgid "Reasons"
+msgstr "อาการ"
 
 #. module: ni_medication
 #: model_terms:ir.ui.view,arch_db:ni_medication.ni_medication_statement_view_search
@@ -2259,6 +2280,11 @@ msgstr "ใบสั่งยา"
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "ข้อผิดพลาดในการส่ง SMS"
+
+#. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__sale_ok
+msgid "Sales"
+msgstr "สามารถขายได้"
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication__description_sale
@@ -2508,6 +2534,11 @@ msgid "System"
 msgstr "ระบบ"
 
 #. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__product_tag_ids
+msgid "Tags"
+msgstr "แท็กสินค้า"
+
+#. module: ni_medication
 #: model:ir.model.fields,help:ni_medication.field_ni_medication_dispense__as_need
 #: model:ir.model.fields,help:ni_medication.field_ni_medication_dosage__as_need
 #: model:ir.model.fields,help:ni_medication.field_ni_medication_request__as_need
@@ -2610,11 +2641,6 @@ msgid "Topical"
 msgstr "เฉพาะที่"
 
 #. module: ni_medication
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__type
-msgid "Type"
-msgstr "ประเภทสินค้า"
-
-#. module: ni_medication
 #: model:ir.model.fields,help:ni_medication.field_ni_medication__activity_exception_decoration
 #: model:ir.model.fields,help:ni_medication.field_ni_medication_statement__activity_exception_decoration
 msgid "Type of the exception activity on record."
@@ -2657,6 +2683,11 @@ msgstr "หน่วย"
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__timing_bound_end
 msgid "Until"
 msgstr "จนถึง"
+
+#. module: ni_medication
+#: model:ir.model.fields,field_description:ni_medication.field_ni_medication__uom_category_id
+msgid "UoM Category"
+msgstr ""
 
 #. module: ni_medication
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_admin_location__system
@@ -2780,15 +2811,10 @@ msgid "Weight unit of measure label"
 msgstr "หน่วยวัดน้ำหนัก"
 
 #. module: ni_medication
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_abstract__dosage_when
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__dosage_when
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dispense__timing_when
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_dosage__timing_when
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__dosage_when
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_request__timing_when
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__dosage_when
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_statement__timing_when
-#: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__dosage_when
 #: model:ir.model.fields,field_description:ni_medication.field_ni_medication_suggest_line__timing_when
 msgid "When"
 msgstr "ช่วงเวลา"
