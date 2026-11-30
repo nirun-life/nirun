@@ -19,8 +19,16 @@
                 <field name="reason_ids" invisible="1" />
                 <sheet>
                     <group>
-                        <field name="encounter_id" invisible="context.get('default_encounter_id')" />
-                        <field name="reason_id" options="{'no_open': True}" string="Filter" placeholder="Reason" />
+                        <field
+                            name="encounter_id"
+                            invisible="context.get('default_encounter_id')"
+                        />
+                        <field
+                            name="reason_id"
+                            options="{'no_open': True}"
+                            string="Filter"
+                            placeholder="Reason"
+                        />
                     </group>
                     <div class="mb-4">
                         <label for="suggest_id" />
@@ -35,7 +43,12 @@
                         </h2>
                     </div>
                     <notebook class="no_controller">
-                        <page name="line" string="Detail" icon="fa-minus-circle" badge="suggest_line_count">
+                        <page
+                            name="line"
+                            string="Detail"
+                            icon="fa-minus-circle"
+                            badge="suggest_line_count"
+                        >
                             <field name="suggest_line_ids" />
                             <field name="suggest_line_count" invisible="1" />
                             <group>
@@ -47,7 +60,12 @@
                     </notebook>
                 </sheet>
                 <footer>
-                    <button name="action_apply" type="object" string="Apply" class="btn-primary" />
+                    <button
+                        name="action_apply"
+                        type="object"
+                        string="Apply"
+                        class="btn-primary"
+                    />
                     <button special="cancel" type="object" string="Discard" />
                 </footer>
             </form>
