@@ -1,0 +1,134 @@
+#  Copyright (c) 2026 NSTDA
+
+from odoo.tests import TransactionCase, new_test_user
+
+
+class TestMedicationFlow(TransactionCase):
+    """Request, dispense and statement behaviour kept across versions."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.patient = cls.env["ni.patient"].create(
+            {"partner_id": cls.env["res.partner"].create({"name": "Med P."}).id}
+        )
+        cls.encounter = cls.env["ni.encounter"].create(
+            {
+                "patient_id": cls.patient.id,
+                "class_id": cls.env.ref("ni_patient.class_AMB").id,
+            }
+        )
+        cls.medication = cls.env["ni.medication"].create(
+            {
+                "name": "Paracetamol 500 mg",
+                "amount_numerator": 500,
+                "amount_numerator_unit": cls.env.ref("ni_medication.uom_mg").id,
+                "amount_denominator_unit": cls.env.ref("ni_medication.uom_tablets").id,
+            }
+        )
+
+    def _vals(self, **extra):
+        vals = {
+            "name": self.medication.name,
+            "medication_id": self.medication.id,
+            "patient_id": self.patient.id,
+            "encounter_id": self.encounter.id,
+            "quantity": 10,
+            "dose": 1,
+        }
+        vals.update(extra)
+        return vals
+
+    def test_dispense_create_sets_handed_over_for_each_record(self):
+        dispenses = self.env["ni.medication.dispense"].create(
+            [self._vals(state="completed"), self._vals(state="completed")]
+        )
+        self.assertTrue(all(dispenses.mapped("occurrence")))
+
+    def test_dispense_create_keeps_given_handed_over(self):
+        dispense = self.env["ni.medication.dispense"].create(
+            self._vals(state="completed", occurrence="2026-01-02 03:04:05")
+        )
+        self.assertEqual(str(dispense.occurrence), "2026-01-02 03:04:05")
+
+    def test_request_copy_data_per_record(self):
+        requests = self.env["ni.medication.request"].create(
+            [
+                self._vals(timing_frequency=2, timing_period=1),
+                self._vals(timing_frequency=3, timing_period=2),
+            ]
+        )
+        self.assertTrue(all(requests.mapped("timing_id")))
+        for request in requests:
+            vals = request.copy_data()[0]
+            self.assertEqual(vals["timing_frequency"], request.timing_frequency)
+            self.assertEqual(vals["timing_period"], request.timing_period)
+
+    def test_request_action_dispense_prefills_the_dispense(self):
+        request = self.env["ni.medication.request"].create(
+            self._vals(timing_frequency=2)
+        )
+        action = request.action_dispense()
+        self.assertEqual(action["res_model"], "ni.medication.dispense")
+        ctx = action["context"]
+        self.assertEqual(ctx["default_medication_request_id"], request.id)
+        self.assertEqual(ctx["default_medication_id"], self.medication.id)
+        self.assertEqual(ctx["default_timing_frequency"], 2)
+
+    def test_open_statement(self):
+        action = self.medication.open_statement()
+        self.assertEqual(action["res_model"], "ni.medication.statement")
+        self.assertEqual(
+            action["context"]["search_default_medication_id"], self.medication.id
+        )
+
+    def test_counts_follow_the_user_rights(self):
+        statement_vals = self._vals()
+        del statement_vals["quantity"]
+        self.env["ni.medication.statement"].create(statement_vals)
+        self.env["ni.medication.dispense"].create(self._vals())
+        self.assertEqual(self.patient.medication_statement_count, 1)
+        self.assertEqual(self.encounter.medication_dispense_count, 1)
+
+        # a patient user without medication rights sees no count, no error
+        user = new_test_user(
+            self.env, login="med_count_user", groups="ni_patient.group_user"
+        )
+        self.assertEqual(self.patient.with_user(user).medication_statement_count, 0)
+        self.assertEqual(self.encounter.with_user(user).medication_dispense_count, 0)
+
+    def test_name_search(self):
+        medications = self.env["ni.medication"]
+        other = medications.create(
+            {
+                "name": "Ibuprofen 400 mg",
+                "manufacturer_name": "Acme Pharma",
+                "ingredient_ids": [(0, 0, {"name": "Ibuprofen"})],
+            }
+        )
+
+        def found(name):
+            return [rec_id for rec_id, _name in medications.name_search(name)]
+
+        self.assertIn(self.medication.id, found("Paracetamol"))
+        self.assertIn(other.id, found("Acme"))
+        self.assertIn(other.id, found("Ibuprofen"))
+        # several words: every word must be in the name
+        self.assertIn(self.medication.id, found("500 Paracetamol"))
+        self.assertNotIn(other.id, found("500 Paracetamol"))
+
+    def test_microlitre_unit(self):
+        mcl = self.env.ref("ni_medication.uom_mcl")
+        ml = self.env.ref("ni_medication.uom_ml")
+        self.assertEqual(mcl.with_context(lang="en_US").name, "mcL")
+        self.assertAlmostEqual(ml._compute_quantity(1, mcl), 1000)
+
+    def test_microgram_unit(self):
+        mg = self.env.ref("ni_medication.uom_mg")
+        mcg = self.env.ref("ni_medication.uom_mcg")
+        self.assertAlmostEqual(mg._compute_quantity(1, mcg, round=False), 1000)
+
+    def test_square_centimetre_unit(self):
+        sq_cm = self.env.ref("ni_medication.uom_sq_cm")
+        sq_m = self.env.ref("uom.uom_square_meter")
+        self.assertAlmostEqual(sq_m._compute_quantity(1, sq_cm, round=False), 10000)
