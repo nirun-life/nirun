@@ -70,6 +70,4 @@ class MedicationStatement(models.Model):
 
     @property
     def _workflow_summary(self):
-        return "{}; {}, {}".format(
-            self.category_id.name, self.medication_id.name, self.dosage_id.display_name
-        )
+        return f"{self.category_id.name}; {self.medication_id.name}, {self.dosage_id.display_name}"

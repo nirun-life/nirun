@@ -6,7 +6,7 @@
     <record id="ni_medication_dosage_action" model="ir.actions.act_window">
         <field name="name">Medication Forms</field>
         <field name="res_model">ni.medication.dosage</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
     <record id="ni_medication_dosage_view_search" model="ir.ui.view">
         <field name="name">ni.medication.dosage.view.search</field>
@@ -32,7 +32,7 @@
                 <field name="text" />
                 <field name="route_id" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div
                             t-attf-class="#{!selection_mode ? kanban_color(record.color.raw_value) : ''} oe_kanban_global_click"
                         >
@@ -95,10 +95,10 @@
         </field>
     </record>
     <record id="ni_medication_dosage_view_tree" model="ir.ui.view">
-        <field name="name">ni.medication.dosage.view.tree</field>
+        <field name="name">ni.medication.dosage.view.list</field>
         <field name="model">ni.medication.dosage</field>
         <field name="arch" type="xml">
-            <tree editable="top">
+            <list editable="top">
                 <field name="sequence" widget="handle" />
                 <field name="timing_tmpl_id" class="oe_edit_only" />
                 <field name="timing_id" />
@@ -115,7 +115,7 @@
                 <field name="site_id" optional="hide" />
                 <field name="method_id" optional="hide" />
                 <field name="route_id" optional="hide" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_medication_dosage_view_form" model="ir.ui.view">
