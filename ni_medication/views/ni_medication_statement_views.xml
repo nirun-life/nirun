@@ -6,13 +6,13 @@
     <record id="ni_medication_statement_action" model="ir.actions.act_window">
         <field name="name">Medication Statement</field>
         <field name="res_model">ni.medication.statement</field>
-        <field name="view_mode">kanban,tree,form,pivot,graph</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
         <field name="context">{'search_default_period_today': True}</field>
     </record>
     <record id="ni_medication_statement_action_completed" model="ir.actions.act_window">
         <field name="name">Medication Statement</field>
         <field name="res_model">ni.medication.statement</field>
-        <field name="view_mode">kanban,tree,form,pivot,graph</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
         <field name="context">{'search_default_state_completed': True}</field>
     </record>
     <record id="ni_medication_statement_view_search" model="ir.ui.view">
@@ -84,10 +84,10 @@
         </field>
     </record>
     <record id="ni_medication_statement_view_tree" model="ir.ui.view">
-        <field name="name">ni.medication.statement.view.tree</field>
+        <field name="name">ni.medication.statement.view.list</field>
         <field name="model">ni.medication.statement</field>
         <field name="arch" type="xml">
-            <tree decoration-info="state in ['preparation']" multi_edit="1">
+            <list decoration-info="state in ['preparation']" multi_edit="1">
                 <field name="company_id" invisible="1" />
                 <field name="patient_id" invisible="1" />
                 <field name="encounter_id" invisible="1" />
@@ -100,7 +100,7 @@
                 <control>
                     <create string="Add statement" context="{}" />
                 </control>
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_medication_statement_view_form" model="ir.ui.view">
@@ -195,11 +195,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" groups="base.group_user" />
-                    <field name="activity_ids" />
-                    <field name="message_ids" />
-                </div>
+                <chatter />
             </form>
         </field>
     </record>
@@ -212,7 +208,7 @@
                 <field name="dosage_display" />
                 <field name="condition_ids" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_global_click p-2">
                             <strong>
                                 <field name="name" />
