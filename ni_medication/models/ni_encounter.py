@@ -26,7 +26,10 @@ class Encounter(models.Model):
 
     @api.depends("medication_dispense_ids")
     def _compute_medication_dispense(self):
-        statement = self.env["ni.medication.dispense"].sudo()
+        statement = self.env["ni.medication.dispense"]
+        if not statement.check_access_rights("read", raise_exception=False):
+            self.medication_dispense_count = 0
+            return
         read = statement.read_group(
             [("encounter_id", "in", self.ids)], ["encounter_id"], ["encounter_id"]
         )
