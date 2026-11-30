@@ -16,7 +16,10 @@ class Patient(models.Model):
     medication_statement_count = fields.Integer(compute="_compute_medication_count")
 
     def _compute_medication_count(self):
-        statement = self.env["ni.medication.statement"].sudo()
+        statement = self.env["ni.medication.statement"]
+        if not statement.check_access_rights("read", raise_exception=False):
+            self.medication_statement_count = 0
+            return
         read = statement.read_group(
             [("patient_id", "in", self.ids)], ["patient_id"], ["patient_id"]
         )
