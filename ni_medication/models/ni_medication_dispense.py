@@ -39,7 +39,7 @@ class MedicationDispense(models.Model):
             quantity = (
                 int(rec.quantity)
                 if rec.quantity.is_integer()
-                else round(self.quantity, 2)
+                else round(rec.quantity, 2)
             )
             if rec.medication_dose_unit_id:
                 rec.quantity_display = f"{quantity} {rec.medication_dose_unit_id.name}"
