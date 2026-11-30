@@ -46,7 +46,7 @@
     <record id="ni_medication_dispense_action" model="ir.actions.act_window">
         <field name="name">Medications Dispense</field>
         <field name="res_model">ni.medication.dispense</field>
-        <field name="view_mode">tree,kanban,form,pivot,graph,activity</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,activity</field>
         <field name="context">{'search_default_today': True}</field>
     </record>
     <record
@@ -55,20 +55,20 @@
     >
         <field name="name">Medications Dispense</field>
         <field name="res_model">ni.medication.dispense</field>
-        <field name="view_mode">tree,kanban,form,pivot,graph,activity</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,activity</field>
         <field name="context">{'search_default_in-progress': 1,'show_detail': 1}</field>
     </record>
     <record id="ni_medication_dispense_action_completed" model="ir.actions.act_window">
         <field name="name">Medications Dispense</field>
         <field name="res_model">ni.medication.dispense</field>
-        <field name="view_mode">tree,kanban,form,pivot,graph,activity</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,activity</field>
         <field name="context">{'search_default_completed': 1,'show_detail': 1}</field>
         <!--        <field name="context">{'search_default_state_dispensed': True}</field>-->
     </record>
     <record id="ni_medication_dispense_action_all" model="ir.actions.act_window">
         <field name="name">Medications Dispense</field>
         <field name="res_model">ni.medication.dispense</field>
-        <field name="view_mode">tree,kanban,form,pivot,graph,activity</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,activity</field>
         <field name="context">{'show_detail': 1}</field>
         <!--        <field name="context">{'search_default_state_completed': True}</field>-->
     </record>
@@ -124,10 +124,10 @@
             </field>
         </record>-->
     <record id="ni_medication_dispense_view_tree" model="ir.ui.view">
-        <field name="name">ni.medication.dispense.view.tree</field>
+        <field name="name">ni.medication.dispense.view.list</field>
         <field name="model">ni.medication.dispense</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 multi_edit="1"
                 decoration-bf="state in ['in-progress']"
                 decoration-info="state in ['in-progress']"
@@ -185,7 +185,7 @@
                 <control>
                     <create string="Add dispense" context="{}" />
                 </control>
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_medication_dispense_view_form" model="ir.ui.view">
@@ -333,10 +333,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" groups="base.group_user" />
-                    <field name="message_ids" />
-                </div>
+                <chatter />
             </form>
         </field>
     </record>
@@ -354,7 +351,7 @@
                 <field name="state" />
                 <field name="encounter_id" invisible="1" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div
                             t-attf-class="oe_kanban_global_click o_kanban_record_has_image_fill o_res_partner_kanban"
                         >
