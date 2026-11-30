@@ -1,6 +1,4 @@
 #  Copyright (c) 2023 NSTDA
-import pprint
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -96,7 +94,6 @@ class MedicationAbstract(models.AbstractModel):
         dosage_val = {
             k: v for k, v in self.copy_data(def_val)[0].items() if k in dosage._fields
         }
-        pprint.pprint(dosage_val)
         self.medication_id.write({"dosage_ids": [fields.Command.create(dosage_val)]})
 
     def reset_dosage_template(self):
