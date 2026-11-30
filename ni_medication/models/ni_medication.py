@@ -1,6 +1,6 @@
 #  Copyright (c) 2021-2023 NSTDA
 from odoo import api, fields, models
-from odoo.osv.expression import NEGATIVE_TERM_OPERATORS
+from odoo.fields import Domain
 
 
 class Medication(models.Model):
@@ -105,7 +105,7 @@ class Medication(models.Model):
         if (
             not value
             or not isinstance(value, str)
-            or operator in NEGATIVE_TERM_OPERATORS
+            or operator in Domain.NEGATIVE_OPERATORS
         ):
             return super()._search_display_name(operator, value)
         words = value.split()

@@ -1,6 +1,6 @@
 # Medication (`ni_medication`)
 
-Odoo 18.0 module that manages medication definitions, dosage structures, medication
+Odoo 19.0 module that manages medication definitions, dosage structures, medication
 requests, statements, dispensing, and suggestion helpers for Nirun. It ties medication
 workflows to patient, condition, practitioner, and timing data so prescribing stays
 structured and reusable.
@@ -45,6 +45,13 @@ suggestion flows.
 - `security/ni_medication_group.xml` defines medication access groups.
 - `security/ni_medication_rules.xml` and `security/ir.model.access.csv` control
   visibility and permissions.
+- Units of measure (19.0): every unit in `data/uom_uom_data.xml` keeps its 16.0-18.0
+  xmlid and is defined relative to the reference unit of its old category (unit, kg,
+  litre, m²) with `relative_factor = 1 / factor`.
+  `migrations/19.0.1.0.0/post-migration.py` converts existing databases after
+  OpenUpgrade.
+- Access groups (19.0) belong to the "Medications" privilege
+  (`res_groups_privilege_medication`).
 - The module depends on `ni_body_site`, `ni_timing`, `ni_patient`, `ni_condition`,
   `ni_practitioner`, `product`, and `uom_alias`.
 
@@ -69,3 +76,5 @@ suggestion flows.
   and the mL/mcL, mg/mcg and m²/cm² conversions.
 - `tests/test_ni_medication_display_name.py` covers the display names of ingredient,
   dosage (with `show_text` / `show_additional`) and statement (with `show_patient`).
+- `tests/test_uom.py` checks the 19.0 units: reference unit, relative factor and dose
+  conversions.
