@@ -1,7 +1,7 @@
 #  Copyright (c) 2021-2023 NSTDA
 import ast
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class Encounter(models.Model):
@@ -79,7 +79,7 @@ class Encounter(models.Model):
             .sudo()
             ._for_xml_id("ni_medication.ni_medication_dispense_action")
         )
-        action["display_name"] = _("Dispense")
+        action["display_name"] = self.env._("Dispense")
         context = action["context"].replace("active_id", str(self.id))
         context = ast.literal_eval(context)
         context.update({"create": self.active, "active_test": self.active})

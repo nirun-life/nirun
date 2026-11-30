@@ -130,5 +130,5 @@ class TestMedicationFlow(TransactionCase):
 
     def test_square_centimetre_unit(self):
         sq_cm = self.env.ref("ni_medication.uom_sq_cm")
-        sq_m = self.env.ref("uom.uom_square_meter")
+        sq_m = self.env.ref("uom.product_uom_square_meter")
         self.assertAlmostEqual(sq_m._compute_quantity(1, sq_cm, round=False), 10000)

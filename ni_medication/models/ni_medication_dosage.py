@@ -68,11 +68,10 @@ class Dosage(models.Model):
         "ni.body.site", "Body Site", help="Body site to administer to"
     )
     route_id = fields.Many2one(
-        "ni.medication.dosage.route", "Route", help="How drug should enter body"
+        "ni.medication.dosage.route", help="How drug should enter body"
     )
     method_id = fields.Many2one(
         "ni.medication.dosage.method",
-        "Method",
         help="Technique for administering medication",
     )
     as_need = fields.Boolean("As need?", default=False, help='Take "as needed"')

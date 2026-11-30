@@ -11,6 +11,5 @@ class Condition(models.Model):
         "ni_medication_statement_condition",
         "condition_id",
         "statement_id",
-        "Medication Statement",
         readonly=True,
     )

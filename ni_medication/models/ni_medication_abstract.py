@@ -1,5 +1,5 @@
 #  Copyright (c) 2023 NSTDA
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -94,7 +94,7 @@ class MedicationAbstract(models.AbstractModel):
 
     def save_dosage_as_template(self):
         if not self.medication_id:
-            raise UserError(_("Must save medication link"))
+            raise UserError(self.env._("Must save medication link"))
         dosage = self.env["ni.medication.dosage"]
         def_val = {"name": self.dosage_name}
         dosage_val = {
