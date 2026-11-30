@@ -35,14 +35,14 @@ class Dosage(models.Model):
             ("period", "Period"),
             ("custom", "Other"),
         ],
-        string="Timing Type",
         default="meal",
     )
 
     period_ids = fields.Many2many(
         "ni.medication.dosage.period",
         string="Dosage Periods",
-        help="Select the periods for medication intake (e.g., Morning, Afternoon, etc.).",
+        help="Select the periods for medication intake (e.g., Morning, "
+        "Afternoon, etc.).",
     )
 
     meal_period_ids = fields.Many2many(
@@ -57,7 +57,6 @@ class Dosage(models.Model):
             ("AC", "Before a meal"),
             ("PC", "After a meal"),
         ],
-        string="Meal Timing",
         default="C",
     )
 
@@ -95,15 +94,18 @@ class Dosage(models.Model):
             else:
                 rec.display_dose = None
 
-    @api.depends("timing_id", "text", "additional_ids")
+    @api.depends(
+        "timing_id",
+        "timing_id.name",
+        "route_id",
+        "display_dose",
+        "text",
+        "additional_ids",
+    )
+    @api.depends_context("show_text", "show_additional")
     def _compute_display_name(self):
-        diff = dict(show_text=None, show_additional=None)
-        names = dict(self.with_context(**diff).name_get())
         for rec in self:
-            rec.display_name = names.get(rec.id)
-
-    def name_get(self):
-        return [(rec.id, rec._name_get()) for rec in self]
+            rec.display_name = rec._name_get()
 
     def _name_get(self):
         rec = self
@@ -112,9 +114,9 @@ class Dosage(models.Model):
             name = f"{self.route_id.abbr or self.route_id.name} {name}"
         if self.display_dose:
             name = f"{self.display_dose} {name}"
-        if self._context.get("show_text") and self.text:
+        if self.env.context.get("show_text") and self.text:
             name = f"{name}\n{rec.text}"
-        if self._context.get("show_additional") and self.additional_ids:
+        if self.env.context.get("show_additional") and self.additional_ids:
             additional = ", ".join(rec.additional_ids.mapped("name"))
             name = f"{name}\n{additional}"
         return name
