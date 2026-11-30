@@ -22,7 +22,7 @@ class TestDosageFieldsMixin(TransactionCase):
     def setUp(self):
         super().setUp()
         # a cached view would skip _get_view, hiding access errors (#178)
-        self.env.registry.clear_caches()
+        self.env.registry.clear_cache("templates")
 
     def _get_arch(self, model):
         arch = self.env[model].get_view(view_type="form")["arch"]
