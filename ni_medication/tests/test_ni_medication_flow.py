@@ -1,6 +1,7 @@
 #  Copyright (c) 2026 NSTDA
 
-from odoo.tests import TransactionCase, new_test_user
+from odoo import Command
+from odoo.tests import Form, TransactionCase, new_test_user
 
 
 class TestMedicationFlow(TransactionCase):
@@ -74,6 +75,64 @@ class TestMedicationFlow(TransactionCase):
         self.assertEqual(ctx["default_medication_request_id"], request.id)
         self.assertEqual(ctx["default_medication_id"], self.medication.id)
         self.assertEqual(ctx["default_timing_frequency"], 2)
+
+    def test_dispense_from_the_form_keeps_the_request_timing(self):
+        request = self.env["ni.medication.request"].create(
+            self._vals(
+                timing_frequency=2,
+                timing_period=1,
+                timing_tod=[Command.create({"start_time": 8.0, "end_time": 9.0})],
+            )
+        )
+        self.env.invalidate_all()
+        timing = request.timing_id
+        tod = request.timing_tod
+        self.assertEqual(len(tod), 1)
+
+        action = request.action_dispense()
+        dispenses = self.env["ni.medication.dispense"].with_context(**action["context"])
+        dispense = Form(dispenses).save()
+        self.env.invalidate_all()
+
+        # the dispense has its own timing and time of day
+        self.assertTrue(dispense.timing_id)
+        self.assertNotEqual(dispense.timing_id, timing)
+        self.assertEqual(dispense.timing_frequency, 2)
+        self.assertEqual(len(dispense.timing_tod), 1)
+        self.assertNotEqual(dispense.timing_tod, tod)
+        self.assertEqual(dispense.timing_tod.start_time, 8.0)
+
+        # editing the dispense leaves the prescription as it was
+        dispense.write(
+            {
+                "timing_frequency": 3,
+                "timing_tod": [
+                    Command.update(dispense.timing_tod.id, {"start_time": 10.0})
+                ],
+            }
+        )
+        self.env.invalidate_all()
+        self.assertEqual(request.timing_id, timing)
+        self.assertEqual(timing.res_model, "ni.medication.dosage")
+        self.assertEqual(timing.res_id, request.dosage_id.id)
+        self.assertEqual(request.timing_frequency, 2)
+        self.assertEqual(request.timing_tod, tod)
+        self.assertEqual(tod.timing_id, timing)
+        self.assertEqual(tod.start_time, 8.0)
+
+    def test_quantity_display_in_batch(self):
+        unit = self.medication.dose_unit_id
+        self.assertTrue(unit)
+        for model in ("ni.medication.request", "ni.medication.dispense"):
+            records = self.env[model].create(
+                [self._vals(quantity=2), self._vals(quantity=1.5)]
+            )
+            records.invalidate_recordset(["quantity_display"])
+            self.assertEqual(
+                records.mapped("quantity_display"),
+                [f"2 {unit.name}", f"1.5 {unit.name}"],
+                model,
+            )
 
     def test_open_statement(self):
         action = self.medication.open_statement()
