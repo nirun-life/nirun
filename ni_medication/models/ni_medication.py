@@ -12,7 +12,7 @@ class Medication(models.Model):
     product_tmpl_id = fields.Many2one(
         "product.template",
         "Product Template",
-        auto_join=True,
+        bypass_search_access=True,
         index=True,
         ondelete="cascade",
         required=True,
