@@ -42,7 +42,7 @@ class MedicationRequest(models.Model):
             quantity = (
                 int(rec.quantity)
                 if rec.quantity.is_integer()
-                else round(self.quantity, 2)
+                else round(rec.quantity, 2)
             )
             if rec.medication_dose_unit_id:
                 rec.quantity_display = f"{quantity} {rec.medication_dose_unit_id.name}"
@@ -98,8 +98,10 @@ class MedicationRequest(models.Model):
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default)
-        # copy the timing of each request onto its own values
+        # copy the timing of each request onto its own values; the copy gets
+        # its own timing and time-of-day rows, never the ones of the request
         for rec, vals in zip(self, vals_list, strict=True):
+            vals.pop("timing_id", None)
             if not rec.timing_id:
                 continue
             vals.update(
@@ -116,7 +118,10 @@ class MedicationRequest(models.Model):
                     "timing_tmpl_id": rec.timing_tmpl_id.id,
                     "timing_when": [fields.Command.set(rec.timing_when.ids)],
                     "timing_dow": [fields.Command.set(rec.timing_dow.ids)],
-                    "timing_tod": [fields.Command.set(rec.timing_tod.ids)],
+                    "timing_tod": [
+                        fields.Command.create(tod.copy_data({"timing_id": False})[0])
+                        for tod in rec.timing_tod
+                    ],
                 }
             )
         return vals_list
