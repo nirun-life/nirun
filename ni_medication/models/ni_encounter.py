@@ -33,7 +33,7 @@ class Encounter(models.Model):
         read = statement._read_group(
             [("encounter_id", "in", self.ids)], ["encounter_id"], ["__count"]
         )
-        data = {res["encounter_id"][0]: res["encounter_id_count"] for res in read}
+        data = {encounter.id: count for encounter, count in read}
         for enc in self:
             enc.medication_dispense_count = data.get(enc.id, 0)
 

@@ -24,8 +24,10 @@ class MedicationIngredient(models.Model):
     strength_denominator = fields.Float(required=False)
     strength_denominator_unit = fields.Many2one("uom.uom", required=False)
 
-    def name_get(self):
-        return [(rec.id, f"{rec.name} {rec.strength}") for rec in self]
+    @api.depends("name", "strength")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.name} {rec.strength}"
 
     @api.depends(
         "strength_numerator",
