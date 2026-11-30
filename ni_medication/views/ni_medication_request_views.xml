@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2021-2024 NSTDA
   -->
@@ -8,15 +8,26 @@
         <field name="model">ni.medication.request</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('patient_id', 'ilike', self)]" />
+                <field
+                    name="name"
+                    filter_domain="['|', ('name', 'ilike', self), ('patient_id', 'ilike', self)]"
+                />
                 <filter
                     name="active"
                     string="Active"
                     domain="[('state', '=', 'active')]"
                     help="Show only Active requests"
                 />
-                <filter name="completed" string="Completed" domain="[('state', '=', 'completed')]" />
-                <filter name="today" string="Today" domain="[('write_date', '>=', context_today())]" />
+                <filter
+                    name="completed"
+                    string="Completed"
+                    domain="[('state', '=', 'completed')]"
+                />
+                <filter
+                    name="today"
+                    string="Today"
+                    domain="[('write_date', '&gt;=', context_today())]"
+                />
                 <field name="encounter_id" />
                 <group string="Group By">
                     <filter
@@ -61,7 +72,11 @@
                 decoration-muted="state in ['draft']"
             >
                 <field name="encounter_id" invisible="not context.get('show_detail')" />
-                <field name="patient_id" widget="many2one_avatar" invisible="not context.get('show_detail')" />
+                <field
+                    name="patient_id"
+                    widget="many2one_avatar"
+                    invisible="not context.get('show_detail')"
+                />
                 <field name="medication_dispense_count" invisible="1" />
                 <field name="identifier" optional="hide" />
                 <field name="name" />
@@ -71,8 +86,16 @@
                 <field name="quantity" invisible="1" />
                 <field name="medication_dose_unit_id" invisible="1" />
                 <field name="quantity_display" string="Quantity" optional="show" />
-                <field name="write_uid" string="Requester" invisible="not context.get('show_detail')" />
-                <field name="write_date" string="Request at" invisible="not context.get('show_detail')" />
+                <field
+                    name="write_uid"
+                    string="Requester"
+                    invisible="not context.get('show_detail')"
+                />
+                <field
+                    name="write_date"
+                    string="Request at"
+                    invisible="not context.get('show_detail')"
+                />
                 <field
                     name="state"
                     widget="badge"
@@ -87,16 +110,16 @@
                     type="object"
                     string="Activate"
                     icon="fa-check-circle"
-                    attrs="{'invisible': [('state', 'not in', ['draft','on-hold'])]}"
                     groups="ni_medication.group_requester"
+                    invisible="state not in ['draft', 'on-hold']"
                 />
                 <button
                     name="action_dispense"
                     type="object"
                     string="Dispense"
                     icon="fa-paper-plane-o"
-                    attrs="{'invisible': [('state', 'not in', ['active'])]}"
                     groups="ni_medication.group_dispenser"
+                    invisible="state not in ['active']"
                 />
                 <control>
                     <create string="Add Prescription" context="{}" />
@@ -123,8 +146,8 @@
                         string="Activate"
                         class="oe_highlight"
                         icon="fa-check-circle"
-                        attrs="{'invisible': [('state', 'not in', ['draft','on-hold'])]}"
                         groups="ni_medication.group_requester"
+                        invisible="state not in ['draft', 'on-hold']"
                     />
                     <button
                         name="action_dispense"
@@ -133,25 +156,29 @@
                         class="oe_highlight"
                         groups="ni_medication.group_dispenser"
                         type="object"
-                        attrs="{'invisible': [('state', 'not in', ['active'])]}"
+                        invisible="state not in ['active']"
                     />
                     <button
                         name="action_onhold_request"
                         type="object"
                         string="Hold"
                         icon="fa-hand-paper-o"
-                        attrs="{'invisible': [('state', 'not in', ['active'])]}"
                         groups="ni_medication.group_requester"
+                        invisible="state not in ['active']"
                     />
                     <button
                         name="action_revoke_request"
                         type="object"
                         string="Revoke"
                         icon="fa-ban"
-                        attrs="{'invisible': [('state', 'not in', ['active'])]}"
                         groups="ni_medication.group_dispenser"
+                        invisible="state not in ['active']"
                     />
-                    <field name="state" widget="statusbar" statusbar_visible="draft,active,completed" />
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,active,completed"
+                    />
                 </header>
                 <sheet>
                     <field
@@ -166,8 +193,8 @@
                             <field
                                 name="identifier"
                                 class="oe_inline text-muted"
-                                attrs="{'invisible': [('id', '=', False)]}"
                                 readonly="1"
+                                invisible="not id"
                             />
                         </div>
                         <div>
@@ -179,16 +206,24 @@
                             />
                         </div>
                     </div>
-                    <group attrs="{'invisible': [('medication_id', '!=', False)]}">
+                    <group invisible="medication_id">
                         <field name="custom_checkbox_medication" string="Custom" />
                         Custom
                     </group>
                     <group
-                        attrs="{'invisible': [('medication_id', '=', False), ('custom_checkbox_medication', '=', False)]}"
+                        invisible="not medication_id and not custom_checkbox_medication"
                     >
                         <group>
-                            <field name="name" string="Display Name" placeholder="Medication name" />
-                            <field name="company_id" invisible="1" options="{'no_open': True}" />
+                            <field
+                                name="name"
+                                string="Display Name"
+                                placeholder="Medication name"
+                            />
+                            <field
+                                name="company_id"
+                                invisible="1"
+                                options="{'no_open': True}"
+                            />
                             <field
                                 name="patient_id"
                                 invisible="context.get('default_patient_id')"
@@ -209,26 +244,39 @@
                             <label for="quantity" />
                             <div>
                                 <field name="quantity" class="narrow_field" />
-                                <field name="medication_dose_unit_id" class="oe_inline" options="{'no_open': True}" />
+                                <field
+                                    name="medication_dose_unit_id"
+                                    class="oe_inline"
+                                    options="{'no_open': True}"
+                                />
                             </div>
                         </group>
                     </group>
                     <notebook
-                        attrs="{'invisible': [('medication_id', '=', False), ('custom_checkbox_medication', '=', False)]}"
+                        invisible="not medication_id and not custom_checkbox_medication"
                     >
                         <page name="dosage" string="Dosage" icon="fa-indent">
                             <!-- name= is load-bearing: ni.medication.dosage.fields.mixin
                                  reads this arch and splices it into
                                  dispense/statement/suggest_line's forms too. -->
                             <div name="dosage_page_content">
-                                <div name="Dosage Template" attrs="{'invisible': [('medication_id', '=', False)]}">
+                                <div
+                                    name="Dosage Template"
+                                    invisible="not medication_id"
+                                >
                                     <separator string="Dosage Template" />
                                     <field name="medication_dosage_ids" invisible="1" />
-                                    <field name="medication_dosage_count" invisible="1" />
-                                    <field name="medication_dose_unit_id" invisible="1" />
+                                    <field
+                                        name="medication_dosage_count"
+                                        invisible="1"
+                                    />
+                                    <field
+                                        name="medication_dose_unit_id"
+                                        invisible="1"
+                                    />
                                     <p
                                         class="text-muted"
-                                        attrs="{'invisible': ['|',('medication_id', '=', False), ('medication_dosage_count', '>', 0)]}"
+                                        invisible="(not medication_id or medication_dosage_count &gt; 0)"
                                     >
                                         There is no template for this medication
                                     </p>
@@ -247,12 +295,15 @@
                                          from ni_medication.ni_medication_dosage_view_form -->
                                     <group name="dosage_administration_fields" />
                                 </group>
-                                <field name="text" placeholder="Describe more additional dosage here..." />
+                                <field
+                                    name="text"
+                                    placeholder="Describe more additional dosage here..."
+                                />
                                 <button
                                     name="save_dosage_as_template"
                                     type="object"
                                     string="Save as template"
-                                    attrs="{'invisible': ['|',('medication_id', '=', False),('dosage_tmpl_id', '!=', False)]}"
+                                    invisible="(not medication_id or dosage_tmpl_id)"
                                 />
                                 <button
                                     name="reset_dosage_template"
@@ -274,7 +325,10 @@
                             <field name="medication_dispense_ids" readonly="1" />
                         </page>
                         <page name="note" string="Note">
-                            <field name="note" placeholder="Further information about the request" />
+                            <field
+                                name="note"
+                                placeholder="Further information about the request"
+                            />
                         </page>
                     </notebook>
                 </sheet>
@@ -295,7 +349,9 @@
                 <field name="state" />
                 <templates>
                     <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill o_res_partner_kanban">
+                        <div
+                            class="oe_kanban_global_click o_kanban_record_has_image_fill o_res_partner_kanban"
+                        >
                             <t t-if="record.medication_id.raw_value">
                                 <field name="medication_id" invisible="1" />
                                 <div
@@ -305,7 +361,9 @@
                                 />
                             </t>
                             <div class="oe_kanban_details ">
-                                <strong class="o_kanban_record_title oe_partner_heading">
+                                <strong
+                                    class="o_kanban_record_title oe_partner_heading"
+                                >
                                     <field
                                         name="name"
                                         decoration-bf="state in ['active']"
@@ -315,21 +373,35 @@
                                 </strong>
                                 <ul>
                                     <li>
-                                        <field name="encounter_id" class="small text-muted" />
+                                        <field
+                                            name="encounter_id"
+                                            class="small text-muted"
+                                        />
                                     </li>
                                     <li>
-                                        <field name="patient_id" class="small text-muted" />
+                                        <field
+                                            name="patient_id"
+                                            class="small text-muted"
+                                        />
                                     </li>
                                     <li>
-                                        <label for="dosage_id" class="small text-muted me-2">Sig :</label>
+                                        <label
+                                            for="dosage_id"
+                                            class="small text-muted me-2"
+                                        >Sig :</label>
                                         <field name="dosage_id" />
                                     </li>
                                     <li t-if="record.quantity">
-                                        <label for="quantity_display" class="small text-muted me-2">Disp :</label>
+                                        <label
+                                            for="quantity_display"
+                                            class="small text-muted me-2"
+                                        >Disp :</label>
                                         <field name="quantity_display" />
                                     </li>
                                 </ul>
-                                <div class="oe_module_action d-flex flex-wrap justify-content-between">
+                                <div
+                                    class="oe_module_action d-flex flex-wrap justify-content-between"
+                                >
                                     <!--                                    <li>-->
                                     <field
                                         name="state"
@@ -345,18 +417,18 @@
                                         type="object"
                                         string="Activate"
                                         icon="fa-check-circle"
-                                        attrs="{'invisible': [('state', 'not in', ['draft','on-hold'])]}"
                                         groups="ni_medication.group_requester"
                                         class="btn-secondary btn-sm"
+                                        invisible="state not in ['draft', 'on-hold']"
                                     />
                                     <button
                                         name="action_dispense"
                                         type="object"
                                         string="Dispense"
                                         icon="fa-paper-plane-o"
-                                        attrs="{'invisible': [('state', 'not in', ['active'])]}"
                                         groups="ni_medication.group_dispenser"
                                         class="btn-secondary btn-sm"
+                                        invisible="state not in ['active']"
                                     />
                                 </div>
                             </div>
