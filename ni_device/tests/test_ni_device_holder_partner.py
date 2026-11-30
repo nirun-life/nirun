@@ -35,10 +35,22 @@ class TestDeviceHolderPartner(TestDeviceCommon):
         request._onchange_new_holder_employee()
         self.assertEqual(request.new_holder_partner_id, self.employee.work_contact_id)
 
-    def test_request_wizard_defaults_to_work_contact(self):
-        self.device.holder_employee_id = self.employee
+    def test_return_wizard_defaults_to_the_device_holder_partner(self):
+        self.device.write(
+            {
+                "holder_employee_id": self.employee.id,
+                "holder_partner_id": self.partner.id,
+            }
+        )
         action = self.device.action_request_return()
         self.assertEqual(
-            action["context"]["default_holder_partner_id"],
-            self.employee.work_contact_id.id,
+            action["context"]["default_holder_partner_id"], self.partner.id
+        )
+
+    def test_hold_wizard_defaults_to_the_user_work_contact(self):
+        self.employee.user_id = self.env.user
+        action = self.device.action_request_hold()
+        self.assertEqual(
+            action["context"]["default_new_holder_partner_id"],
+            self.env.user.partner_id.id,
         )

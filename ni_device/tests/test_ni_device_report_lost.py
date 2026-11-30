@@ -15,6 +15,7 @@ class TestDeviceReportLostMessage(TestDeviceCommon):
         self.assertNotIn("&lt;b&gt;", body)
 
     def test_note_is_escaped(self):
+        self.device.availability_status = "lost"
         body = self._report("found", note="<script>alert(1)</script>")
         self.assertIn("&lt;script&gt;", body)
         self.assertNotIn("<script>", body)
