@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2023 NSTDA
   -->
@@ -13,18 +13,43 @@
         <field name="model">ni.appointment</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name" filter_domain="['|' ,('name', 'ilike', self), ('identifier', 'ilike', self)]" />
+                <field
+                    name="name"
+                    filter_domain="['|' ,('name', 'ilike', self), ('identifier', 'ilike', self)]"
+                />
                 <field name="patient_id" />
                 <filter name="start" string="Start" date="start" />
                 <group name="group_by" string="Group By">
-                    <filter name="group_by_patient" string="Patient" context="{'group_by': 'patient_id'}" />
-                    <filter name="group_by_performer" string="Performer" context="{'group_by': 'performer_id'}" />
+                    <filter
+                        name="group_by_patient"
+                        string="Patient"
+                        context="{'group_by': 'patient_id'}"
+                    />
+                    <filter
+                        name="group_by_performer"
+                        string="Performer"
+                        context="{'group_by': 'performer_id'}"
+                    />
                     <separator />
-                    <filter name="group_by_state" string="State" context="{'group_by': 'state'}" />
+                    <filter
+                        name="group_by_state"
+                        string="State"
+                        context="{'group_by': 'state'}"
+                    />
                 </group>
                 <searchpanel>
-                    <field name="company_id" groups="base.group_multi_company" icon="fa-building" enable_counters="1" />
-                    <field name="performer_id" icon="fa-user-md" hierarchize="0" enable_counters="1" />
+                    <field
+                        name="company_id"
+                        groups="base.group_multi_company"
+                        icon="fa-building"
+                        enable_counters="1"
+                    />
+                    <field
+                        name="performer_id"
+                        icon="fa-user-md"
+                        hierarchize="0"
+                        enable_counters="1"
+                    />
                 </searchpanel>
             </search>
         </field>
@@ -67,8 +92,7 @@
                         class="btn-primary"
                         type="object"
                         string="Encounter"
-                        attrs="{'invisible': [('state', '!=', 'active')]}"
-                        invisible="context.get('default_encounter_id')"
+                        invisible="state != 'active'"
                     />
                     <button
                         name="action_cancel_wizard"
@@ -76,10 +100,19 @@
                         string="Cancel"
                         class="btn-danger"
                         icon="fa-calendar-times-o"
-                        attrs="{'invisible': [('state', '!=', 'active')]}"
+                        invisible="state != 'active'"
                     />
-                    <button name="action_event" type="object" string="Event" groups="base.group_no_one" />
-                    <field name="state" statusbar_visible="active,completed" widget="statusbar" />
+                    <button
+                        name="action_event"
+                        type="object"
+                        string="Event"
+                        groups="base.group_no_one"
+                    />
+                    <field
+                        name="state"
+                        statusbar_visible="active,completed"
+                        widget="statusbar"
+                    />
                 </header>
                 <sheet>
                     <field name="encounter_id" invisible="1" />
@@ -88,15 +121,15 @@
                     <field name="recurrency" invisible="1" />
                     <widget
                         name="web_ribbon"
-                        attrs="{'invisible': [('state', '!=', 'revoked')]}"
                         bg_color="bg-danger"
                         title="Cancelled"
+                        invisible="state != 'revoked'"
                     />
                     <widget
                         name="web_ribbon"
-                        attrs="{'invisible': [('state', '!=', 'completed')]}"
                         bg_color="bg-success"
                         title="Completed"
+                        invisible="state != 'completed'"
                     />
                     <div class="oe_title mb-4">
                         <div class="d-flex">
@@ -105,11 +138,15 @@
                                 name="identifier"
                                 class="oe_inline text-muted"
                                 readonly="1"
-                                attrs="{'invisible': [('id', '=', False)]}"
+                                invisible="not id"
                             />
                         </div>
                         <h1>
-                            <field name="name" placeholder="e.g. Follow-up" string="Appointment" />
+                            <field
+                                name="name"
+                                placeholder="e.g. Follow-up"
+                                string="Appointment"
+                            />
                         </h1>
                         <div class="text-muted">
                             <field name="encounter_identifier" class="d-inline" />
@@ -121,48 +158,60 @@
                         <group>
                             <field name="encounter_id" />
                             <field name="hide_next" invisible="1" />
-                            <label for="next_days" string="At Next" attrs="{'invisible': [('hide_next', '=', True)]}" />
-                            <div class="o_row" attrs="{'invisible': [('hide_next', '=', True)]}">
+                            <label
+                                for="next_days"
+                                string="At Next"
+                                invisible="hide_next"
+                            />
+                            <div class="o_row" invisible="hide_next">
                                 <field
                                     name="next_days"
                                     class="oe_inline"
-                                    attrs="{'invisible': [('next_weeks', '>', 0)]}"
+                                    invisible="next_weeks &gt; 0"
                                 />
-                                <span attrs="{'invisible': [('next_weeks', '>', 0)]}">Days</span>
+                                <span invisible="next_weeks &gt; 0">Days</span>
                                 <span
                                     class="mx-2"
-                                    attrs="{'invisible': ['|', ('next_weeks', '>', 0), ('next_days', '>', 0)]}"
+                                    invisible="(next_weeks &gt; 0 or next_days &gt; 0)"
                                 >
                                     or
                                 </span>
                                 <field
                                     name="next_weeks"
                                     class="oe_inline"
-                                    attrs="{'invisible': [('next_days', '>', 0)]}"
+                                    invisible="next_days &gt; 0"
                                 />
-                                <span attrs="{'invisible': [('next_days', '>', 0)]}">Weeks</span>
+                                <span invisible="next_days &gt; 0">Weeks</span>
                             </div>
                             <field
                                 name="start_date"
                                 string="Starting at"
-                                attrs="{'required': [('allday','=',True)], 'invisible': [('allday','=',False)]}"
                                 force_save="1"
+                                required="allday"
+                                invisible="not allday"
                             />
                             <field
                                 name="stop_date"
                                 string="Ending At"
-                                attrs="{'required': [('allday','=',True)],'invisible': [('allday','=',False)]}"
                                 force_save="1"
+                                required="allday"
+                                invisible="not allday"
                             />
                             <field
                                 name="start"
                                 string="Starting at"
-                                attrs="{'required': [('allday','=',False)], 'invisible': [('allday','=',True)]}"
+                                required="not allday"
+                                invisible="allday"
                             />
-                            <field name="stop" string="Ending At" attrs="{'invisible': [('allday','=',True)]}" />
-                            <label for="duration" attrs="{'invisible': [('allday','=',True)]}" />
-                            <div attrs="{'invisible': [('allday','=',True)]}">
-                                <field name="duration" widget="float_time" string="Duration" class="oe_inline" />
+                            <field name="stop" string="Ending At" invisible="allday" />
+                            <label for="duration" invisible="allday" />
+                            <div invisible="allday">
+                                <field
+                                    name="duration"
+                                    widget="float_time"
+                                    string="Duration"
+                                    class="oe_inline"
+                                />
                                 <span>hours</span>
                             </div>
                             <field name="allday" force_save="1" />
@@ -177,7 +226,10 @@
                                 widget="many2one_avatar_employee"
                                 options="{'no_open': True, 'no_create_edit': True, 'no_create':True}"
                             />
-                            <field name="department_id" options="{'no_open': True, 'no_create_edit': True}" />
+                            <field
+                                name="department_id"
+                                options="{'no_open': True, 'no_create_edit': True}"
+                            />
                             <field name="location" />
                         </group>
                     </group>
@@ -187,18 +239,33 @@
                     </group>
                     <group
                         name="cancellation"
-                        attrs="{'invisible': [('state', '!=', 'revoked')]}"
                         string="Cancellation"
+                        invisible="state != 'revoked'"
                     >
                         <label for="cancel_reason_id" />
                         <div>
-                            <field name="cancel_reason_id" options="{'no_open': True, 'no_create_edit': True}" />
-                            <field name="cancel_note" placeholder="Further information about cancellation" />
+                            <field
+                                name="cancel_reason_id"
+                                options="{'no_open': True, 'no_create_edit': True}"
+                            />
+                            <field
+                                name="cancel_note"
+                                placeholder="Further information about cancellation"
+                            />
                         </div>
                     </group>
-                    <label for="cancel_uid" class="me-2" attrs="{'invisible': [('state', '!=', 'revoked')]}" />
-                    <span attrs="{'invisible': [('state', '!=', 'revoked')]}">
-                        <field name="cancel_uid" class="me-2" readonly="1" widget="many2one_avatar_user" />
+                    <label
+                        for="cancel_uid"
+                        class="me-2"
+                        invisible="state != 'revoked'"
+                    />
+                    <span invisible="state != 'revoked'">
+                        <field
+                            name="cancel_uid"
+                            class="me-2"
+                            readonly="1"
+                            widget="many2one_avatar_user"
+                        />
                         <field name="cancel_date" readonly="1" />
                     </span>
                 </sheet>
@@ -208,13 +275,13 @@
                         class="btn-primary"
                         name="action_active"
                         type="object"
-                        attrs="{'invisible': [('state', 'in', ['revoked', 'completed'])]}"
+                        invisible="state in ['revoked', 'completed']"
                     />
                     <button
                         string="Save as draft"
                         class="btn-secondary"
                         special="save"
-                        attrs="{'invisible': [('state', '!=', 'draft')]}"
+                        invisible="state != 'draft'"
                     />
                     <button
                         string="Print"
@@ -222,7 +289,7 @@
                         name="action_print"
                         icon="fa-print"
                         type="object"
-                        attrs="{'invisible': [('state', 'in', ['revoked', 'completed'])]}"
+                        invisible="state in ['revoked', 'completed']"
                     />
                     <button string="Discard" class="btn-secondary" special="cancel" />
                 </footer>

@@ -28,7 +28,7 @@ class Appointment(models.Model):
             default_duration=comp.appointment_duration,
         )
 
-        return super(Appointment, self).default_get(fields)
+        return super().default_get(fields)
 
     patient_name = fields.Char(related="patient_id.name")
     patient_identifier = fields.Char(related="patient_id.identifier")
@@ -122,13 +122,13 @@ class Appointment(models.Model):
 
     def _get_name(self):
         appointment = self
-        name = "{} {}".format(appointment.name, appointment.start.date())
+        name = f"{appointment.name} {appointment.start.date()}"
         if self.state == "revoked":
-            name = "{}  ❌".format(name)
+            name = f"{name}  ❌"
         elif self.state == "completed":
-            name = "{}  ✅".format(name)
+            name = f"{name}  ✅"
         if self._context.get("show_employee"):
-            name = "{}\n{}".format(name, self.performer_id.name)
+            name = f"{name}\n{self.performer_id.name}"
         return name
 
     def write(self, vals):
