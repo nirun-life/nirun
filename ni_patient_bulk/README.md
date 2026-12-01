@@ -19,8 +19,10 @@ many patients at once instead of opening each encounter separately.
   patients already have open encounters on that day.
 - `action_create()` creates one `ni.encounter` per selected patient, generates service resources, and optionally confirms the
   new encounters immediately.
-- `views/ni_encounter_views.xml` attaches custom JS classes to encounter list and kanban views.
-- `static/src/views/bulk_views.esm.js` adds manager-only bulk action buttons that open the wizard from those views.
+- `static/src/views/bulk_views.esm.js` and `static/src/views/bulk_views.xml` add a bulk button to the encounter list and kanban
+  for users who can create encounters (`ni_patient.group_user`). It opens `ni_encounter_bulk_action`. The list and kanban
+  controllers are patched for `ni.encounter` instead of setting a `js_class` on the views, so `ni_reception` can add its button
+  to the same views.
 
 ## Security and Dependencies
 
@@ -31,4 +33,6 @@ many patients at once instead of opening each encounter separately.
 
 - Re-check bulk encounter creation for mixed patient selections, especially duplicate-prevention on the selected date.
 - Confirm generated encounters also create their related service resources and respect the confirm flag.
-- Review the custom list and kanban buttons with a manager account after frontend changes.
+- Review the custom list and kanban buttons after frontend changes, with and without `ni_reception` installed.
+- `tests/test_ni_encounter_bulk.py` covers one encounter per patient, confirmed or draft, the patients already in service on the
+  day, an empty start time, and (`HttpCase`) the button on the encounter list and kanban.
