@@ -1,55 +1,42 @@
 /** @odoo-module **/
-import {registry} from "@web/core/registry";
-import {useService} from "@web/core/utils/hooks";
-
+/* Copyright (c) 2023 NSTDA */
 import {KanbanController} from "@web/views/kanban/kanban_controller";
-import {kanbanView} from "@web/views/kanban/kanban_view";
 import {ListController} from "@web/views/list/list_controller";
-import {listView} from "@web/views/list/list_view";
+import {patch} from "@web/core/utils/patch";
+import {useService} from "@web/core/utils/hooks";
 
 const {onWillStart, useComponent} = owl;
 
-export function useRegisterButton() {
+/**
+ * Add a "Reception" button to the encounter list and kanban for reception users.
+ * The controllers are patched rather than replaced with a js_class, so other
+ * modules (ni_patient_bulk) can add their own button to the same views.
+ */
+export function useReceptionButton() {
     const component = useComponent();
     const user = useService("user");
     const action = useService("action");
-
+    component.showReceptionButton = false;
     onWillStart(async () => {
-        component.isManager = await user.hasGroup("ni_patient.group_manager");
+        component.showReceptionButton = await user.hasGroup("ni_reception.group_user");
     });
-
-    component.onClickRegister = () => {
-        action.doAction({
-            name: "Reception",
-            type: "ir.actions.act_window",
-            res_model: "ni.reception",
-            target: "current",
-            views: [[false, "form"]],
-        });
-    };
+    component.onClickReception = () => action.doAction("ni_reception.ni_reception_action_form");
 }
 
-export class ReceptionListController extends ListController {
+patch(ListController.prototype, "ni_reception.ListController", {
     setup() {
-        super.setup();
-        useRegisterButton();
-    }
-}
-
-registry.category("views").add("ni_reception_register_tree", {
-    ...listView,
-    Controller: ReceptionListController,
-    buttonTemplate: "ni_reception.ListView.buttons",
+        this._super(...arguments);
+        if (this.props.resModel === "ni.encounter") {
+            useReceptionButton();
+        }
+    },
 });
 
-export class ReceptionKanbanController extends KanbanController {
+patch(KanbanController.prototype, "ni_reception.KanbanController", {
     setup() {
-        super.setup();
-        useRegisterButton();
-    }
-}
-registry.category("views").add("ni_reception_register_kanban", {
-    ...kanbanView,
-    Controller: ReceptionKanbanController,
-    buttonTemplate: "ni_reception.KanbanView.buttons",
+        this._super(...arguments);
+        if (this.props.resModel === "ni.encounter") {
+            useReceptionButton();
+        }
+    },
 });

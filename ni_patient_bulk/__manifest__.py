@@ -3,7 +3,7 @@
 {
     "name": "Patients Bulk Encounter",
     "summary": "Bulk encounter and rating operations for multiple patients",
-    "version": "16.0.0.1.0",
+    "version": "16.0.0.2.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, DADOS, Harit, Kawin",
@@ -14,7 +14,6 @@
     "data": [
         "security/ir.model.access.csv",
         "wizard/ni_encounter_bulk_views.xml",
-        "views/ni_encounter_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
