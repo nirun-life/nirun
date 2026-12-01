@@ -31,7 +31,9 @@ class Appointment(models.Model):
         return super().default_get(fields)
 
     patient_name = fields.Char(related="patient_id.name")
-    patient_identifier = fields.Char(related="patient_id.identifier")
+    patient_identifier = fields.Char(
+        related="patient_id.identifier", string="Patient Identifier"
+    )
     encounter_identifier = fields.Char(related="encounter_id.identifier")
 
     event_id = fields.Many2one(
@@ -217,5 +219,5 @@ class Appointment(models.Model):
 
     @api.constrains("parent_id")
     def _check_parent_id(self):
-        if not self._check_recursion():
+        if self._has_cycle():
             raise models.ValidationError(_("Error! You cannot create recursive data."))
