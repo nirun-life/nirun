@@ -1,6 +1,6 @@
 #  Copyright (c) 2023 NSTDA
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class Partner(models.Model):
@@ -23,5 +23,5 @@ class Partner(models.Model):
         return {
             "type": "ir.actions.act_url",
             "url": self.google_maps_url,
-            "name": _("Google Maps Directions"),
+            "name": self.env._("Google Maps Directions"),
         }
