@@ -6,7 +6,7 @@ from odoo import _, api, fields, models
 
 class Encounter(models.Model):
     _name = "ni.encounter"
-    _inherit = ["ni.encounter", "rating.mixin"]
+    _inherit = ["rating.mixin", "ni.encounter"]
 
     rating_link = fields.Char("Link", compute="_compute_rating_link")
     rating_qrcode = fields.Char("QR Code", compute="_compute_rating_link")
@@ -17,11 +17,9 @@ class Encounter(models.Model):
             # Only a finished encounter without a rating asks for one. Getting
             # the access token creates a pending rating, so do not ask earlier.
             if rec.state == "finished" and not rec.rating_count:
-                rec.rating_link = "%s/rate/%s/5" % (
-                    rec.get_base_url(),
-                    rec._rating_get_access_token(),
-                )
-                rec.rating_qrcode = "/report/barcode/?%s" % url_encode(
+                token = rec._rating_get_access_token()
+                rec.rating_link = f"{rec.get_base_url()}/rate/{token}/5"
+                rec.rating_qrcode = "/report/barcode/?" + url_encode(
                     {
                         "barcode_type": "QR",
                         "value": rec.rating_link,
@@ -37,7 +35,7 @@ class Encounter(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_url",
-            "url": self.rating_link or "/rate/%s/5" % self._rating_get_access_token(),
+            "url": self.rating_link or f"/rate/{self._rating_get_access_token()}/5",
             "name": _("Rating"),
         }
 
