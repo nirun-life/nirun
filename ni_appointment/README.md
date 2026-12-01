@@ -44,11 +44,11 @@ cancellation, encounter conversion, and patient portal viewing.
 
 ## Security
 
-- Portal users read the appointments they attend (`security/ni_appointment_security.xml`: `partner_ids` contains their
-  partner). The portal pages search with the user's rights and render with sudo, so performer and patient names show without
-  extra portal rights.
-- `/my/appointment/<id>` and `/appointment/cancel` check access to the appointment first; a user can only cancel their own
-  draft or active appointment.
+- Portal users read the appointments they attend (`security/ni_appointment_security.xml`: `partner_ids` contains their partner).
+  The portal pages search with the user's rights and render with sudo, so performer and patient names show without extra portal
+  rights.
+- `/my/appointment/<id>` and `/appointment/cancel` check access to the appointment first; a user can only cancel their own draft
+  or active appointment.
 
 ## Dependencies
 

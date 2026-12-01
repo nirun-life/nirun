@@ -46,5 +46,5 @@ booking entry point.
 - Confirm the availability counter updates correctly for practitioner and time changes.
 - Review the caregiver-booking path carefully because the controller notes duplicate-patient risk when auto-registering someone
   other than the logged-in user.
-- `tests/test_appointment_website.py` (`HttpCase`) covers the booking form, booking for yourself, finding a cared-for patient
-  by phone, registering a new one, and the slot count.
+- `tests/test_appointment_website.py` (`HttpCase`) covers the booking form, booking for yourself, finding a cared-for patient by
+  phone, registering a new one, and the slot count.
