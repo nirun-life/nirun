@@ -4,7 +4,7 @@ import logging
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.modules.module import get_module_resource
+from odoo.tools.misc import file_open
 
 from odoo.addons.ni_observation.models import ni_observation_vitalsign_mixin as vs
 
@@ -25,6 +25,10 @@ PATIENT_FIELD = [
     "country_id",
     "nationality_id",
     "birthdate",
+    "identification_id",
+    "email",
+    "mobile",
+    "phone",
     "blood_abo",
     "blood_rh",
     "condition_ids",
@@ -58,10 +62,8 @@ class Reception(models.Model):
 
     @api.model
     def _default_image(self):
-        image_path = get_module_resource(
-            "ni_patient", "static/src/img", "default_image.png"
-        )
-        return base64.b64encode(open(image_path, "rb").read())
+        with file_open("ni_patient/static/src/img/default_image.png", "rb") as f:
+            return base64.b64encode(f.read())
 
     company_id = fields.Many2one(
         "res.company", default=lambda self: self.env.company, required=True
@@ -71,7 +73,7 @@ class Reception(models.Model):
     patient_age = fields.Integer(related="patient_id.age")
     title = fields.Many2one("res.partner.title")
     name = fields.Char(copy=False, required=True)
-    image_1920 = fields.Image(default=_default_image)
+    image_1920 = fields.Image(default=lambda self: self._default_image())
     gender = fields.Selection(
         [("male", "Male"), ("female", "Female")], required=True, default="male"
     )
@@ -150,7 +152,6 @@ class Reception(models.Model):
         readonly=True,
         copy=False,
         index=True,
-        tracking=True,
         default="draft",
     )
 
@@ -198,6 +199,8 @@ class Reception(models.Model):
 
     def action_submit(self):
         self.ensure_one()
+        if self.encounter_id:
+            return self.action_view_encounter()
         if not self.patient_id and self.partner_id:
             # Try to find Patient ID if Partner ID present to make sure we're not creating duplicate Patient record
             self.patient_id = self.partner_id.patient_ids.filtered(
@@ -207,28 +210,30 @@ class Reception(models.Model):
         if not self.patient_id or self.patient_id.company_id != self.company_id:
             patient = self.env["ni.patient"].sudo().create(self.patient_data())
             self.patient_id = patient
-            logging.info(
+            _logger.info(
                 "Created ni.patient[%d] with res.partner[%d]",
                 self.patient_id.id,
                 self.patient_id.partner_id.id,
             )
+        else:
+            self._add_patient_allergies_and_conditions()
         if not self.patient_id:
             raise ValidationError(
                 _("Create patient process went wrong, please contact administrator.")
             )
 
-        data = self.encounter_data()
-        if not self.encounter_id:
-            enc = self.env["ni.encounter"].sudo().create(data)[0]
-            self.write(
-                {
-                    "encounter_id": enc.id,
-                    "encounter_identifier": enc.identifier,
-                    "state": "in-progress",
-                }
-            )
-        else:
-            self.encounter_id.write(data[0])
+        enc = self.env["ni.encounter"].sudo().create(self.encounter_data())[0]
+        self.write(
+            {
+                "encounter_id": enc.id,
+                "encounter_identifier": enc.identifier,
+                "state": "in-progress",
+            }
+        )
+        return self.action_view_encounter()
+
+    def action_view_encounter(self):
+        self.ensure_one()
         return {
             "name": self.encounter_id.identifier,
             "type": "ir.actions.act_window",
@@ -240,27 +245,32 @@ class Reception(models.Model):
             "views": [[False, "form"]],
         }
 
-    def _get_condition_data(self):
-        patient_state = self.env.ref("ni_condition.class_patient_state")
+    def _add_patient_allergies_and_conditions(self):
+        """Add the allergies and chronic conditions picked at reception that the
+        existing patient does not have yet."""
+        patient = self.patient_id.sudo()
+        vals = {}
+        allergy_codes = self.allergy_code_ids - patient.allergy_ids.code_id
+        if allergy_codes:
+            vals["allergy_ids"] = self._get_allergy_data(allergy_codes)
+        condition_codes = self.condition_problem_ids - patient.condition_ids.code_id
+        if condition_codes:
+            vals["condition_ids"] = self._get_condition_data(condition_codes)
+        if vals:
+            patient.write(vals)
+
+    def _get_condition_data(self, codes=None):
+        codes = self.condition_problem_ids if codes is None else codes
         return [
-            fields.Command.create(
-                {
-                    "code_id": c.id,
-                    "class_id": patient_state.id,
-                    "is_problem": True,
-                }
-            )
-            for c in self.condition_problem_ids
+            fields.Command.create({"name": c.name, "code_id": c.id, "is_problem": True})
+            for c in codes
         ]
 
-    def _get_allergy_data(self):
+    def _get_allergy_data(self, codes=None):
+        codes = self.allergy_code_ids if codes is None else codes
         return [
-            fields.Command.create(
-                {
-                    "code_id": c.id,
-                }
-            )
-            for c in self.allergy_code_ids
+            fields.Command.create({"code_id": c.id, "category": c.category})
+            for c in codes
         ]
 
     def patient_data(self):
