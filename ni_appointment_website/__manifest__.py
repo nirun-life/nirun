@@ -10,7 +10,7 @@
     "website": "https://nirun.life/",
     "license": "LGPL-3",
     "maintainers": ["piruin"],
-    "depends": ["ni_appointment", "website", "partner_location"],
+    "depends": ["ni_appointment", "website", "partner_location", "ni_related_person"],
     "data": [
         "data/website_data.xml",
         "views/ni_appointment_template.xml",
