@@ -3,7 +3,7 @@
 {
     "name": "Reception",
     "summary": "Patient check-in and registration at reception",
-    "version": "16.0.0.3.0",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
