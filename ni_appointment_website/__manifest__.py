@@ -14,6 +14,7 @@
         "ni_appointment",
         "website",
         "partner_location",
+        "ni_related_person",
         "ni_partner_mobile",
     ],
     "data": [

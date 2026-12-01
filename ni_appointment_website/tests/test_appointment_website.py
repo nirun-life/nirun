@@ -63,24 +63,84 @@ class TestAppointmentWebsite(HttpCase):
         self._submit(start_time="10:00")
         self.assertEqual(len(self._appointments().patient_id), 1)
 
-    def test_submit_for_someone_else_finds_the_patient_by_phone(self):
-        patient = self.env["ni.patient"].create(
+    def _cared_patient(self, name="Cared Person", mobile="0890000002"):
+        partner = self.env["res.partner"].create({"name": name, "mobile": mobile})
+        return self.env["ni.patient"].create(
+            {"partner_id": partner.id, "company_id": self.company.id}
+        )
+
+    def _relate(self, patient):
+        self.env["ni.patient.related.person"].create(
             {
-                "partner_id": self.env["res.partner"]
-                .create({"name": "Cared Person", "mobile": "0890000002"})
-                .id,
-                "company_id": self.company.id,
+                "partner_id": self.user.partner_id.id,
+                "patient_id": patient.id,
+                "relationship_ids": [
+                    (6, 0, self.env["ni.patient.relationship"].search([], limit=1).ids)
+                ],
             }
         )
+
+    def test_submit_for_a_related_patient(self):
+        patient = self._cared_patient()
+        self._relate(patient)
         self.authenticate(self.user.login, self.user.login)
         self._submit(patient_name="Cared Person", patient_mobile="0890000002")
         self.assertEqual(self._appointments().patient_id, patient)
-        # a new name and number registers a new patient
-        self._submit(
-            patient_name="New Person", patient_mobile="0890000003", start_time="11:00"
+
+    def test_submit_for_an_unrelated_patient_links_nothing(self):
+        patient = self._cared_patient()
+        patients = self.env["ni.patient"].search_count([])
+        self.authenticate(self.user.login, self.user.login)
+        response = self._submit(
+            patient_name="Cared Person", patient_mobile="0890000002"
         )
-        new = self._appointments().patient_id - patient
-        self.assertEqual(new.name, "New Person")
+        self.assertIn("record you as a related person", response.text)
+        self.assertFalse(self._appointments())
+        self.assertFalse(
+            self.env["ni.appointment"].search([("patient_id", "=", patient.id)])
+        )
+        self.assertEqual(self.env["ni.patient"].search_count([]), patients)
+
+    def test_submit_with_several_matches_links_nothing(self):
+        first = self._cared_patient()
+        second = self._cared_patient(mobile="0890000009")
+        self._relate(first)
+        self._relate(second)
+        self.authenticate(self.user.login, self.user.login)
+        response = self._submit(patient_name="Cared Person", patient_mobile="")
+        self.assertIn("record you as a related person", response.text)
+        self.assertFalse(self._appointments())
+
+    def test_submit_for_an_existing_contact_links_nothing(self):
+        contact = self.env["res.partner"].create(
+            {"name": "Known Contact", "mobile": "0890000004"}
+        )
+        self.authenticate(self.user.login, self.user.login)
+        self._submit(patient_name="Known Contact", patient_mobile="0890000004")
+        self.assertFalse(self._appointments())
+        self.assertFalse(contact.patient_ids)
+
+    def test_submit_for_a_new_person_registers_them(self):
+        self.authenticate(self.user.login, self.user.login)
+        self._submit(patient_name="New Person", patient_mobile="0890000003")
+        patient = self._appointments().patient_id
+        self.assertEqual(patient.name, "New Person")
+        self.assertEqual(patient.mobile, "0890000003")
+
+    def test_submit_only_by_post_with_csrf(self):
+        self.authenticate(self.user.login, self.user.login)
+        query = (
+            f"/appointment/submit?company_id={self.company.id}"
+            f"&patient_name=Booker%20Self&practitioner_id={self.performer.id}"
+            f"&start={self.day}&start_time=09:00"
+            f"&csrf_token={http.Request.csrf_token(self)}"
+        )
+        self.assertEqual(self.url_open(query).status_code, 405)
+        self.assertEqual(self.url_open(query, method="HEAD").status_code, 405)
+        response = self._submit(csrf_token="")
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self._appointments())
+        self.assertFalse(self.user.partner_id.patient_ids)
 
     def test_check_counts_the_slot(self):
         self.authenticate(self.user.login, self.user.login)

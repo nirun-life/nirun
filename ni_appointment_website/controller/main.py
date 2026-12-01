@@ -89,7 +89,12 @@ class AppointmentController(http.Controller):
         return request.render("ni_appointment_website.appointment_form", vals)
 
     @http.route(
-        "/appointment/submit", type="http", auth="user", website=True, sitemap=False
+        "/appointment/submit",
+        type="http",
+        auth="user",
+        methods=["POST"],
+        website=True,
+        sitemap=False,
     )
     def appointment_submit(self, **post):
         if not post or post.get("captcha"):
@@ -117,27 +122,16 @@ class AppointmentController(http.Controller):
                 # auto-register the user as a patient if they are not one yet
                 patient = self._regis_patient(comp_id, partner_id, post)
         else:
-            # booked by a caregiver: find the registered patient as best we can
-            # TODO do not auto-register, it may create a duplicate patient
-            pat_search = [
-                ("company_id", "=", comp_id),
-                ("name", "ilike", patient_name),
-            ]
-            pat_search = self._tel_search_param(pat_search, post)
-            patient = request.env["ni.patient"].sudo().search(pat_search, order="id")
+            patient = self._caregiver_patient(comp_id, patient_name, post)
             if not patient:
-                partner_search = [("name", "=", patient_name)]
-                partner_search = self._tel_search_param(partner_search, post)
-                partner = request.env["res.partner"].sudo().search(partner_search)
-                if not partner:
-                    partner_vals = {
-                        "name": patient_name,
-                        "phone": post.get("patient_phone"),
-                        "mobile": post.get("patient_mobile"),
-                        "email": post.get("patient_email"),
-                    }
-                    partner = request.env["res.partner"].sudo().create(partner_vals)
-                patient = self._regis_patient(comp_id, partner[0].id, post)
+                return self.appointment_make(
+                    comp_id,
+                    error=request.env._(
+                        "We could not confirm that you may book for this patient. "
+                        "Please ask the clinic to record you as a related person "
+                        "of the patient."
+                    ),
+                )
 
         start, stop = _prepare_appointment_time(post)
         performer_id = None
@@ -158,6 +152,51 @@ class AppointmentController(http.Controller):
             appoint.action_active()
             appoint.write({"state": "draft"})
         return request.redirect(f"/my/appointment/{appoint.id}")
+
+    def _caregiver_patient(self, comp_id, patient_name, post):
+        """Patient that the signed-in user books for as a caregiver.
+
+        A matching patient is used only when the user is recorded as one of its
+        related persons (ni_related_person), and only when exactly one such
+        patient matches. A match that is not related to the user, several
+        matches, or a matching contact give an empty recordset: nothing is
+        linked. When nobody matches, a new contact and patient are registered.
+        """
+        patients = request.env["ni.patient"].sudo()
+        matches = patients.search(
+            self._tel_search_param(
+                [("company_id", "=", comp_id), ("name", "ilike", patient_name)], post
+            )
+        )
+        related = (
+            request.env["ni.patient.related.person"]
+            .sudo()
+            .search(
+                [
+                    ("partner_id", "=", request.env.user.partner_id.id),
+                    ("patient_id", "in", matches.ids),
+                ]
+            )
+            .patient_id
+        )
+        if len(related) == 1:
+            return related
+        if matches:
+            return patients
+        partners = request.env["res.partner"].sudo()
+        if partners.search_count(
+            self._tel_search_param([("name", "=", patient_name)], post)
+        ):
+            return patients
+        partner = partners.create(
+            {
+                "name": patient_name,
+                "phone": post.get("patient_phone"),
+                "mobile": post.get("patient_mobile"),
+                "email": post.get("patient_email"),
+            }
+        )
+        return self._regis_patient(comp_id, partner.id, post)
 
     def _regis_patient(self, comp_id, partner_id, post):
         patient_vals = {

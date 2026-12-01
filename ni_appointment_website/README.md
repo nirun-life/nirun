@@ -58,8 +58,13 @@ point.
 - Re-check the full website booking flow, including provider search, patient reuse or
   creation, and redirect to the appointment detail page.
 - Confirm the availability counter updates correctly for practitioner and time changes.
-- Review the caregiver-booking path carefully because the controller notes
-  duplicate-patient risk when auto-registering someone other than the logged-in user.
+- `/appointment/submit` only accepts POST with the CSRF token of the form.
+- Booking for someone else links an existing patient only when the signed-in user is
+  recorded as a related person of that patient (`ni_related_person`), and only when
+  exactly one such patient matches the name and phone. A match the user is not related
+  to, several matches, or a matching contact link nothing: the form asks the user to
+  have the clinic record them as a related person. When nobody matches, a new contact
+  and patient are registered.
 - `tests/test_appointment_website.py` (`HttpCase`) covers the booking form, booking for
   yourself, finding a cared-for patient by phone, registering a new one, and the slot
   count.
