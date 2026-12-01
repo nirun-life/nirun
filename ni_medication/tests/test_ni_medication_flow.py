@@ -180,6 +180,66 @@ class TestMedicationFlow(TransactionCase):
         self.assertEqual(str(timing.bound_start), "2026-12-01 00:00:00")
         self.assertEqual(str(timing.bound_end), "2026-12-08 00:00:00")
 
+    def _dispense_form(self, request):
+        action = request.action_dispense()
+        return Form(
+            self.env["ni.medication.dispense"].with_context(**action["context"])
+        )
+
+    def test_meal_prescription_keeps_a_stored_event_in_the_dispense(self):
+        # the event is stored on the timing and cannot be rebuilt from the
+        # meal fields (no meal period), as in existing data
+        before_meal = self.env.ref("ni_timing.AC")
+        request = self.env["ni.medication.request"].create(
+            self._vals(timing_type="meal", meal_timing="AC")
+        )
+        request.timing_id.write(
+            {
+                "repeat_type": "dow",
+                "day_of_week": [Command.set(self.env.ref("ni_timing.Mon").ids)],
+                "when": [Command.set(before_meal.ids)],
+                "bound_start": "2026-12-01 00:00:00",
+                "bound_end": "2026-12-08 00:00:00",
+            }
+        )
+        self.env.invalidate_all()
+
+        dispense = self._dispense_form(request).save()
+        self.env.invalidate_all()
+        self.assertEqual(dispense.timing_type, "meal")
+        self.assertNotEqual(dispense.timing_id, request.timing_id)
+        self.assertEqual(dispense.timing_id.when, before_meal)
+        self.assertEqual(dispense.timing_id.repeat_type, "dow")
+        self.assertEqual(request.timing_id.when, before_meal)
+
+    def test_meal_prescription_from_the_meal_fields(self):
+        breakfast = self.env.ref("ni_medication.meal_period_breakfast")
+        form = Form(self.env["ni.medication.request"])
+        form.medication_id = self.medication
+        form.patient_id = self.patient
+        form.encounter_id = self.encounter
+        form.quantity = 10
+        form.timing_type = "meal"
+        form.meal_timing = "AC"
+        form.meal_period_ids.add(breakfast)
+        request = form.save()
+        self.env.invalidate_all()
+        before_breakfast = self.env.ref("ni_timing.ACM")
+        self.assertEqual(request.timing_id.when, before_breakfast)
+
+        form = self._dispense_form(request)
+        dispense = form.save()
+        self.env.invalidate_all()
+        self.assertEqual(dispense.timing_id.when, before_breakfast)
+
+        # changing the meal timing on the dispense rebuilds its events only
+        form = Form(dispense)
+        form.meal_timing = "PC"
+        form.save()
+        self.env.invalidate_all()
+        self.assertEqual(dispense.timing_id.when, self.env.ref("ni_timing.PCM"))
+        self.assertEqual(request.timing_id.when, before_breakfast)
+
     def test_quantity_display_in_batch(self):
         unit = self.medication.dose_unit_id
         self.assertTrue(unit)
