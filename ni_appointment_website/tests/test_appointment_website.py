@@ -70,16 +70,51 @@ class TestAppointmentWebsite(HttpCase):
             {"partner_id": partner.id, "company_id": self.company.id}
         )
 
-    def _relate(self, patient):
-        self.env["ni.patient.related.person"].create(
+    def _relate(self, patient, **values):
+        return self.env["ni.patient.related.person"].create(
             {
                 "partner_id": self.user.partner_id.id,
                 "patient_id": patient.id,
                 "relationship_ids": [
-                    (6, 0, self.env["ni.patient.relationship"].search([], limit=1).ids)
+                    (6, 0, self.env.ref("ni_related_person.REL_CHILD").ids)
                 ],
+                "allow_appointment_booking": True,
+                **values,
             }
         )
+
+    def _assert_not_linked(self, response, patient):
+        self.assertIn("record you as a related person", response.text)
+        self.assertFalse(self._appointments())
+        self.assertFalse(
+            self.env["ni.appointment"].search([("patient_id", "=", patient.id)])
+        )
+
+    def test_submit_with_a_relationship_without_booking_permission(self):
+        patient = self._cared_patient()
+        self._relate(
+            patient,
+            relationship_ids=[(6, 0, self.env.ref("ni_related_person.REL_C").ids)],
+            allow_appointment_booking=False,
+        )
+        self.authenticate(self.user.login, self.user.login)
+        response = self._submit(
+            patient_name="Cared Person", patient_mobile="0890000002"
+        )
+        self._assert_not_linked(response, patient)
+
+    def test_submit_with_an_expired_relationship(self):
+        patient = self._cared_patient()
+        self._relate(
+            patient,
+            period_start="2020-01-01 00:00:00",
+            period_end="2021-01-01 00:00:00",
+        )
+        self.authenticate(self.user.login, self.user.login)
+        response = self._submit(
+            patient_name="Cared Person", patient_mobile="0890000002"
+        )
+        self._assert_not_linked(response, patient)
 
     def test_submit_for_a_related_patient(self):
         patient = self._cared_patient()
