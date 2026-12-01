@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-08-11 08:43+0000\n"
-"PO-Revision-Date: 2023-08-11 08:43+0000\n"
+"POT-Creation-Date: 2026-11-30 08:37+0000\n"
+"PO-Revision-Date: 2026-11-30 08:37+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -64,24 +64,6 @@ msgid "<small class=\"text-end\">Stage:</small>"
 msgstr "<small class=\"text-end\">สถานะ:</small>"
 
 #. module: ni_appointment
-#: model_terms:ir.ui.view,arch_db:ni_appointment.ni_appointment_view_form
-msgid "<span attrs=\"{'invisible': [('next_days', '&gt;', 0)]}\">Weeks</span>"
-msgstr "<span attrs=\"{'invisible': [('next_days', '&gt;', 0)]}\">สัปดาห์</span>"
-
-#. module: ni_appointment
-#: model_terms:ir.ui.view,arch_db:ni_appointment.ni_appointment_view_form
-msgid ""
-"<span attrs=\"{'invisible': [('next_weeks', '&gt;', 0)]}\">Days</span>\n"
-"                                <span class=\"mx-2\" attrs=\"{'invisible': ['|', ('next_weeks', '&gt;', 0), ('next_days', '&gt;', 0)]}\">\n"
-"                                    or\n"
-"                                </span>"
-msgstr ""
-"<span attrs=\"{'invisible': [('next_weeks', '&gt;', 0)]}\">วัน</span>\n"
-"                                <span class=\"mx-2\" attrs=\"{'invisible': ['|', ('next_weeks', '&gt;', 0), ('next_days', '&gt;', 0)]}\">\n"
-"                                    หรือ\n"
-"                                </span>"
-
-#. module: ni_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.portal_my_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.report_appointment
 msgid "<span class=\"me-1\">อายุ</span>"
@@ -92,6 +74,20 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ni_appointment.report_appointment
 msgid "<span class=\"mx-1\">-</span>"
 msgstr "<span class=\"mx-1\">-</span>"
+
+#. module: ni_appointment
+#: model_terms:ir.ui.view,arch_db:ni_appointment.ni_appointment_view_form
+msgid "<span invisible=\"next_days &gt; 0\">Weeks</span>"
+msgstr "<span invisible=\"next_days &gt; 0\">สัปดาห์</span>"
+
+#. module: ni_appointment
+#: model_terms:ir.ui.view,arch_db:ni_appointment.ni_appointment_view_form
+msgid ""
+"<span invisible=\"next_weeks &gt; 0\">Days</span>\n"
+"                                <span class=\"mx-2\" invisible=\"(next_weeks &gt; 0 or next_days &gt; 0)\">\n"
+"                                    or\n"
+"                                </span>"
+msgstr "<span invisible=\"next_weeks &gt; 0\">วัน</span>\n                                <span class=\"mx-2\" invisible=\"(next_weeks &gt; 0 or next_days &gt; 0)\">\n                                    หรือ\n                                </span>"
 
 #. module: ni_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.portal_my_appointment
@@ -169,6 +165,11 @@ msgstr "การตรวจทั่วไป เช่น การตรว�
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_type__abbr
 msgid "Abbreviation"
 msgstr "คำย่อ"
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__accepted_count
+msgid "Accepted Count"
+msgstr ""
 
 #. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__message_needaction
@@ -288,14 +289,24 @@ msgid "Attachment Count"
 msgstr "จำนวนไฟล์แนบ"
 
 #. module: ni_appointment
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__attendee_status
-msgid "Attendee Status"
-msgstr "สถานะผู้เข้าร่วม"
-
-#. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__partner_ids
 msgid "Attendees"
 msgstr "ผู้เข้าร่วม"
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__attendees_count
+msgid "Attendees Count"
+msgstr ""
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__current_status
+msgid "Attending?"
+msgstr ""
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__awaiting_count
+msgid "Awaiting Count"
+msgstr ""
 
 #. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__byday
@@ -421,6 +432,11 @@ msgid "Created on"
 msgstr "สร้างเมื่อ"
 
 #. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__current_attendee
+msgid "Current Attendee"
+msgstr ""
+
+#. module: ni_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.portal_my_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.portal_my_appointments
 msgid "Current stage of this task"
@@ -435,6 +451,11 @@ msgstr "ละทิ้ง"
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__day
 msgid "Date of month"
 msgstr "วัน"
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__declined_count
+msgid "Declined Count"
+msgstr ""
 
 #. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_cancel_reason__definition
@@ -510,6 +531,7 @@ msgstr "ข้อมูลรับบริการ"
 
 #. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__encounter_id
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__encounter_identifier
 msgid "Encounter No."
 msgstr "เลขรับบริการ"
 
@@ -520,9 +542,13 @@ msgstr "วันที่สิ้นสุด"
 
 #. module: ni_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.ni_appointment_view_form
-#: model_terms:ir.ui.view,arch_db:ni_appointment.ni_appointment_view_form
 msgid "Ending At"
 msgstr "สิ้นสุดเมื่อ"
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__enforce_specialty
+msgid "Enforce Specialty"
+msgstr "บังคับความเชี่ยวชาญ"
 
 #. module: ni_appointment
 #: model:ni.appointment.cancel.reason,name:ni_appointment.reason_maint
@@ -690,15 +716,6 @@ msgid "Is the Organizer Alone"
 msgstr ""
 
 #. module: ni_appointment
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment____last_update
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_cancel_reason____last_update
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_cancel_wizard____last_update
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_instruction____last_update
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_type____last_update
-msgid "Last Modified on"
-msgstr "แก้ไขครั้งสุดท้ายเมื่อ"
-
-#. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__write_uid
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_cancel_reason__write_uid
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment_cancel_wizard__write_uid
@@ -718,6 +735,7 @@ msgstr "แก้ไขล่าสุดเมื่อ"
 
 #. module: ni_appointment
 #: model:ir.model.fields,help:ni_appointment.field_ni_appointment__rrule_type
+#: model:ir.model.fields,help:ni_appointment.field_ni_appointment__rrule_type_ui
 msgid "Let the event automatically repeat at that interval"
 msgstr ""
 
@@ -733,11 +751,6 @@ msgid "Logo"
 msgstr ""
 
 #. module: ni_appointment
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__message_main_attachment_id
-msgid "Main Attachment"
-msgstr ""
-
-#. module: ni_appointment
 #. odoo-python
 #: code:addons/ni_appointment/models/ni_encounter.py:0
 #, python-format
@@ -749,8 +762,7 @@ msgstr "จัดทำ"
 msgid ""
 "Mark\n"
 "                                                        as cancelled"
-msgstr ""
-"                                                        บันทึกการยกเลิก"
+msgstr "บันทึกการยกเลิก"
 
 #. module: ni_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.ni_appointment_cancel_wizard_view_form
@@ -776,6 +788,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__message_ids
 msgid "Messages"
 msgstr "ข้อความ"
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__res_model_name
+msgid "Model Description"
+msgstr ""
 
 #. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__mon
@@ -838,23 +855,23 @@ msgid "Number of Actions"
 msgstr ""
 
 #. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__count
+msgid "Number of Repetitions"
+msgstr "ซ้ำ"
+
+#. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
 #. module: ni_appointment
 #: model:ir.model.fields,help:ni_appointment.field_ni_appointment__message_needaction_counter
-msgid "Number of messages which requires an action"
-msgstr ""
+msgid "Number of messages requiring action"
+msgstr "จํานวนข้อความที่ต้องการการดําเนินการ"
 
 #. module: ni_appointment
 #: model:ir.model.fields,help:ni_appointment.field_ni_appointment__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
-
-#. module: ni_appointment
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__opportunity_id
-msgid "Opportunity"
 msgstr ""
 
 #. module: ni_appointment
@@ -980,13 +997,13 @@ msgid "Reminders"
 msgstr "การแจ้งเตือน"
 
 #. module: ni_appointment
-#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__count
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__rrule_type_ui
 msgid "Repeat"
 msgstr "ซ้ำ"
 
 #. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__interval
-msgid "Repeat Every"
+msgid "Repeat On"
 msgstr "ซ้ำทุกๆ"
 
 #. module: ni_appointment
@@ -1045,6 +1062,11 @@ msgstr "ลำดับ"
 #: model_terms:ir.ui.view,arch_db:ni_appointment.res_company_view_form_inherit
 msgid "Set default value for appointment"
 msgstr "ค่าตั้งต้นสำหรับการนัดหมาย"
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__should_show_status
+msgid "Should Show Status"
+msgstr ""
 
 #. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__show_as
@@ -1110,6 +1132,11 @@ msgid "Tags"
 msgstr "ป้าย"
 
 #. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__tentative_count
+msgid "Tentative Count"
+msgstr ""
+
+#. module: ni_appointment
 #: model:ir.model.fields,help:ni_appointment.field_ni_encounter__appointment_id
 msgid "The appointment that scheduled this encounter"
 msgstr ""
@@ -1163,6 +1190,16 @@ msgid "Url"
 msgstr ""
 
 #. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__user_can_edit
+msgid "User Can Edit"
+msgstr ""
+
+#. module: ni_appointment
+#: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__user_specialty
+msgid "User Specialty"
+msgstr "ความเชี่ยวชาญของผู้ใช้"
+
+#. module: ni_appointment
 #: model:ir.model.fields,field_description:ni_appointment.field_ni_appointment__videocall_source
 msgid "Videocall Source"
 msgstr ""
@@ -1207,4 +1244,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ni_appointment.portal_my_appointment
 #: model_terms:ir.ui.view,arch_db:ni_appointment.report_appointment
 msgid "แก้ไขครั้งล่าสุด"
+msgstr ""
+
+#. module: ni_appointment
+#: model:ir.model.fields,help:ni_appointment.field_ni_appointment__encounter_identifier
+msgid "ใส่เลขรับบริการที่ทางหน่วยงานต้องการ หากไม่ระบุระบบจะสร้างให้อัตโนมัติ"
 msgstr ""

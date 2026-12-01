@@ -32,10 +32,11 @@ class Encounter(models.Model):
                 rec.next_appointment_info = _("Make")
 
     def action_close(self, vals=None):
-        super().action_close(vals)
+        res = super().action_close(vals)
         self.filtered_domain(
             [("appointment_id", "!=", False)]
         ).appointment_id.action_complete()
+        return res
 
     def action_next_appointment(self):
         followup = self.env.ref("ni_appointment.type_followup")
