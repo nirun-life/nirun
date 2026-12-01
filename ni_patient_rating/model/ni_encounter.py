@@ -1,7 +1,7 @@
 #  Copyright (c) 2023 NSTDA
 from werkzeug.urls import url_encode
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class Encounter(models.Model):
@@ -36,7 +36,7 @@ class Encounter(models.Model):
         return {
             "type": "ir.actions.act_url",
             "url": self.rating_link or f"/rate/{self._rating_get_access_token()}/5",
-            "name": _("Rating"),
+            "name": self.env._("Rating"),
         }
 
     def action_send_rating_mail(self):
