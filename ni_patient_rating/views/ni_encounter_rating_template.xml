@@ -7,7 +7,9 @@
         <field name="name">Encounter: Rating Request</field>
         <field name="model_id" ref="ni_patient.model_ni_encounter" />
         <field name="subject">{{ object.company_id.name }}: Satisfaction Survey</field>
-        <field name="email_from">{{ (object._rating_get_operator() or user).email_formatted }}</field>
+        <field
+            name="email_from"
+        >{{ (object._rating_get_operator() or user).email_formatted }}</field>
         <field name="partner_to">{{ object._rating_get_partner().id }}</field>
         <field name="lang">{{ object._rating_get_partner().lang }}</field>
         <field name="auto_delete" eval="True" />
@@ -15,7 +17,13 @@
             <div>
                 <t t-set="access_token" t-value="object._rating_get_access_token()" />
                 <t t-set="partner" t-value="object._rating_get_partner()" />
-                <table border="0" cellpadding="0" cellspacing="0" width="590" style="width:100%; margin:0px auto;">
+                <table
+                    border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    width="590"
+                    style="width:100%; margin:0px auto;"
+                >
                     <tbody>
                         <tr>
                             <td valign="top" style="font-size: 13px;">
@@ -34,7 +42,9 @@
                                 <span t-field="object.period_start" />
                                 <br />
                                 performed by
-                                <strong t-out="object.performer_id.name or ''">Our staff</strong>
+                                <strong
+                                    t-out="object.performer_id.name or ''"
+                                >Our staff</strong>
                                 .
                                 <br />
                             </td>
@@ -51,17 +61,24 @@
                                 >
                                     <tr>
                                         <td style="font-size: 13px;">
-                                            <strong>Tell us how you feel about our service</strong>
+                                            <strong
+                                            >Tell us how you feel about our service</strong>
                                             <br />
-                                            <span style="text-color: #888888">(click on one of these smileys)</span>
+                                            <span
+                                                style="text-color: #888888"
+                                            >(click on one of these smileys)</span>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="font-size: 13px;">
-                                            <table style="width:100%;text-align:center;margin-top:2rem;">
+                                            <table
+                                                style="width:100%;text-align:center;margin-top:2rem;"
+                                            >
                                                 <tr>
                                                     <td>
-                                                        <a t-attf-href="/rate/{{ access_token }}/5">
+                                                        <a
+                                                            t-attf-href="/rate/{{ access_token }}/5"
+                                                        >
                                                             <img
                                                                 alt="Satisfied"
                                                                 src="/rating/static/src/img/rating_5.png"
@@ -70,7 +87,9 @@
                                                         </a>
                                                     </td>
                                                     <td>
-                                                        <a t-attf-href="/rate/{{ access_token }}/3">
+                                                        <a
+                                                            t-attf-href="/rate/{{ access_token }}/3"
+                                                        >
                                                             <img
                                                                 alt="Okay"
                                                                 src="/rating/static/src/img/rating_3.png"
@@ -79,7 +98,9 @@
                                                         </a>
                                                     </td>
                                                     <td>
-                                                        <a t-attf-href="/rate/{{ access_token }}/1">
+                                                        <a
+                                                            t-attf-href="/rate/{{ access_token }}/1"
+                                                        >
                                                             <img
                                                                 alt="Dissatisfied"
                                                                 src="/rating/static/src/img/rating_1.png"
