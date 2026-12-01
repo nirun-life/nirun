@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2023 NSTDA
   -->
@@ -37,12 +37,25 @@
                 <field name="patient_id" />
                 <filter name="create_date" string="Created on" date="create_date" />
                 <group string="Group by">
-                    <filter name="group_by_create_date" string="Created on" context="{'group_by': 'create_date'}" />
+                    <filter
+                        name="group_by_create_date"
+                        string="Created on"
+                        context="{'group_by': 'create_date'}"
+                    />
                     <separator />
-                    <filter name="group_by_priority" string="Triage" context="{'group_by': 'priority'}" />
+                    <filter
+                        name="group_by_priority"
+                        string="Triage"
+                        context="{'group_by': 'priority'}"
+                    />
                 </group>
                 <searchpanel>
-                    <field name="company_id" enable_counters="1" icon="fa-building" groups="base.group_multi_company" />
+                    <field
+                        name="company_id"
+                        enable_counters="1"
+                        icon="fa-building"
+                        groups="base.group_multi_company"
+                    />
                     <field name="class_id" enable_counters="1" />
                     <field name="department_id" enable_counters="1" icon="fa-users" />
                     <field name="priority" enable_counters="1" icon="fa-flag" />
@@ -77,7 +90,11 @@
                 <field name="body_height" optional="hide" />
                 <field name="bmi" optional="hide" />
                 <field name="create_date" />
-                <field name="create_uid" widget="many2one_avatar_user" optional="show" />
+                <field
+                    name="create_uid"
+                    widget="many2one_avatar_user"
+                    optional="show"
+                />
                 <field
                     name="state"
                     widget="badge"
@@ -95,25 +112,34 @@
                 <field name="company_id" invisible="1" />
                 <field name="state" invisible="1" />
                 <sheet>
-                    <field name="image_1920" class="oe_avatar" options='{"preview_image":"image_128"}' widget='image' />
+                    <field
+                        name="image_1920"
+                        class="oe_avatar"
+                        options="{&quot;preview_image&quot;:&quot;image_128&quot;}"
+                        widget="image"
+                    />
                     <widget
                         name="web_ribbon"
                         title="Completed"
                         bg_color="bg-success"
-                        attrs="{'invisible': [('state', '!=', 'finished')]}"
+                        invisible="state != 'finished'"
                     />
                     <div class="oe_title mb-4">
-                        <div name="company" class="mb-2" groups="base.group_multi_company">
+                        <div
+                            name="company"
+                            class="mb-2"
+                            groups="base.group_multi_company"
+                        >
                             <i class="fa fa-building text-primary" title="Company" />
                             <field
                                 class="w-50 mx-2"
                                 name="company_id"
                                 placeholder="Company"
                                 options="{'no_open': True, 'no_create':True}"
-                                attrs="{'readonly': [('id', '!=', False)]}"
+                                readonly="id"
                             />
                         </div>
-                        <div name="partner" attrs="{'invisible': [('state', '!=', 'draft')]}">
+                        <div name="partner" invisible="state != 'draft'">
                             <div class="mb-2 text-muted">
                                 <i class="fa fa-search " title="Search" />
                                 <span class="mx-2">
@@ -130,31 +156,46 @@
                                 />
                             </h3>
                         </div>
-                        <div attrs="{'invisible': [('state', '=', 'draft')]}">
+                        <div invisible="state == 'draft'">
                             <label for="encounter_id" />
                             <h1>
                                 <field
                                     name="encounter_id"
                                     string="Encounter No."
-                                    attrs="{'invisible': [('state', '=', 'draft')]}"
                                     options="{'no_create': True}"
                                     readonly="True"
+                                    invisible="state == 'draft'"
                                 />
                             </h1>
-                            <div class="small mt-2" attrs="{'invisible': [('id', '=', False)]}">
+                            <div class="small mt-2" invisible="not id">
                                 <label for="create_uid" />
-                                <field name="create_uid" widget="many2one_avatar_user" class="ms-2" />
+                                <field
+                                    name="create_uid"
+                                    widget="many2one_avatar_user"
+                                    class="ms-2"
+                                />
                                 <field name="create_date" class="text-muted ms-2" />
                             </div>
                         </div>
                     </div>
                     <group>
                         <group string="Patient Information">
-                            <field name="patient_id" invisible="1" options="{'no_create': True, 'no_open': True}" />
+                            <field
+                                name="patient_id"
+                                invisible="1"
+                                options="{'no_create': True, 'no_open': True}"
+                            />
                             <label for="identification_id" />
                             <div class="o_row">
-                                <field name="identification_id" placeholder="X-XXXX-XXXXX-XX-1" />
-                                <field name="nationality_id" placeholder="Nationality" options="{'no_open': True}" />
+                                <field
+                                    name="identification_id"
+                                    placeholder="X-XXXX-XXXXX-XX-1"
+                                />
+                                <field
+                                    name="nationality_id"
+                                    placeholder="Nationality"
+                                    options="{'no_open': True}"
+                                />
                             </div>
                             <label for="name" />
                             <div class="o_row">
@@ -166,43 +207,97 @@
                                 />
                                 <field name="name" placeholder="John Smith" />
                             </div>
-                            <field name="gender" widget="radio" options="{'horizontal': True}" />
+                            <field
+                                name="gender"
+                                widget="radio"
+                                options="{'horizontal': True}"
+                            />
                             <label for="blood_abo" string="Blood Group" />
                             <div class="o_row">
-                                <field name="blood_abo" widget="radio" placeholder="ABO" options="{'no_open': True}" />
+                                <field
+                                    name="blood_abo"
+                                    widget="radio"
+                                    placeholder="ABO"
+                                    options="{'no_open': True}"
+                                />
                                 <label for="blood_rh" />
-                                <field name="blood_rh" placeholder="RH" widget="radio" context="{'only_abbr': True}" />
+                                <field
+                                    name="blood_rh"
+                                    placeholder="RH"
+                                    widget="radio"
+                                    context="{'only_abbr': True}"
+                                />
                             </div>
                             <field name="birthdate" placeholder="09-31-XXXX" />
                             <label name="address_name" for="street" string="Address" />
                             <div class="o_address_format">
-                                <field name="street" class="o_address_street" placeholder="Street..." />
-                                <field name="street2" class="o_address_street" placeholder="Street 2..." />
-                                <field name="city" class="o_address_city" placeholder="City" />
+                                <field
+                                    name="street"
+                                    class="o_address_street"
+                                    placeholder="Street..."
+                                />
+                                <field
+                                    name="street2"
+                                    class="o_address_street"
+                                    placeholder="Street 2..."
+                                />
+                                <field
+                                    name="city"
+                                    class="o_address_city"
+                                    placeholder="City"
+                                />
                                 <field
                                     name="state_id"
                                     class="o_address_state"
                                     context="{'country_id': country_id, 'zip': zip}"
-                                    options='{"no_open": True, "no_create": True}'
+                                    options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}"
                                     placeholder="State"
                                 />
-                                <field name="zip" class="o_address_zip" placeholder="ZIP" />
+                                <field
+                                    name="zip"
+                                    class="o_address_zip"
+                                    placeholder="ZIP"
+                                />
                                 <field
                                     name="country_id"
                                     class="o_address_country"
-                                    options='{"no_open": True, "no_create": True}'
+                                    options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}"
                                     placeholder="Country"
                                 />
                             </div>
                             <label for="mobile" />
                             <div class="o_row">
-                                <i class="fa fa-mobile me-2" aria-hidden="true" title="Mobile" />
-                                <field name="mobile" widget="phone" placeholder="086-XXX-XXXX" />
-                                <i class="fa fa-phone me-2" aria-hidden="true" title="Phone" />
-                                <field name="phone" widget="phone" placeholder="02-XXX-XXXX" />
+                                <i
+                                    class="fa fa-mobile me-2"
+                                    aria-hidden="true"
+                                    title="Mobile"
+                                />
+                                <field
+                                    name="mobile"
+                                    widget="phone"
+                                    placeholder="086-XXX-XXXX"
+                                />
+                                <i
+                                    class="fa fa-phone me-2"
+                                    aria-hidden="true"
+                                    title="Phone"
+                                />
+                                <field
+                                    name="phone"
+                                    widget="phone"
+                                    placeholder="02-XXX-XXXX"
+                                />
                             </div>
-                            <field name="email" widget="email" placeholder="John21@freemail.com" />
-                            <field name="allergy_code_ids" widget="many2many_tags" placeholder="e.g. Shrimp..." />
+                            <field
+                                name="email"
+                                widget="email"
+                                placeholder="John21@freemail.com"
+                            />
+                            <field
+                                name="allergy_code_ids"
+                                widget="many2many_tags"
+                                placeholder="e.g. Shrimp..."
+                            />
                             <field
                                 name="condition_problem_ids"
                                 widget="many2many_tags"
@@ -213,16 +308,26 @@
                             <label for="chief_complaint" />
                             <div>
                                 <field name="chief_complaint" />
-                                <field name="reason_ids" widget="many2many_tags" placeholder="e.g. Fever, Cough..." />
+                                <field
+                                    name="reason_ids"
+                                    widget="many2many_tags"
+                                    placeholder="e.g. Fever, Cough..."
+                                />
                             </div>
                             <label for="body_weight" string="Weight/Height" />
                             <div class="row">
                                 <div class="col-12 col-md-auto">
                                     <label for="body_weight" string="Wt." />
-                                    <field class="narrow_field me-2" name="body_weight" />
+                                    <field
+                                        class="narrow_field me-2"
+                                        name="body_weight"
+                                    />
                                     <span class="text-muted me-4">kg</span>
                                     <label for="body_weight" string="Ht." />
-                                    <field class="narrow_field ms-4 me-2" name="body_height" />
+                                    <field
+                                        class="narrow_field ms-4 me-2"
+                                        name="body_height"
+                                    />
                                     <span class="text-muted me-4">cm</span>
                                 </div>
                                 <div class="col-12 col-md-auto">
@@ -239,8 +344,15 @@
                                     <span class="text-muted me-4">°C</span>
                                 </div>
                                 <div class="col-6 ">
-                                    <label for="respiratory_rate" string="RR." class="me-4" />
-                                    <field class="narrow_field" name="respiratory_rate" />
+                                    <label
+                                        for="respiratory_rate"
+                                        string="RR."
+                                        class="me-4"
+                                    />
+                                    <field
+                                        class="narrow_field"
+                                        name="respiratory_rate"
+                                    />
                                     <span class="text-muted me-4">/min</span>
                                 </div>
                                 <div class="col-6">
@@ -249,7 +361,11 @@
                                     <span class="text-muted me-4">/min</span>
                                 </div>
                                 <div class="col-6 ">
-                                    <label for="oxygen_sat" string="SpO2" class="me-1" />
+                                    <label
+                                        for="oxygen_sat"
+                                        string="SpO2"
+                                        class="me-1"
+                                    />
                                     <field class="narrow_field" name="oxygen_sat" />
                                     <span class="text-muted me-4">%</span>
                                 </div>
@@ -267,22 +383,22 @@
                                 <i
                                     class="fa fa-flag text-muted"
                                     title="Routine"
-                                    attrs="{'invisible': [('priority', '!=', 'routine')]}"
+                                    invisible="priority != 'routine'"
                                 />
                                 <i
                                     class="fa fa-flag text-success"
                                     title="Urgent"
-                                    attrs="{'invisible': [('priority', '!=', 'urgent')]}"
+                                    invisible="priority != 'urgent'"
                                 />
                                 <i
                                     class="fa fa-flag text-warning"
                                     title="ASAP"
-                                    attrs="{'invisible': [('priority', '!=', 'asap')]}"
+                                    invisible="priority != 'asap'"
                                 />
                                 <i
                                     class="fa fa-flag text-danger"
                                     title="STAT"
-                                    attrs="{'invisible': [('priority', '!=', 'stat')]}"
+                                    invisible="priority != 'stat'"
                                 />
                             </div>
                             <field
@@ -291,21 +407,29 @@
                                 options="{'no_create': True, 'no_open': True}"
                                 context="{'show_parent': True}"
                             />
-                            <label for="encounter_identifier" attrs="{'invisible': [('state', '!=', 'draft')]}" />
-                            <div attrs="{'invisible': [('state', '!=', 'draft')]}">
-                                <field name="encounter_identifier_type" widget="radio" options="{'horizontal': True}" />
+                            <label
+                                for="encounter_identifier"
+                                invisible="state != 'draft'"
+                            />
+                            <div invisible="state != 'draft'">
+                                <field
+                                    name="encounter_identifier_type"
+                                    widget="radio"
+                                    options="{'horizontal': True}"
+                                />
                                 <field
                                     name="encounter_identifier"
                                     placeholder="AN-20230001"
-                                    attrs="{'invisible': [('encounter_identifier_type', '=', 'auto')], 'required': [('encounter_identifier_type', '=', 'manual')]}"
+                                    invisible="encounter_identifier_type == 'auto'"
+                                    required="encounter_identifier_type == 'manual'"
                                 />
                             </div>
                             <field
                                 name="encounter_id"
                                 string="Encounter No."
-                                attrs="{'invisible': [('state', '=', 'draft')]}"
                                 options="{'no_create': True}"
                                 readonly="True"
+                                invisible="state == 'draft'"
                             />
                             <field name="period_start" />
                             <field
@@ -315,8 +439,16 @@
                             />
                             <label for="performer_id" />
                             <div class="o_row">
-                                <field name="performer_id" placeholder="Performer" options="{'no_open': True}" />
-                                <field name="department_id" placeholder="Department" options="{'no_open': True}" />
+                                <field
+                                    name="performer_id"
+                                    placeholder="Performer"
+                                    options="{'no_open': True}"
+                                />
+                                <field
+                                    name="department_id"
+                                    placeholder="Department"
+                                    options="{'no_open': True}"
+                                />
                             </div>
                         </group>
                     </group>
@@ -327,7 +459,7 @@
                             type="object"
                             icon="fa-cloud-upload"
                             string=" Submit"
-                            attrs="{'invisible': [('encounter_id', '!=', False)]}"
+                            invisible="encounter_id"
                         />
                         <button
                             class="btn-outline-primary my-4 mx-auto w-50"
@@ -335,7 +467,7 @@
                             type="object"
                             icon="fa-vcard-o"
                             string=" View encounter"
-                            attrs="{'invisible': [('encounter_id', '=', False)]}"
+                            invisible="not encounter_id"
                         />
                     </div>
                 </sheet>
