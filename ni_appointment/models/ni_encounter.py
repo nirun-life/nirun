@@ -25,16 +25,11 @@ class Encounter(models.Model):
         for rec in self:
             if rec.next_appointment_ids:
                 appointment = rec.next_appointment_ids.sorted("start")[0]
-                rec.write(
-                    {
-                        "next_appointment_id": appointment.id,
-                        "next_appointment_info": str(appointment.start.date()),
-                    }
-                )
+                rec.next_appointment_id = appointment
+                rec.next_appointment_info = str(appointment.start.date())
             else:
-                rec.write(
-                    {"next_appointment_id": None, "next_appointment_info": _("Make")}
-                )
+                rec.next_appointment_id = False
+                rec.next_appointment_info = _("Make")
 
     def action_close(self, vals=None):
         super(Encounter, self).action_close(vals)
