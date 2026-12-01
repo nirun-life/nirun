@@ -20,7 +20,8 @@ export function useReceptionButton() {
     onWillStart(async () => {
         component.showReceptionButton = await user.hasGroup("ni_reception.group_user");
     });
-    component.onClickReception = () => action.doAction("ni_reception.ni_reception_action_form");
+    component.onClickReception = () =>
+        action.doAction("ni_reception.ni_reception_action_form");
 }
 
 patch(ListController.prototype, "ni_reception.ListController", {
