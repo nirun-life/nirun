@@ -92,7 +92,12 @@ class AppointmentPortal(CustomerPortal):
         return request.render("ni_appointment.portal_my_appointment", values)
 
     @http.route(
-        "/appointment/cancel", type="http", auth="user", website=True, sitemap=False
+        "/appointment/cancel",
+        type="http",
+        auth="user",
+        methods=["POST"],
+        website=True,
+        sitemap=False,
     )
     def appointment_submit(self, **post):
         if not post or post.get("captcha"):
