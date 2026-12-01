@@ -32,7 +32,7 @@ class AppointmentController(http.Controller):
         if len(q.split()) > 1:
             q_zip = None
             for n in q.split():
-                if n.isnumeric and len(n) == 5:
+                if n.isnumeric() and len(n) == 5:
                     q_zip = n
                     continue
                 query.append(("name", "ilike", n))
@@ -77,7 +77,7 @@ class AppointmentController(http.Controller):
             .sudo()
             .search([("company_id", "=", comp_id), ("department_id", "=", False)])
         )
-        today = fields.date.today()
+        today = fields.Date.today()
 
         vals = {
             "user": request.env.user,
@@ -192,21 +192,32 @@ class AppointmentController(http.Controller):
         except ValueError:
             return exceptions.BadRequest("Invalid Datetime format")
 
-        emp = request.env["hr.employee"].browse(int(performer_id))
-        return json.dumps({"count": self._get_appointment_count(emp, start)})
+        try:
+            performer_id = int(performer_id)
+        except ValueError:
+            return exceptions.BadRequest("Invalid performer")
+        return json.dumps({"count": self._get_appointment_count(performer_id, start)})
 
-    def _get_appointment_count(self, emp, start):
+    def _get_appointment_count(self, performer_id, start):
+        """Number of booked appointments of the performer in the half hour.
+
+        Public users may ask, so count with sudo and return only the number.
+        """
         if start.minute not in [0, 30]:
             m = start.minute
             if m > 30:
                 m = m - 30
             start = start - relativedelta(minutes=m)
         stop = start + relativedelta(minutes=30)
-        return request.env["ni.appointment"].search_count(
-            [
-                ("performer_id", "=", emp.id),
-                ("state", "in", ["draft", "active"]),
-                ("start", "<", stop.astimezone(utc)),
-                ("stop", ">", start.astimezone(utc)),
-            ]
+        return (
+            request.env["ni.appointment"]
+            .sudo()
+            .search_count(
+                [
+                    ("performer_id", "=", performer_id),
+                    ("state", "in", ["draft", "active"]),
+                    ("start", "<", stop.astimezone(utc)),
+                    ("stop", ">", start.astimezone(utc)),
+                ]
+            )
         )
