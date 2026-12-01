@@ -16,7 +16,9 @@ class EncounterBulk(models.TransientModel):
     class_id = fields.Many2one(
         "ni.encounter.class", default=lambda self: self.env.company.encounter_class_id
     )
-    period_start = fields.Datetime(default=lambda _: fields.Datetime.now())
+    period_start = fields.Datetime(
+        required=True, default=lambda _: fields.Datetime.now()
+    )
     patient_ids = fields.Many2many(
         "ni.patient",
         required=True,
@@ -49,6 +51,10 @@ class EncounterBulk(models.TransientModel):
     @api.depends("period_start")
     def _compute_encounter_patient_ids(self):
         for rec in self:
+            if not rec.period_start:
+                rec.encounter_patient_ids = False
+                rec.encounter_patient_count = 0
+                continue
             date_start = datetime.combine(
                 rec.period_start, datetime.min.time()
             ).strftime("%Y-%m-%d %H:%M:%S")
@@ -86,10 +92,10 @@ class EncounterBulk(models.TransientModel):
             for p in self.patient_ids
         ]
         pats = self.env["ni.encounter"].create(pat_ids)
-        _logger.info("Created bulk encounters {}".format(pats.ids))
+        _logger.info("Created bulk encounters %s", pats.ids)
         for p in pats:
             p.action_generate_service_resource()
-        _logger.debug("Generated service for Encounters {}".format(pats.ids))
+        _logger.debug("Generated service for Encounters %s", pats.ids)
         if self.state == "confirm":
             _logger.debug("Confirming encounter")
             pats.action_confirm()
