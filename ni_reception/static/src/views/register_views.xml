@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ~ Copyright (c) 2023 NSTDA
+  -->
 <templates>
     <t t-name="ni_reception.register_button" owl="1">
-        <button type="button" class="btn btn-primary me-2" t-on-click="onClickRegister">Reception</button>
+        <button type="button" class="btn btn-primary me-2 o_ni_reception_button" t-on-click="onClickReception">
+            Reception
+        </button>
     </t>
-    <t t-name="ni_reception.ListView.buttons" t-inherit="web.ListView.Buttons" t-inherit-mode="primary" owl="1">
+    <t t-inherit="web.ListView.Buttons" t-inherit-mode="extension" owl="1">
         <!-- Before the export button -->
         <xpath expr="//t[contains(@t-if, 'isExportEnable')]" position="before">
-            <t t-call="ni_reception.register_button" />
+            <t t-if="showReceptionButton" t-call="ni_reception.register_button" />
         </xpath>
     </t>
-    <t t-name="ni_reception.KanbanView.buttons" t-inherit="web.KanbanView.Buttons" t-inherit-mode="primary" owl="1">
+    <t t-inherit="web.KanbanView.Buttons" t-inherit-mode="extension" owl="1">
         <xpath expr="//div[@t-if='props.showButtons']" position="inside">
-            <t t-call="ni_reception.register_button" />
+            <t t-if="showReceptionButton" t-call="ni_reception.register_button" />
         </xpath>
     </t>
 </templates>
