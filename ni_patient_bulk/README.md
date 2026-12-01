@@ -1,6 +1,6 @@
 # Patients Bulk Encounter (`ni_patient_bulk`)
 
-Odoo 18.0 module that adds bulk encounter creation for multiple patients and related
+Odoo 19.0 module that adds bulk encounter creation for multiple patients and related
 list or kanban entry points.
 
 ## Purpose
