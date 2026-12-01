@@ -25,6 +25,7 @@ booking entry point.
   `ni.appointment`, activates it to populate attendees, and then resets the state back to draft before redirecting to the portal
   detail page.
 - `appointment_check()` returns the number of overlapping draft or active appointments for the selected practitioner and slot.
+  It is public, so it counts with sudo and returns only the number.
 
 ## Data, Views, and Assets
 
@@ -45,3 +46,5 @@ booking entry point.
 - Confirm the availability counter updates correctly for practitioner and time changes.
 - Review the caregiver-booking path carefully because the controller notes duplicate-patient risk when auto-registering someone
   other than the logged-in user.
+- `tests/test_appointment_website.py` (`HttpCase`) covers the booking form, booking for yourself, finding a cared-for patient
+  by phone, registering a new one, and the slot count.
