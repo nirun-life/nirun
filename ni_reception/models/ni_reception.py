@@ -202,7 +202,8 @@ class Reception(models.Model):
         if self.encounter_id:
             return self.action_view_encounter()
         if not self.patient_id and self.partner_id:
-            # Try to find Patient ID if Partner ID present to make sure we're not creating duplicate Patient record
+            # Reuse the partner's patient in this company, so we do not create a
+            # duplicate patient record
             self.patient_id = self.partner_id.patient_ids.filtered(
                 lambda i: i.company_id == self.company_id
             )
