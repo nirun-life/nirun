@@ -13,10 +13,23 @@
             <div class="container main">
                 <div class="row d-flex justify-content-center">
                     <h6 class="display-6 text-center mt-5">Find your desire clinic</h6>
-                    <div id="search_section" class="text-center px-4 col-12 col-lg-10 col-xl-8">
+                    <div
+                        id="search_section"
+                        class="text-center px-4 col-12 col-lg-10 col-xl-8"
+                    >
                         <form role="form" action="/appointment" method="post">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                            <input type="text" name="captcha" id="captcha" value="" class="d-none" />
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                t-att-value="request.csrf_token()"
+                            />
+                            <input
+                                type="text"
+                                name="captcha"
+                                id="captcha"
+                                value=""
+                                class="d-none"
+                            />
                             <div class="input-group mt-2">
                                 <input
                                     type="text"
@@ -47,7 +60,11 @@
                     </t>
                 </div>
                 <div class="row mt-4">
-                    <div class="col-12 col-md-6 col-xl-4" t-foreach="company_ids" t-as="company">
+                    <div
+                        class="col-12 col-md-6 col-xl-4"
+                        t-foreach="company_ids"
+                        t-as="company"
+                    >
                         <div class="card mb-2" style="min-height: 200px;">
                             <div class="row g-0">
                                 <div class="col-4">
@@ -64,13 +81,18 @@
                                             <t t-out="company.name" />
                                         </h5>
                                         <p class="card-text" style="min-height:4rem;">
-                                            <t t-out="company.partner_id._display_address(without_company=True)" />
+                                            <t
+                                                t-out="company.partner_id._display_address(without_company=True)"
+                                            />
                                         </p>
                                         <a
                                             t-att-href="'/appointment/form?company_id=%s' % company.id"
                                             class="btn btn-primary"
                                         >
-                                            <i class="fa fa-calendar-check-o" aria-hidden="true" />
+                                            <i
+                                                class="fa fa-calendar-check-o"
+                                                aria-hidden="true"
+                                            />
                                             Appointment
                                         </a>
                                         <a
@@ -78,7 +100,10 @@
                                             t-if="company.partner_id.google_maps_url"
                                             class="btn btn-outline-primary"
                                         >
-                                            <i class="fa fa-location-arrow" aria-hidden="true" />
+                                            <i
+                                                class="fa fa-location-arrow"
+                                                aria-hidden="true"
+                                            />
                                         </a>
                                     </div>
                                 </div>
@@ -105,17 +130,23 @@
                             <t t-out="company.name" />
                         </h5>
                         <div class="small">
-                            <t t-out="company.partner_id._display_address(without_company=True)" />
+                            <t
+                                t-out="company.partner_id._display_address(without_company=True)"
+                            />
                         </div>
                         <t t-if="company.phone">
                             <div class="small">
                                 <i class="fa fa-phone" aria-hidden="true" />
-                                <a t-att-href="'tel:%s' % company.phone.replace(' ', '')">
+                                <a
+                                    t-att-href="'tel:%s' % company.phone.replace(' ', '')"
+                                >
                                     <t t-out="company.phone" />
                                 </a>
                                 <t t-if="company.mobile">
                                     <span>,</span>
-                                    <a t-att-href="'tel:%s' % company.mobile.replace(' ', '')">
+                                    <a
+                                        t-att-href="'tel:%s' % company.mobile.replace(' ', '')"
+                                    >
                                         <t t-out="company.mobile" />
                                     </a>
                                 </t>
@@ -133,9 +164,19 @@
                     </div>
                 </div>
                 <form class="mt-4" action="/appointment/submit" method="post">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        t-att-value="request.csrf_token()"
+                    />
                     <input type="hidden" name="company_id" t-att-value="company.id" />
-                    <input type="text" name="captcha" id="appointment_captcha" value="" class="form-control d-none" />
+                    <input
+                        type="text"
+                        name="captcha"
+                        id="appointment_captcha"
+                        value=""
+                        class="form-control d-none"
+                    />
                     <div class="mb-3">
                         <label for="appointment_patient_name" class="form-label">
                             Patient
@@ -149,16 +190,25 @@
                             required="1"
                             placeholder="Firstname Lastname"
                         />
-                        <div class="form-text" id="patient_name_hint">Input only firstname-lastname without title</div>
+                        <div
+                            class="form-text"
+                            id="patient_name_hint"
+                        >Input only firstname-lastname without title</div>
                     </div>
                     <div class="row pb-3">
                         <div class="col-6 mb-3">
                             <div class="row">
-                                <label for="appointment_patient_mobile" class="form-label col-6">
+                                <label
+                                    for="appointment_patient_mobile"
+                                    class="form-label col-6"
+                                >
                                     Mobile
                                     <span class="text-danger">*</span>
                                 </label>
-                                <label for="appointment_patient_mobile" class="form-label col-6">Phone</label>
+                                <label
+                                    for="appointment_patient_mobile"
+                                    class="form-label col-6"
+                                >Phone</label>
                             </div>
                             <div class="input-group">
                                 <input
@@ -179,7 +229,10 @@
                             </div>
                         </div>
                         <div class="col-6 mb-3">
-                            <label for="appointment_patient_email" class="form-label">Email</label>
+                            <label
+                                for="appointment_patient_email"
+                                class="form-label"
+                            >Email</label>
                             <input
                                 class="form-control"
                                 id="appointment_patient_email"
@@ -189,15 +242,38 @@
                         </div>
                     </div>
                     <div class="mb-3" t-if="department_ids or employee_ids">
-                        <label for="appointment_practitioner_id" class="form-label">Practitioner</label>
-                        <select id="appointment_practitioner_id" name="practitioner_id" class="form-select form-select">
-                            <option selected="True" value="">-- Select your practitioner --</option>
-                            <optgroup t-foreach="department_ids" t-as="d" t-att-label="d.name" t-if="d.member_ids">
-                                <option t-foreach="d.member_ids" t-as="practitioner" t-att-value="practitioner.id">
+                        <label
+                            for="appointment_practitioner_id"
+                            class="form-label"
+                        >Practitioner</label>
+                        <select
+                            id="appointment_practitioner_id"
+                            name="practitioner_id"
+                            class="form-select form-select"
+                        >
+                            <option
+                                selected="True"
+                                value=""
+                            >-- Select your practitioner --</option>
+                            <optgroup
+                                t-foreach="department_ids"
+                                t-as="d"
+                                t-att-label="d.name"
+                                t-if="d.member_ids"
+                            >
+                                <option
+                                    t-foreach="d.member_ids"
+                                    t-as="practitioner"
+                                    t-att-value="practitioner.id"
+                                >
                                     <t t-out="practitioner.name" />
                                 </option>
                             </optgroup>
-                            <option t-foreach="employee_ids" t-as="e" t-att-value="e.id">
+                            <option
+                                t-foreach="employee_ids"
+                                t-as="e"
+                                t-att-value="e.id"
+                            >
                                 <t t-out="e.name" />
                             </option>
                         </select>
@@ -231,12 +307,23 @@
                     <div class="mb-3 d-none" id="dvNoOfApp">
                         <p>
                             No. of Appointments:
-                            <span id="NoOfApp" class="badge rounded-pill text-bg-primary" />
+                            <span
+                                id="NoOfApp"
+                                class="badge rounded-pill text-bg-primary"
+                            />
                         </p>
                     </div>
                     <div class="mb-3">
-                        <label for="appointment_description" class="form-label">Appointment Reason</label>
-                        <textarea class="form-control" id="appointment_description" name="description" rows="3" />
+                        <label
+                            for="appointment_description"
+                            class="form-label"
+                        >Appointment Reason</label>
+                        <textarea
+                            class="form-control"
+                            id="appointment_description"
+                            name="description"
+                            rows="3"
+                        />
                     </div>
                     <button type="submit" class="btn btn-primary">
                         <i class="fa fa-calendar-check-o" aria-hidden="true" />

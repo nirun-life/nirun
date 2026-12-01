@@ -1,6 +1,10 @@
 /* eslint-disable strict */
 $(function () {
-    var listApp = ["#appointment_practitioner_id", "#appointment_start", "#appointment_start_time"];
+    var listApp = [
+        "#appointment_practitioner_id",
+        "#appointment_start",
+        "#appointment_start_time",
+    ];
     $(listApp.join(",")).change(function () {
         $("#dvNoOfApp").addClass("d-none");
         var chkVal = [false, false, false];
