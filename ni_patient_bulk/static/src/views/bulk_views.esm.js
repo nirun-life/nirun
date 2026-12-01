@@ -20,7 +20,8 @@ export function useBulkButton() {
     onWillStart(async () => {
         component.showBulkButton = await user.hasGroup("ni_patient.group_user");
     });
-    component.onClickBulk = () => action.doAction("ni_patient_bulk.ni_encounter_bulk_action");
+    component.onClickBulk = () =>
+        action.doAction("ni_patient_bulk.ni_encounter_bulk_action");
 }
 
 patch(ListController.prototype, "ni_patient_bulk.ListController", {
