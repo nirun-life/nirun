@@ -90,10 +90,9 @@ class Appointment(models.Model):
 
     @api.depends("create_date")
     def _compute_hide_next(self):
+        today = fields.Date.today()
         for rec in self:
-            rec.hide_next = (
-                self.create_date.date() or fields.date.today()
-            ) != fields.date.today()
+            rec.hide_next = bool(rec.create_date) and rec.create_date.date() != today
 
     @api.onchange("next_days")
     def _onchange_next_day(self):
@@ -213,7 +212,7 @@ class Appointment(models.Model):
         }
 
     def action_revoked(self):
-        self.filtered_domain([("state", "in", "in-progress")]).write(
+        self.filtered_domain([("state", "in", ["draft", "active"])]).write(
             {"state": "revoked", "cancel_date": fields.Datetime.now()}
         )
 
