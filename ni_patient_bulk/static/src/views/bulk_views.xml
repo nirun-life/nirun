@@ -3,7 +3,7 @@
   ~ Copyright (c) 2024 NSTDA
   -->
 <templates>
-    <t t-name="ni_patient_bulk.bulk_button" owl="1">
+    <t t-name="ni_patient_bulk.bulk_button">
         <button
             type="button"
             class="btn btn-outline-primary me-2 o_ni_patient_bulk_button"
@@ -13,13 +13,12 @@
             รับบริการ
         </button>
     </t>
-    <t t-inherit="web.ListView.Buttons" t-inherit-mode="extension" owl="1">
-        <!-- Before the export button -->
-        <xpath expr="//t[contains(@t-if, 'isExportEnable')]" position="before">
+    <t t-inherit="web.ListView.Buttons" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='props.showButtons']" position="inside">
             <t t-if="showBulkButton" t-call="ni_patient_bulk.bulk_button" />
         </xpath>
     </t>
-    <t t-inherit="web.KanbanView.Buttons" t-inherit-mode="extension" owl="1">
+    <t t-inherit="web.KanbanView.Buttons" t-inherit-mode="extension">
         <xpath expr="//div[@t-if='props.showButtons']" position="inside">
             <t t-if="showBulkButton" t-call="ni_patient_bulk.bulk_button" />
         </xpath>
