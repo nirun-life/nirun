@@ -13,9 +13,7 @@ from odoo.tools.date_utils import relativedelta
 def _prepare_appointment_time(post):
     tz = timezone(request.env.user.tz or "UTC")
     start = tz.localize(
-        fields.Datetime.to_datetime(
-            "%s %s" % (post.get("start"), post.get("start_time"))
-        )
+        fields.Datetime.to_datetime(f"{post.get('start')} {post.get('start_time')}")
     )
     if start.minute not in [0, 30]:
         m = start.minute
@@ -116,11 +114,11 @@ class AppointmentController(http.Controller):
             ]
             patient = request.env["ni.patient"].sudo().search(pat_search, limit=1)
             if not patient:
-                # We can auto-register patient into system if user not already registered
+                # auto-register the user as a patient if they are not one yet
                 patient = self._regis_patient(comp_id, partner_id, post)
         else:
-            # When appointment made by patient's caregiver we try to search registered patient as best as we can,
-            # TODO We shouldn't auto-register! because it may lead to create duplicate record
+            # booked by a caregiver: find the registered patient as best we can
+            # TODO do not auto-register, it may create a duplicate patient
             pat_search = [
                 ("company_id", "=", comp_id),
                 ("name", "ilike", patient_name),
@@ -159,7 +157,7 @@ class AppointmentController(http.Controller):
         if appoint.patient_id:
             appoint.action_active()
             appoint.write({"state": "draft"})
-        return request.redirect("/my/appointment/%s" % appoint.id)
+        return request.redirect(f"/my/appointment/{appoint.id}")
 
     def _regis_patient(self, comp_id, partner_id, post):
         patient_vals = {
@@ -187,7 +185,7 @@ class AppointmentController(http.Controller):
     def appointment_check(self, performer_id, start_date, start_time):
         tz = timezone(request.env.user.tz or "UTC")
         try:
-            dt = fields.Datetime.to_datetime("%s %s" % (start_date, start_time))
+            dt = fields.Datetime.to_datetime(f"{start_date} {start_time}")
             start = tz.localize(dt)
         except ValueError:
             return exceptions.BadRequest("Invalid Datetime format")
