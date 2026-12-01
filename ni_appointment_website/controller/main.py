@@ -159,7 +159,8 @@ class AppointmentController(http.Controller):
         """Patient that the signed-in user books for as a caregiver.
 
         A matching patient is used only when the user is recorded as one of its
-        related persons (ni_related_person), and only when exactly one such
+        related persons (ni_related_person) with "Can Book Appointments" set and
+        a current relationship (Since / Until), and only when exactly one such
         patient matches. A match that is not related to the user, several
         matches, or a matching contact give an empty recordset: nothing is
         linked. When nobody matches, a new contact and patient are registered.
@@ -170,6 +171,7 @@ class AppointmentController(http.Controller):
                 [("company_id", "=", comp_id), ("name", "ilike", patient_name)], post
             )
         )
+        today = fields.Date.today()
         related = (
             request.env["ni.patient.related.person"]
             .sudo()
@@ -177,8 +179,10 @@ class AppointmentController(http.Controller):
                 [
                     ("partner_id", "=", request.env.user.partner_id.id),
                     ("patient_id", "in", matches.ids),
+                    ("allow_appointment_booking", "=", True),
                 ]
             )
+            .filtered(lambda person: person.in_period(today))
             .patient_id
         )
         if len(related) == 1:
