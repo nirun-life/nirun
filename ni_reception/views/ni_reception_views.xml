@@ -7,7 +7,7 @@
         <field name="name">Reception</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">ni.reception</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="oe_view_nocontent_create">No reception note!</p>
         </field>
@@ -16,7 +16,7 @@
         <field name="name">My Reception</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">ni.reception</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('create_uid', '=', uid)]</field>
         <field name="help" type="html">
             <p class="oe_view_nocontent_create">No reception note!</p>
@@ -65,10 +65,10 @@
         </field>
     </record>
     <record id="ni_reception_view_tree" model="ir.ui.view">
-        <field name="name">ni.reception.view.tree</field>
+        <field name="name">ni.reception.view.list</field>
         <field name="model">ni.reception</field>
         <field name="arch" type="xml">
-            <tree decoration-info="state=='draft'" decoration-muted="state=='finished'">
+            <list decoration-info="state=='draft'" decoration-muted="state=='finished'">
                 <field name="encounter_id" string="Encounter No." optional="show" />
                 <field name="patient_id" widget="many2one_avatar" />
                 <field name="patient_age" string="Age" />
@@ -101,7 +101,7 @@
                     decoration-info="state == 'draft'"
                     decoration-success="state == 'finished'"
                 />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_reception_view_form" model="ir.ui.view">
