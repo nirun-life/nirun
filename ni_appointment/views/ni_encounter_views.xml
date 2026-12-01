@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2023 NSTDA
   -->
@@ -17,18 +17,22 @@
                     class="oe_stat_button"
                     icon="fa-calendar"
                     type="object"
-                    attrs="{'invisible': [('state', 'in', ['draft', 'entered-in-error'])]}"
                     context="{'default_encounter_id': id, 'default_company_id': company_id}"
                     string="Appointment"
+                    invisible="state in ['draft', 'entered-in-error']"
                 >
-                    <field name="next_appointment_info" widget="statinfo" string="Appointment" />
+                    <field
+                        name="next_appointment_info"
+                        widget="statinfo"
+                        string="Appointment"
+                    />
                 </button>
             </xpath>
             <field name="duration" position="after">
                 <field
                     name="next_appointment_id"
-                    attrs="{'invisible': [('next_appointment_id', '=', False)]}"
                     groups="base.group_no_one"
+                    invisible="not next_appointment_id"
                 />
             </field>
         </field>
