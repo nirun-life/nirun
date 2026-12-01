@@ -16,9 +16,11 @@ and review the collected scores directly from the clinical record.
 
 ## Workflow and UI
 
-- `model/ni_encounter.py` adds `rating_last_value`, a computed rating URL, and a QR-code URL derived from the encounter’s rating
-  access token. It also overrides `_rating_get_parent_field_name()` to link each encounter rating to its patient via
-  `patient_id`, which feeds the patient-level aggregate below.
+- `model/ni_encounter.py` adds a computed rating URL and a QR-code image URL (`/report/barcode/?barcode_type=QR&value=...`)
+  derived from the encounter’s rating access token. Both are set only for a finished encounter without a rating: getting the
+  token creates a pending rating, so it is not done for encounters that cannot be rated yet. It also overrides
+  `_rating_get_parent_field_name()` to link each encounter rating to its patient via `patient_id`, which feeds the patient-level
+  aggregate below.
 - `action_send_rating_mail()` sends the rating request using the module’s email template once an encounter is finished.
 - `model/ni_patient.py` applies `rating.parent.mixin` so `ni.patient` exposes `rating_ids`, `rating_count`, `rating_avg`, and
   `rating_percentage_satisfaction` computed from all of the patient's encounter ratings. Only ratings created after this linkage
@@ -38,7 +40,7 @@ and review the collected scores directly from the clinical record.
 
 - Re-check finished-encounter feedback flows, especially mail sending, rating-link generation, and stat button visibility.
 - Confirm the feedback tab switches correctly between “request pending” and “rating received” states.
-- `tests/test_ni_patient_rating.py` covers the patient-level rating aggregation (`_rating_get_parent_field_name` linkage and
-  `rating.parent.mixin` totals). Note: `ni.patient.rating_ids` must be explicitly invalidated after creating/consuming a rating
-  in the same transaction — its inverse (`parent_res_id`) is a plain Integer, not a Many2one, so the ORM cannot auto-invalidate
-  the cached One2many.
+- `tests/test_ni_patient_rating.py` covers the rating link and QR code, the rating request mail, and the patient-level rating
+  aggregation (`_rating_get_parent_field_name` linkage and `rating.parent.mixin` totals). Note: `ni.patient.rating_ids` must be
+  explicitly invalidated after creating/consuming a rating in the same transaction — its inverse (`parent_res_id`) is a plain
+  Integer, not a Many2one, so the ORM cannot auto-invalidate the cached One2many.
