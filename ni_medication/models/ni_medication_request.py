@@ -99,30 +99,26 @@ class MedicationRequest(models.Model):
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default)
-        # copy the timing of each request onto its own values; the copy gets
-        # its own timing and time-of-day rows, never the ones of the request
+        # the copy gets its own timing and time-of-day rows, never the ones of
+        # the request: editing a dispense must not change the prescription
         for rec, vals in zip(self, vals_list, strict=True):
             vals.pop("timing_id", None)
-            if not rec.timing_id:
-                continue
-            vals.update(
-                {
-                    "timing_frequency": rec.timing_frequency,
-                    "timing_frequency_max": rec.timing_frequency_max,
-                    "timing_duration": rec.timing_duration,
-                    "timing_duration_max": rec.timing_duration_max,
-                    "timing_duration_unit": rec.timing_duration_unit,
-                    "timing_period": rec.timing_period,
-                    "timing_period_max": rec.timing_period_max,
-                    "timing_period_unit": rec.timing_period_unit,
-                    "timing_offset": rec.timing_offset,
-                    "timing_tmpl_id": rec.timing_tmpl_id.id,
-                    "timing_when": [fields.Command.set(rec.timing_when.ids)],
-                    "timing_dow": [fields.Command.set(rec.timing_dow.ids)],
-                    "timing_tod": [
-                        fields.Command.create(tod.copy_data({"timing_id": False})[0])
-                        for tod in rec.timing_tod
-                    ],
-                }
-            )
+            if rec.timing_id:
+                vals["timing_id"] = rec._copy_timing().id
         return vals_list
+
+    def _copy_timing(self):
+        """Copy the whole schedule: repeat type, days of week, events, frequency,
+        period, the since/until window and the time-of-day rows."""
+        self.ensure_one()
+        timing = self.timing_id
+        return timing.copy(
+            {
+                "bound_start": timing.bound_start,
+                "bound_end": timing.bound_end,
+                "time_of_day": [
+                    fields.Command.create(tod.copy_data({"timing_id": False})[0])
+                    for tod in timing.time_of_day
+                ],
+            }
+        )
