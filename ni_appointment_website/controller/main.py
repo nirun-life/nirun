@@ -47,7 +47,7 @@ class AppointmentController(http.Controller):
         count = res_company.search_count([])
         if count == 1:
             c = res_company.search([], limit=1)
-            return request.redirect("/appointment/form?company_id=%s" % c.id)
+            return request.redirect(f"/appointment/form?company_id={c.id}")
 
         vals = {"q": q, "page": page}
         if q:
