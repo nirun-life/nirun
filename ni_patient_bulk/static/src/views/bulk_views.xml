@@ -4,19 +4,20 @@
   -->
 <templates>
     <t t-name="ni_patient_bulk.bulk_button" owl="1">
-        <button type="button" class="btn btn-outline-primary mx-2" t-on-click="onClickRegister" icon="fa-users">
+        <button type="button" class="btn btn-outline-primary me-2 o_ni_patient_bulk_button" t-on-click="onClickBulk">
+            <i class="fa fa-users me-1" />
             รับบริการ
         </button>
     </t>
-    <t t-name="ni_patient_bulk.ListView.buttons" t-inherit="web.ListView.Buttons" t-inherit-mode="primary" owl="1">
+    <t t-inherit="web.ListView.Buttons" t-inherit-mode="extension" owl="1">
         <!-- Before the export button -->
         <xpath expr="//t[contains(@t-if, 'isExportEnable')]" position="before">
-            <t t-call="ni_patient_bulk.bulk_button" />
+            <t t-if="showBulkButton" t-call="ni_patient_bulk.bulk_button" />
         </xpath>
     </t>
-    <t t-name="ni_patient_bulk.KanbanView.buttons" t-inherit="web.KanbanView.Buttons" t-inherit-mode="primary" owl="1">
+    <t t-inherit="web.KanbanView.Buttons" t-inherit-mode="extension" owl="1">
         <xpath expr="//div[@t-if='props.showButtons']" position="inside">
-            <t t-call="ni_patient_bulk.bulk_button" />
+            <t t-if="showBulkButton" t-call="ni_patient_bulk.bulk_button" />
         </xpath>
     </t>
 </templates>
