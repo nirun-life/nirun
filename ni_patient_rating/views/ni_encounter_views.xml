@@ -22,7 +22,7 @@
                     type="object"
                     string="Feedback"
                     icon="fa-envelope"
-                    attrs="{'invisible': ['|', ('state', '!=', 'finished'), ('rating_count', '!=', 0)]}"
+                    invisible="(state != 'finished' or rating_count != 0)"
                 />
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
@@ -31,21 +31,25 @@
                     type="action"
                     class="oe_stat_button"
                     icon="fa-smile-o"
-                    attrs="{'invisible': [('rating_count', '=', 0)]}"
+                    invisible="rating_count == 0"
                 >
                     <field name="rating_last_value" string="Rating" widget="statinfo" />
                 </button>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page name="rating" string="Feedback" attrs="{'invisible': [('state', '!=', 'finished')]}">
+                <page name="rating" string="Feedback" invisible="state != 'finished'">
                     <field name="rating_count" invisible="1" />
-                    <group attrs="{'invisible': [('rating_count', '=', 0)]}">
+                    <group invisible="rating_count == 0">
                         <field name="rating_last_value" string="Rating" />
                         <field name="rating_last_feedback" />
                     </group>
-                    <group attrs="{'invisible': [('rating_count', '!=', 0)]}">
+                    <group invisible="rating_count != 0">
                         <field name="rating_link" widget="CopyClipboardChar" />
-                        <field name="rating_qrcode" widget="image_url" class="o_qrcode" />
+                        <field
+                            name="rating_qrcode"
+                            widget="image_url"
+                            class="o_qrcode"
+                        />
                     </group>
                 </page>
             </xpath>
