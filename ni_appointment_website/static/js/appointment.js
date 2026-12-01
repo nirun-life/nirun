@@ -6,9 +6,7 @@ $(function () {
         var chkVal = [false, false, false];
         var idx = 0;
         for (const obj of listApp) {
-            console.log("obj", obj);
             const val = $(obj).val();
-            console.log("val", val);
             if (val && val != undefined && val.length) {
                 chkVal[idx] = val;
             }
@@ -16,7 +14,6 @@ $(function () {
         }
         const result = chkVal.filter((val) => val == false);
         const queryString = `performer_id=${chkVal[0]}&start_date=${chkVal[1]}&start_time=${chkVal[2]}`;
-        console.log("chkVal", chkVal);
         if (result.length == 0) {
             $.ajax({
                 url: `/appointment/check?${queryString}`,
