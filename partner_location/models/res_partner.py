@@ -15,8 +15,8 @@ class Partner(models.Model):
                 rec.google_maps_url = None
             else:
                 rec.google_maps_url = (
-                    "https://www.google.com/maps?saddr=My Location&daddr=%s,%s"
-                    % (rec.partner_latitude, rec.partner_longitude)
+                    "https://www.google.com/maps?saddr=My Location"
+                    f"&daddr={rec.partner_latitude},{rec.partner_longitude}"
                 )
 
     def action_google_maps_dir(self):
