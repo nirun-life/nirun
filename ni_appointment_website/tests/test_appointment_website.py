@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from odoo import http
 from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tools import mute_logger
 
 
 @tagged("post_install", "-at_install")
@@ -137,7 +138,8 @@ class TestAppointmentWebsite(HttpCase):
         )
         self.assertEqual(self.url_open(query).status_code, 405)
         self.assertEqual(self.url_open(query, method="HEAD").status_code, 405)
-        response = self._submit(csrf_token="")
+        with mute_logger("odoo.http"):
+            response = self._submit(csrf_token="")
         self.assertEqual(response.status_code, 400)
         self.assertFalse(self._appointments())
         self.assertFalse(self.user.partner_id.patient_ids)
