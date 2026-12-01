@@ -142,12 +142,12 @@
                                 >
                                     <t t-out="company.phone" />
                                 </a>
-                                <t t-if="company.mobile">
+                                <t t-if="company.partner_id.mobile">
                                     <span>,</span>
                                     <a
-                                        t-att-href="'tel:%s' % company.mobile.replace(' ', '')"
+                                        t-att-href="'tel:%s' % company.partner_id.mobile.replace(' ', '')"
                                     >
-                                        <t t-out="company.mobile" />
+                                        <t t-out="company.partner_id.mobile" />
                                     </a>
                                 </t>
                             </div>
@@ -163,7 +163,11 @@
                         />
                     </div>
                 </div>
-                <form class="mt-4" action="/appointment/submit" method="post">
+                <form
+                    class="mt-4 o_ni_appointment_form"
+                    action="/appointment/submit"
+                    method="post"
+                >
                     <input
                         type="hidden"
                         name="csrf_token"
