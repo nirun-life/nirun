@@ -13,6 +13,8 @@
     "depends": [
         "partner_age",
         "partner_gender",
+        "ni_partner_title",
+        "ni_partner_mobile",
         "ni_patient",
         "ni_condition",
         "ni_allergy",

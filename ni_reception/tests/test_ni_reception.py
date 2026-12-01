@@ -129,9 +129,9 @@ class TestNiReception(common.TransactionCase):
         form = Form(self.env["ni.reception"])
         form.name = "Titled Patient"
         form.class_id = self.enc_class
-        form.title = title
+        form.title_id = title
         self.assertEqual(form.gender, "female")
         rec = form.save()
         rec.action_submit()
-        self.assertEqual(rec.patient_id.title, title)
+        self.assertEqual(rec.patient_id.title_id, title)
         self.assertEqual(rec.patient_id.gender, "female")
