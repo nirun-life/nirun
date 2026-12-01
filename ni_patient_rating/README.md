@@ -1,6 +1,6 @@
 # Patients - Rating (`ni_patient_rating`)
 
-Odoo 17.0 module that adds post-encounter satisfaction links, QR codes, and rating views
+Odoo 18.0 module that adds post-encounter satisfaction links, QR codes, and rating views
 to patient encounters.
 
 ## Purpose
