@@ -11,14 +11,18 @@ $(function () {
         var idx = 0;
         for (const obj of listApp) {
             const val = $(obj).val();
-            if (val && val != undefined && val.length) {
+            if (val && val.length) {
                 chkVal[idx] = val;
             }
             idx++;
         }
-        const result = chkVal.filter((val) => val == false);
-        const queryString = `performer_id=${chkVal[0]}&start_date=${chkVal[1]}&start_time=${chkVal[2]}`;
-        if (result.length == 0) {
+        const result = chkVal.filter((val) => val === false);
+        const queryString = $.param({
+            performer_id: chkVal[0],
+            start_date: chkVal[1],
+            start_time: chkVal[2],
+        });
+        if (result.length === 0) {
             $.ajax({
                 url: `/appointment/check?${queryString}`,
                 success: function (data) {
