@@ -49,6 +49,7 @@ cancellation, encounter conversion, and patient portal viewing.
   rights.
 - `/my/appointment/<id>` and `/appointment/cancel` check access to the appointment first; a user can only cancel their own draft
   or active appointment.
+- `/appointment/cancel` only accepts POST with the CSRF token of the form.
 
 ## Dependencies
 
