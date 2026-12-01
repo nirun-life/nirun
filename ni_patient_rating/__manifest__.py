@@ -3,7 +3,7 @@
 {
     "name": "Patients - Rating",
     "summary": "Patient satisfaction and practitioner rating tracking",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, DADOS, Harit, Kawin",
