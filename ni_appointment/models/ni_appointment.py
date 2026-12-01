@@ -44,7 +44,7 @@ class Appointment(models.Model):
     parent_id = fields.Many2one(
         "ni.appointment", "Previous Appointment", index=True, ondelete="restrict"
     )
-    parent_path = fields.Char(index=True, unaccent=False)
+    parent_path = fields.Char(index=True)
 
     type_id = fields.Many2one(
         "ni.appointment.type",
