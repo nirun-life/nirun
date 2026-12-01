@@ -2,6 +2,7 @@
 
 from odoo import http
 from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
 
 from .common import create_appointment_data
 
@@ -67,10 +68,11 @@ class TestAppointmentPortal(HttpCase):
         )
         self.assertEqual(self.url_open(query).status_code, 405)
         self.assertEqual(self.url_open(query, head=True).status_code, 405)
-        response = self.url_open(
-            "/appointment/cancel",
-            data={"appointment_id": self.mine.id, "reason_id": reason.id},
-        )
+        with mute_logger("odoo.http"):
+            response = self.url_open(
+                "/appointment/cancel",
+                data={"appointment_id": self.mine.id, "reason_id": reason.id},
+            )
         self.assertEqual(response.status_code, 400)
         self.mine.invalidate_recordset()
         self.assertEqual(self.mine.state, "active")
