@@ -1,6 +1,6 @@
 # Appointment Website (`ni_appointment_website`)
 
-Odoo 17.0 module that adds a public-facing website search and booking flow on top of the
+Odoo 18.0 module that adds a public-facing website search and booking flow on top of the
 Nirun appointment module.
 
 ## Purpose
