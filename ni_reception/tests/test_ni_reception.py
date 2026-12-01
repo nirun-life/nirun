@@ -100,6 +100,41 @@ class TestNiReception(common.TransactionCase):
             patient.condition_problem_ids.code_id, self.diabetes | self.hypertension
         )
 
+    def test_encounter_diagnosis_code_goes_on_the_problem_list(self):
+        first = self._reception()
+        first.action_submit()
+        patient = first.patient_id
+        diagnosis = self.env["ni.encounter.diagnosis"].create(
+            {
+                "encounter_id": first.encounter_id.id,
+                "patient_id": patient.id,
+                "name": self.hypertension.name,
+                "code_id": self.hypertension.id,
+                "is_diagnosis": True,
+                "role_id": self.env.ref("ni_condition.encounter_dx_role_ad").id,
+            }
+        )
+        dx_condition = diagnosis.condition_id
+        self.assertFalse(dx_condition.is_problem)
+        self.assertFalse(patient.condition_problem_ids)
+
+        form = Form(self.env["ni.reception"])
+        form.partner_id = patient.partner_id
+        form.class_id = self.enc_class
+        form.condition_problem_ids.add(self.hypertension)
+        form.save().action_submit()
+
+        patient.invalidate_recordset(["condition_problem_ids"])
+        self.assertEqual(patient.condition_problem_ids, dx_condition)
+        self.assertTrue(dx_condition.is_problem)
+        self.assertTrue(dx_condition.is_diagnosis)
+        self.assertEqual(dx_condition.code_id, self.hypertension)
+        self.assertEqual(diagnosis.condition_id, dx_condition)
+        self.assertEqual(diagnosis.encounter_id, first.encounter_id)
+        self.assertEqual(
+            diagnosis.role_id, self.env.ref("ni_condition.encounter_dx_role_ad")
+        )
+
     def test_view_encounter_does_not_overwrite_it(self):
         rec = self._reception(chief_complaint="Fever")
         rec.action_submit()
