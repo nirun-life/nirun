@@ -1,6 +1,6 @@
 # Reception (`ni_reception`)
 
-Odoo 16.0 module that provides a reception workspace for patient check-in, quick
+Odoo 17.0 module that provides a reception workspace for patient check-in, quick
 registration, vitals capture, and encounter creation.
 
 ## Purpose
