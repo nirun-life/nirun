@@ -140,14 +140,26 @@ class MedicationAbstract(models.AbstractModel):
             if rec.dosage_id and rec.dosage_id.timing_id:
                 rec.dosage_id._compute_display_name()
 
+    def onchange(self, values, field_names, fields_spec):
+        # A dispense made from a prescription opens with a copy of its schedule
+        # (context isCopy). Keep that copy on the first load of the form, and
+        # rebuild the events only when the user changes the timing controls.
+        if not field_names and self.env.context.get("isCopy"):
+            self = self.with_context(keep_copied_timing=True)
+        return super().onchange(values, field_names, fields_spec)
+
     @api.onchange("meal_timing", "meal_period_ids", "period_ids", "meal_offset")
     def _onchange_timing_when(self):
+        if self.env.context.get("keep_copied_timing"):
+            return
         for rec in self:
             if rec.dosage_id and rec.dosage_id.timing_id:
                 rec.dosage_id._update_timing_when()
 
     @api.onchange("timing_type")
     def _onchange_timing_type(self):
+        if self.env.context.get("keep_copied_timing"):
+            return
         for rec in self:
             if rec.dosage_id and rec.dosage_id.timing_id:
                 rec.dosage_id._update_timing_type()
