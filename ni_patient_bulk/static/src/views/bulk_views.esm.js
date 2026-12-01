@@ -1,55 +1,42 @@
 /** @odoo-module **/
-import {registry} from "@web/core/registry";
-import {useService} from "@web/core/utils/hooks";
-
+/* Copyright (c) 2024 NSTDA */
 import {KanbanController} from "@web/views/kanban/kanban_controller";
-import {kanbanView} from "@web/views/kanban/kanban_view";
 import {ListController} from "@web/views/list/list_controller";
-import {listView} from "@web/views/list/list_view";
+import {patch} from "@web/core/utils/patch";
+import {useService} from "@web/core/utils/hooks";
 
 const {onWillStart, useComponent} = owl;
 
-export function userBulkButton() {
+/**
+ * Add a bulk encounter button to the encounter list and kanban for users who
+ * can create encounters. The controllers are patched rather than replaced with
+ * a js_class, so other modules (ni_reception) can add their own button too.
+ */
+export function useBulkButton() {
     const component = useComponent();
     const user = useService("user");
     const action = useService("action");
-
+    component.showBulkButton = false;
     onWillStart(async () => {
-        component.isManager = await user.hasGroup("ni_patient.group_manager");
+        component.showBulkButton = await user.hasGroup("ni_patient.group_user");
     });
-
-    component.onClickRegister = () => {
-        action.doAction({
-            name: "ผู้รับบริการ",
-            type: "ir.actions.act_window",
-            res_model: "ni.encounter.bulk",
-            target: "new",
-            views: [[false, "form"]],
-        });
-    };
+    component.onClickBulk = () => action.doAction("ni_patient_bulk.ni_encounter_bulk_action");
 }
 
-export class PatientBulkListController extends ListController {
+patch(ListController.prototype, "ni_patient_bulk.ListController", {
     setup() {
-        super.setup();
-        userBulkButton();
-    }
-}
-
-registry.category("views").add("ni_patient_bulk_tree", {
-    ...listView,
-    Controller: PatientBulkListController,
-    buttonTemplate: "ni_patient_bulk.ListView.buttons",
+        this._super(...arguments);
+        if (this.props.resModel === "ni.encounter") {
+            useBulkButton();
+        }
+    },
 });
 
-export class PatientBulkKanbanController extends KanbanController {
+patch(KanbanController.prototype, "ni_patient_bulk.KanbanController", {
     setup() {
-        super.setup();
-        userBulkButton();
-    }
-}
-registry.category("views").add("ni_patient_bulk_kanban", {
-    ...kanbanView,
-    Controller: PatientBulkKanbanController,
-    buttonTemplate: "ni_patient_bulk.KanbanView.buttons",
+        this._super(...arguments);
+        if (this.props.resModel === "ni.encounter") {
+            useBulkButton();
+        }
+    },
 });
