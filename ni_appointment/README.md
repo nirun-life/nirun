@@ -42,6 +42,14 @@ cancellation, encounter conversion, and patient portal viewing.
   patient portal listing and detail pages.
 - `reports/appointment.xml` and `reports/templates.xml` define the printable appointment report.
 
+## Security
+
+- Portal users read the appointments they attend (`security/ni_appointment_security.xml`: `partner_ids` contains their
+  partner). The portal pages search with the user's rights and render with sudo, so performer and patient names show without
+  extra portal rights.
+- `/my/appointment/<id>` and `/appointment/cancel` check access to the appointment first; a user can only cancel their own
+  draft or active appointment.
+
 ## Dependencies
 
 - `ni_patient`
@@ -54,3 +62,7 @@ cancellation, encounter conversion, and patient portal viewing.
 - Re-check appointment creation, activation, cancellation, and encounter handoff flows after workflow or view changes.
 - Confirm portal appointment list and detail pages still load correctly after controller or template edits.
 - Review the printed appointment report after changes to report templates or appointment fields.
+- `tests/test_ni_appointment.py` covers the display name, `hide_next`, activation attendees, cancellation and revoke, the
+  calendar event cascade, the parent recursion check and the encounter next appointment.
+- `tests/test_ni_appointment_portal.py` (`HttpCase`) covers the portal list, detail and cancel for own and other patients'
+  appointments.
