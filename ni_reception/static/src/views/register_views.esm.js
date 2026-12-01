@@ -1,10 +1,10 @@
-/** @odoo-module **/
 /* Copyright (c) 2023 NSTDA */
 import {onWillStart, useComponent} from "@odoo/owl";
 import {KanbanController} from "@web/views/kanban/kanban_controller";
 import {ListController} from "@web/views/list/list_controller";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
+import {user} from "@web/core/user";
 
 /**
  * Add a "Reception" button to the encounter list and kanban for reception users.
@@ -13,7 +13,6 @@ import {useService} from "@web/core/utils/hooks";
  */
 export function useReceptionButton() {
     const component = useComponent();
-    const user = useService("user");
     const action = useService("action");
     component.showReceptionButton = false;
     onWillStart(async () => {
