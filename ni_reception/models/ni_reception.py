@@ -2,7 +2,7 @@
 import base64
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.misc import file_open
 
@@ -13,7 +13,7 @@ _logger = logging.getLogger(__name__)
 PATIENT_FIELD = [
     "company_id",
     "partner_id",
-    "title",
+    "title_id",
     "name",
     "image_1920",
     "gender",
@@ -71,7 +71,7 @@ class Reception(models.Model):
     partner_id = fields.Many2one("res.partner")
     patient_id = fields.Many2one("ni.patient", check_company=True)
     patient_age = fields.Integer(related="patient_id.age")
-    title = fields.Many2one("res.partner.title")
+    title_id = fields.Many2one("res.partner.title")
     name = fields.Char(copy=False, required=True)
     image_1920 = fields.Image(default=lambda self: self._default_image())
     gender = fields.Selection(
@@ -155,10 +155,10 @@ class Reception(models.Model):
         default="draft",
     )
 
-    @api.onchange("title")
-    def _onchange_title(self):
-        if self.title and self.title.gender:
-            self.gender = self.title.gender
+    @api.onchange("title_id")
+    def _onchange_title_id(self):
+        if self.title_id and self.title_id.gender:
+            self.gender = self.title_id.gender
 
     @api.onchange("performer_id")
     def _onchange_performer_id(self):
@@ -220,7 +220,9 @@ class Reception(models.Model):
             self._add_patient_allergies_and_conditions()
         if not self.patient_id:
             raise ValidationError(
-                _("Create patient process went wrong, please contact administrator.")
+                self.env._(
+                    "Create patient process went wrong, please contact administrator."
+                )
             )
 
         enc = self.env["ni.encounter"].sudo().create(self.encounter_data())[0]
