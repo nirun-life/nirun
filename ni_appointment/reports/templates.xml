@@ -16,7 +16,10 @@
                 <t t-call="ni_appointment.appointment_layout">
                     <div class="page">
                         <div class="container">
-                            <div class="row" t-attf-style="color:{{o.company_id.primary_color}}">
+                            <div
+                                class="row"
+                                t-attf-style="color:{{o.company_id.primary_color}}"
+                            >
                                 <div class="col-1">
                                     <img
                                         t-if="o.company_id.logo"
@@ -62,7 +65,10 @@
                                         <span style="padding-right:1em">วันที่นัด</span>
                                         <b>
                                             <t t-if="o.allday">
-                                                <span t-field="o.start" t-options='{"widget": "date"}' />
+                                                <span
+                                                    t-field="o.start"
+                                                    t-options='{"widget": "date"}'
+                                                />
                                             </t>
                                             <t t-else="">
                                                 <span t-field="o.start" />
@@ -71,7 +77,9 @@
                                                     t-set="time_format"
                                                     t-value="request.env['res.lang'].search([('code', '=', user.lang)], limit=1).time_format"
                                                 />
-                                                <span t-esc="context_timestamp(o.stop).strftime(time_format)" />
+                                                <span
+                                                    t-esc="context_timestamp(o.stop).strftime(time_format)"
+                                                />
                                             </t>
                                         </b>
                                     </p>
@@ -123,11 +131,15 @@
                                 </div>
                                 <div class="col-6 text-end">
                                     <p>
-                                        <span style="padding-right: 2em">ผู้ออกใบนัด</span>
+                                        <span
+                                            style="padding-right: 2em"
+                                        >ผู้ออกใบนัด</span>
                                         <span t-field="o.user_id" />
                                     </p>
                                     <p>
-                                        <span style="padding-right: 2em">วันที่ออกบัตรนัด</span>
+                                        <span
+                                            style="padding-right: 2em"
+                                        >วันที่ออกบัตรนัด</span>
                                         <span t-field="o.create_date" />
                                     </p>
                                 </div>
