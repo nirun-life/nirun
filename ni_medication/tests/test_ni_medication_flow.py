@@ -61,9 +61,12 @@ class TestMedicationFlow(TransactionCase):
         )
         self.assertTrue(all(requests.mapped("timing_id")))
         for request in requests:
-            vals = request.copy_data()[0]
-            self.assertEqual(vals["timing_frequency"], request.timing_frequency)
-            self.assertEqual(vals["timing_period"], request.timing_period)
+            timing = self.env["ni.timing.timing"].browse(
+                request.copy_data()[0]["timing_id"]
+            )
+            self.assertNotEqual(timing, request.timing_id)
+            self.assertEqual(timing.frequency, request.timing_frequency)
+            self.assertEqual(timing.period, request.timing_period)
 
     def test_request_action_dispense_prefills_the_dispense(self):
         request = self.env["ni.medication.request"].create(
@@ -74,7 +77,9 @@ class TestMedicationFlow(TransactionCase):
         ctx = action["context"]
         self.assertEqual(ctx["default_medication_request_id"], request.id)
         self.assertEqual(ctx["default_medication_id"], self.medication.id)
-        self.assertEqual(ctx["default_timing_frequency"], 2)
+        timing = self.env["ni.timing.timing"].browse(ctx["default_timing_id"])
+        self.assertNotEqual(timing, request.timing_id)
+        self.assertEqual(timing.frequency, 2)
 
     def test_dispense_from_the_form_keeps_the_request_timing(self):
         request = self.env["ni.medication.request"].create(
@@ -119,6 +124,61 @@ class TestMedicationFlow(TransactionCase):
         self.assertEqual(request.timing_tod, tod)
         self.assertEqual(tod.timing_id, timing)
         self.assertEqual(tod.start_time, 8.0)
+
+    def test_dispense_from_the_form_keeps_the_whole_schedule(self):
+        monday = self.env.ref("ni_timing.Mon")
+        tuesday = self.env.ref("ni_timing.Tue")
+        before_meal = self.env.ref("ni_timing.AC")
+        request = self.env["ni.medication.request"].create(
+            self._vals(timing_type="custom")
+        )
+        timing = request.timing_id
+        timing.write(
+            {
+                "offset": 30,
+                "repeat_type": "dow",
+                "day_of_week": [Command.set(monday.ids)],
+                "when": [Command.set(before_meal.ids)],
+                "bound_start": "2026-12-01 00:00:00",
+                "bound_end": "2026-12-08 00:00:00",
+            }
+        )
+        self.env.invalidate_all()
+
+        action = request.action_dispense()
+        dispenses = self.env["ni.medication.dispense"].with_context(**action["context"])
+        dispense = Form(dispenses).save()
+        self.env.invalidate_all()
+
+        copy = dispense.timing_id
+        self.assertNotEqual(copy, timing)
+        self.assertEqual(copy.repeat_type, "dow")
+        self.assertEqual(copy.day_of_week, monday)
+        self.assertEqual(copy.when, before_meal)
+        self.assertEqual(copy.offset, 30)
+        self.assertEqual(str(copy.bound_start), "2026-12-01 00:00:00")
+        self.assertEqual(str(copy.bound_end), "2026-12-08 00:00:00")
+        self.assertEqual(copy.res_model, "ni.medication.dosage")
+        self.assertEqual(copy.res_id, dispense.dosage_id.id)
+
+        # editing the dispense schedule leaves the prescription as it was
+        copy.write(
+            {
+                "repeat_type": "period",
+                "day_of_week": [Command.set(tuesday.ids)],
+                "when": [Command.set(self.env.ref("ni_timing.PC").ids)],
+                "offset": 15,
+                "bound_end": "2026-12-15 00:00:00",
+            }
+        )
+        self.env.invalidate_all()
+        self.assertEqual(request.timing_id, timing)
+        self.assertEqual(timing.repeat_type, "dow")
+        self.assertEqual(timing.day_of_week, monday)
+        self.assertEqual(timing.when, before_meal)
+        self.assertEqual(timing.offset, 30)
+        self.assertEqual(str(timing.bound_start), "2026-12-01 00:00:00")
+        self.assertEqual(str(timing.bound_end), "2026-12-08 00:00:00")
 
     def test_quantity_display_in_batch(self):
         unit = self.medication.dose_unit_id
