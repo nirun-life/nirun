@@ -4,7 +4,7 @@ from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class Appointment(models.Model):
@@ -204,7 +204,7 @@ class Appointment(models.Model):
     def action_cancel_wizard(self):
         return {
             "type": "ir.actions.act_window",
-            "name": _("Appointment Cancellation"),
+            "name": self.env._("Appointment Cancellation"),
             "res_model": "ni.appointment.cancel.wizard",
             "view_mode": "form",
             "target": "new",
@@ -220,4 +220,6 @@ class Appointment(models.Model):
     @api.constrains("parent_id")
     def _check_parent_id(self):
         if self._has_cycle():
-            raise models.ValidationError(_("Error! You cannot create recursive data."))
+            raise models.ValidationError(
+                self.env._("Error! You cannot create recursive data.")
+            )

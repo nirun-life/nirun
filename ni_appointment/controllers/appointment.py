@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import pytz
 
-from odoo import _, http
+from odoo import http
 from odoo.exceptions import AccessError, MissingError
 from odoo.http import request
 
@@ -23,10 +23,16 @@ class AppointmentPortal(CustomerPortal):
 
     def _prepare_searchbar_sortings(self):
         return {
-            "date": {"label": _("Newest"), "order": "start desc"},
-            "name": {"label": _("Name"), "order": "name"},
-            "performer": {"label": _("Performer"), "order": "performer_id, start desc"},
-            "company": {"label": _("Company"), "order": "company_id, start desc"},
+            "date": {"label": request.env._("Newest"), "order": "start desc"},
+            "name": {"label": request.env._("Name"), "order": "name"},
+            "performer": {
+                "label": request.env._("Performer"),
+                "order": "performer_id, start desc",
+            },
+            "company": {
+                "label": request.env._("Company"),
+                "order": "company_id, start desc",
+            },
         }
 
     @http.route(["/my/appointment"], type="http", auth="user", website=True)
