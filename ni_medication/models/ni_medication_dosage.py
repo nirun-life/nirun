@@ -145,6 +145,9 @@ class Dosage(models.Model):
     @api.onchange("meal_timing", "meal_period_ids", "period_ids", "meal_offset")
     def _update_timing_when(self):
         for record in self:
+            if record.timing_type not in ("meal", "period"):
+                # "Other": the events and the offset are set by hand
+                continue
             record.timing_id.offset = 0
             if record.timing_id:
                 record.timing_id.when = [(5, 0, 0)]
