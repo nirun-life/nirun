@@ -3,7 +3,7 @@
 {
     "name": "Appointment",
     "summary": "Appointment scheduling and management for patient visits",
-    "version": "16.0.0.1.0",
+    "version": "16.0.0.2.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
@@ -16,6 +16,7 @@
         "data/ni_appointment_cancel_reason_data.xml",
         "data/ir_sequence_data.xml",
         "security/ir.model.access.csv",
+        "security/ni_appointment_security.xml",
         "views/ni_encounter_views.xml",
         "views/ni_appointment_views.xml",
         "views/ni_appointment_cancel_reason_views.xml",
