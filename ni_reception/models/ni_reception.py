@@ -254,9 +254,19 @@ class Reception(models.Model):
         allergy_codes = self.allergy_code_ids - patient.allergy_ids.code_id
         if allergy_codes:
             vals["allergy_ids"] = self._get_allergy_data(allergy_codes)
-        condition_codes = self.condition_problem_ids - patient.condition_ids.code_id
+        condition_codes = (
+            self.condition_problem_ids - patient.condition_problem_ids.code_id
+        )
         if condition_codes:
-            vals["condition_ids"] = self._get_condition_data(condition_codes)
+            # A patient has one condition per code: a code the patient already has
+            # as an encounter diagnosis goes on the problem list as it is.
+            existing = patient.condition_ids.filtered(
+                lambda c: c.code_id in condition_codes
+            )
+            existing.is_problem = True
+            new_codes = condition_codes - existing.code_id
+            if new_codes:
+                vals["condition_ids"] = self._get_condition_data(new_codes)
         if vals:
             patient.write(vals)
 
