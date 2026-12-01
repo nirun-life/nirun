@@ -1,6 +1,6 @@
 # Appointment (`ni_appointment`)
 
-Odoo 16.0 module that manages patient appointments, follow-up scheduling, portal access,
+Odoo 17.0 module that manages patient appointments, follow-up scheduling, portal access,
 cancellation reasons, and appointment printouts on top of Odoo Calendar and Nirun
 encounter workflows.
 
