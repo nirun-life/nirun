@@ -10,13 +10,20 @@
     "website": "https://nirun.life/",
     "license": "LGPL-3",
     "maintainers": ["piruin"],
-    "depends": ["ni_appointment", "website", "partner_location"],
+    "depends": [
+        "ni_appointment",
+        "website",
+        "partner_location",
+        "ni_partner_mobile",
+    ],
     "data": [
         "data/website_data.xml",
         "views/ni_appointment_template.xml",
     ],
     "assets": {
-        "web.assets_frontend": ["ni_appointment_website/static/js/appointment.js"]
+        "web.assets_frontend": [
+            "ni_appointment_website/static/src/interactions/appointment_slot_count.esm.js"
+        ]
     },
     "application": False,
     "auto_install": False,

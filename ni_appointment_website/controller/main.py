@@ -5,7 +5,7 @@ from pytz import timezone, utc
 from werkzeug import exceptions
 
 import odoo.http as http
-from odoo import _, fields
+from odoo import fields
 from odoo.http import request
 from odoo.tools.date_utils import relativedelta
 
@@ -145,7 +145,7 @@ class AppointmentController(http.Controller):
             performer_id = int(post.get("practitioner_id"))
 
         vals = {
-            "name": _("Self Appointment"),
+            "name": request.env._("Self Appointment"),
             "patient_id": patient.id,
             "performer_id": performer_id,
             "start": start.strftime("%Y-%m-%d %H:%M:%S"),
@@ -214,8 +214,8 @@ class AppointmentController(http.Controller):
                 [
                     ("performer_id", "=", performer_id),
                     ("state", "in", ["draft", "active"]),
-                    ("start", "<", stop.astimezone(utc)),
-                    ("stop", ">", start.astimezone(utc)),
+                    ("start", "<", stop.astimezone(utc).replace(tzinfo=None)),
+                    ("stop", ">", start.astimezone(utc).replace(tzinfo=None)),
                 ]
             )
         )

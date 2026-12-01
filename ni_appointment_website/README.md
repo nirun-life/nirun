@@ -1,6 +1,6 @@
 # Appointment Website (`ni_appointment_website`)
 
-Odoo 18.0 module that adds a public-facing website search and booking flow on top of the
+Odoo 19.0 module that adds a public-facing website search and booking flow on top of the
 Nirun appointment module.
 
 ## Purpose
@@ -12,11 +12,11 @@ point.
 
 ## Main Components
 
-| Component                           | Role                                                                             |
-| ----------------------------------- | -------------------------------------------------------------------------------- |
-| `controller/main.py`                | Website routes for provider search, booking form, submit, and availability check |
-| `views/ni_appointment_template.xml` | Company search and booking templates                                             |
-| `static/js/appointment.js`          | Frontend availability counter for practitioner/date/time                         |
+| Component                                               | Role                                                                             |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `controller/main.py`                                    | Website routes for provider search, booking form, submit, and availability check |
+| `views/ni_appointment_template.xml`                     | Company search and booking templates                                             |
+| `static/src/interactions/appointment_slot_count.esm.js` | Frontend availability counter for practitioner/date/time                         |
 
 ## Workflow and Behavior
 
@@ -36,14 +36,22 @@ point.
 - `data/website_data.xml` configures website-side data needed by the booking flow.
 - `views/ni_appointment_template.xml` defines both the provider search page and the
   booking form.
-- `static/js/appointment.js` calls `/appointment/check` whenever practitioner, date, and
-  time are all selected.
+- `static/src/interactions/appointment_slot_count.esm.js` calls `/appointment/check`
+  whenever practitioner, date, and time are all selected.
+
+## 19.0 notes
+
+- The slot counter is a public Interaction (`public.interactions` registry) instead of a
+  jQuery script.
+- `res.company` has no `mobile` in 19.0: the booking page shows the company partner's
+  mobile from `ni_partner_mobile`.
 
 ## Dependencies
 
 - `ni_appointment`
 - `website`
 - `partner_location`
+- `ni_partner_mobile` (the `mobile` field of patients, partners and the company partner)
 
 ## Verification
 
