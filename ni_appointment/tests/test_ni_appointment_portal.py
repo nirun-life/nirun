@@ -58,3 +58,20 @@ class TestAppointmentPortal(HttpCase):
     def test_cannot_cancel_another_patient_appointment(self):
         self._cancel(self.other)
         self.assertEqual(self.other.state, "active")
+
+    def test_cancel_only_by_post_with_csrf(self):
+        reason = self.env["ni.appointment.cancel.reason"].search([], limit=1)
+        query = (
+            f"/appointment/cancel?appointment_id={self.mine.id}&reason_id={reason.id}"
+            f"&csrf_token={http.Request.csrf_token(self)}"
+        )
+        self.assertEqual(self.url_open(query).status_code, 405)
+        self.assertEqual(self.url_open(query, method="HEAD").status_code, 405)
+        response = self.url_open(
+            "/appointment/cancel",
+            data={"appointment_id": self.mine.id, "reason_id": reason.id},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.mine.invalidate_recordset()
+        self.assertEqual(self.mine.state, "active")
+        self.assertFalse(self.mine.cancel_reason_id)
