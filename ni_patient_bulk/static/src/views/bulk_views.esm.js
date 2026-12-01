@@ -1,11 +1,10 @@
 /** @odoo-module **/
 /* Copyright (c) 2024 NSTDA */
+import {onWillStart, useComponent} from "@odoo/owl";
 import {KanbanController} from "@web/views/kanban/kanban_controller";
 import {ListController} from "@web/views/list/list_controller";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
-
-const {onWillStart, useComponent} = owl;
 
 /**
  * Add a bulk encounter button to the encounter list and kanban for users who
@@ -24,18 +23,18 @@ export function useBulkButton() {
         action.doAction("ni_patient_bulk.ni_encounter_bulk_action");
 }
 
-patch(ListController.prototype, "ni_patient_bulk.ListController", {
+patch(ListController.prototype, {
     setup() {
-        this._super(...arguments);
+        super.setup(...arguments);
         if (this.props.resModel === "ni.encounter") {
             useBulkButton();
         }
     },
 });
 
-patch(KanbanController.prototype, "ni_patient_bulk.KanbanController", {
+patch(KanbanController.prototype, {
     setup() {
-        this._super(...arguments);
+        super.setup(...arguments);
         if (this.props.resModel === "ni.encounter") {
             useBulkButton();
         }
