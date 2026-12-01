@@ -32,7 +32,7 @@ class Encounter(models.Model):
                 rec.next_appointment_info = _("Make")
 
     def action_close(self, vals=None):
-        super(Encounter, self).action_close(vals)
+        super().action_close(vals)
         self.filtered_domain(
             [("appointment_id", "!=", False)]
         ).appointment_id.action_complete()
