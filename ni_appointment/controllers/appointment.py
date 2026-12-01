@@ -2,6 +2,7 @@
 import pytz
 
 from odoo import _, http
+from odoo.exceptions import AccessError, MissingError
 from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
@@ -49,9 +50,10 @@ class AppointmentPortal(CustomerPortal):
                 ("create_date", "<=", date_end),
             ]
 
+        # search with the user's rights, render with sudo (performer, patient)
         appointments = Appointment.search(
             domain, order=order, limit=self._items_per_page
-        )
+        ).sudo()
 
         values.update(
             {
@@ -69,25 +71,25 @@ class AppointmentPortal(CustomerPortal):
         ["/my/appointment/<int:appointment_id>"], type="http", auth="user", website=True
     )
     def portal_my_appointment(self, appointment_id=None, **kw):
+        try:
+            appointment = self._document_check_access("ni.appointment", appointment_id)
+        except (AccessError, MissingError):
+            return request.redirect("/my")
         values = self._prepare_portal_layout_values()
-        Appointment = request.env["ni.appointment"]
-        domain = [("id", "=", int(appointment_id))]
-
-        appointments = Appointment.search(domain)
-        reason = request.env["ni.appointment.cancel.reason"].search([])
+        reason = request.env["ni.appointment.cancel.reason"].sudo().search([])
         values.update(
             {
-                "appointment": appointments[0],
+                "appointment": appointment,
                 "page_name": "appointment",
                 "default_url": "/my/appointment",
                 "reason": reason,
                 "user": request.env.user,
-                "tz": pytz.timezone(request.env.user.tz),
+                "tz": pytz.timezone(request.env.user.tz or "UTC"),
             }
         )
         history = "my_appointment_history"
         values = self._get_page_view_values(
-            appointments[0], None, values, history, False, **kw
+            appointment, None, values, history, False, **kw
         )
         return request.render("ni_appointment.portal_my_appointment", values)
 
@@ -98,10 +100,21 @@ class AppointmentPortal(CustomerPortal):
         if not post or post.get("captcha"):
             return request.redirect("/my/appointment")
 
-        appointment_id = int(post.get("appointment_id"))
-        reason_id = int(post.get("reason_id"))
-        reason_detail = post.get("reason_detail").strip()
-        appoint = request.env["ni.appointment"].sudo().browse(appointment_id)
+        try:
+            appointment_id = int(post.get("appointment_id"))
+            appoint = self._document_check_access("ni.appointment", appointment_id)
+        except (AccessError, MissingError, TypeError, ValueError):
+            return request.redirect("/my/appointment")
+        reason = (
+            request.env["ni.appointment.cancel.reason"]
+            .sudo()
+            .browse(int(post.get("reason_id") or 0))
+            .exists()
+        )
+        if not reason or appoint.state not in ("draft", "active"):
+            return request.redirect("/my/appointment/%s" % appointment_id)
+        reason_id = reason.id
+        reason_detail = (post.get("reason_detail") or "").strip()
         appoint.write(
             {
                 "cancel_reason_id": reason_id,
