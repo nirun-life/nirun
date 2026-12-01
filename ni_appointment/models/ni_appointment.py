@@ -117,19 +117,19 @@ class Appointment(models.Model):
             if rec.performer_id.work_contact_id:
                 rec.location = rec.performer_id.work_location_id.name
 
-    def name_get(self):
-        return [(appointment.id, appointment._get_name()) for appointment in self]
-
-    def _get_name(self):
-        appointment = self
-        name = f"{appointment.name} {appointment.start.date()}"
-        if self.state == "revoked":
-            name = f"{name}  ❌"
-        elif self.state == "completed":
-            name = f"{name}  ✅"
-        if self._context.get("show_employee"):
-            name = f"{name}\n{self.performer_id.name}"
-        return name
+    @api.depends("name", "start", "state", "performer_id")
+    @api.depends_context("show_employee")
+    def _compute_display_name(self):
+        show_employee = self.env.context.get("show_employee")
+        for rec in self:
+            name = f"{rec.name} {rec.start.date()}" if rec.start else rec.name or ""
+            if rec.state == "revoked":
+                name = f"{name}  ❌"
+            elif rec.state == "completed":
+                name = f"{name}  ✅"
+            if show_employee:
+                name = f"{name}\n{rec.performer_id.name}"
+            rec.display_name = name
 
     def write(self, vals):
         if "cancel_reason_id" in vals or "cancel_note" in vals:
@@ -166,7 +166,6 @@ class Appointment(models.Model):
             employee_partner_ids = [
                 rec.performer_id.user_partner_id,
                 rec.performer_id.work_contact_id,
-                rec.performer_id.address_home_id,
             ]
             for partner_id in employee_partner_ids:
                 if partner_id and partner_id not in rec.partner_ids:
