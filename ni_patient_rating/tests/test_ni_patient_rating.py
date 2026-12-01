@@ -42,7 +42,7 @@ class TestNiPatientRating(common.TransactionCase):
         token = self.enc1._rating_get_access_token()
         self.assertEqual(
             self.enc1.rating_link,
-            "%s/rate/%s/5" % (self.enc1.get_base_url(), token),
+            f"{self.enc1.get_base_url()}/rate/{token}/5",
         )
         self.assertTrue(self.enc1.rating_qrcode.startswith("/report/barcode/?"))
         self.assertIn("barcode_type=QR", self.enc1.rating_qrcode)
@@ -61,7 +61,7 @@ class TestNiPatientRating(common.TransactionCase):
         self.enc1.action_send_rating_mail()
         token = self.enc1._rating_get_access_token()
         message = self.enc1.message_ids[:1]
-        self.assertIn("/rate/%s/5" % token, message.body)
+        self.assertIn(f"/rate/{token}/5", message.body)
         self.assertIn(self.patient.partner_id, message.partner_ids)
         failed = self.env["mail.mail"].search(
             [("mail_message_id", "=", message.id), ("state", "=", "exception")]
