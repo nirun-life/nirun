@@ -3,7 +3,7 @@ import ast
 import logging
 from datetime import datetime
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -107,7 +107,7 @@ class EncounterBulk(models.TransientModel):
             .sudo()
             ._for_xml_id("ni_patient.ni_encounter_action")
         )
-        action["display_name"] = _(
+        action["display_name"] = self.env._(
             "%(name)s's Encounter", name=self.period_start.date()
         )
         action["domain"] = [("period_start_date", "=", self.period_start.date())]
