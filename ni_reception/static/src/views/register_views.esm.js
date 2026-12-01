@@ -1,11 +1,10 @@
 /** @odoo-module **/
 /* Copyright (c) 2023 NSTDA */
+import {onWillStart, useComponent} from "@odoo/owl";
 import {KanbanController} from "@web/views/kanban/kanban_controller";
 import {ListController} from "@web/views/list/list_controller";
 import {patch} from "@web/core/utils/patch";
 import {useService} from "@web/core/utils/hooks";
-
-const {onWillStart, useComponent} = owl;
 
 /**
  * Add a "Reception" button to the encounter list and kanban for reception users.
@@ -24,18 +23,18 @@ export function useReceptionButton() {
         action.doAction("ni_reception.ni_reception_action_form");
 }
 
-patch(ListController.prototype, "ni_reception.ListController", {
+patch(ListController.prototype, {
     setup() {
-        this._super(...arguments);
+        super.setup(...arguments);
         if (this.props.resModel === "ni.encounter") {
             useReceptionButton();
         }
     },
 });
 
-patch(KanbanController.prototype, "ni_reception.KanbanController", {
+patch(KanbanController.prototype, {
     setup() {
-        this._super(...arguments);
+        super.setup(...arguments);
         if (this.props.resModel === "ni.encounter") {
             useReceptionButton();
         }

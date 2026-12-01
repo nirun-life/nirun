@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-08-25 10:00+0000\n"
-"PO-Revision-Date: 2023-08-25 10:00+0000\n"
+"POT-Creation-Date: 2026-12-01 05:09+0000\n"
+"PO-Revision-Date: 2026-12-01 05:09+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -17,30 +17,51 @@ msgstr ""
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "02-XXX-XXXX"
+msgstr ""
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "086-XXX-XXXX"
+msgstr ""
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "09-31-XXXX"
+msgstr ""
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "<i class=\"fa fa-building text-primary\" title=\"Company\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-building text-primary\" title=\"บริษัท\"/>"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid ""
-"<i class=\"fa fa-flag text-muted\" title=\"Routine\" attrs=\"{'invisible': [('priority', '!=', 'routine')]}\"/>\n"
-"                                <i class=\"fa fa-flag text-success\" title=\"Urgent\" attrs=\"{'invisible': [('priority', '!=', 'urgent')]}\"/>\n"
-"                                <i class=\"fa fa-flag text-warning\" title=\"ASAP\" attrs=\"{'invisible': [('priority', '!=', 'asap')]}\"/>\n"
-"                                <i class=\"fa fa-flag text-danger\" title=\"STAT\" attrs=\"{'invisible': [('priority', '!=', 'stat')]}\"/>"
+"<i class=\"fa fa-flag text-muted\" title=\"Routine\" invisible=\"priority != 'routine'\"/>\n"
+"                                <i class=\"fa fa-flag text-success\" title=\"Urgent\" invisible=\"priority != 'urgent'\"/>\n"
+"                                <i class=\"fa fa-flag text-warning\" title=\"ASAP\" invisible=\"priority != 'asap'\"/>\n"
+"                                <i class=\"fa fa-flag text-danger\" title=\"STAT\" invisible=\"priority != 'stat'\"/>"
+msgstr ""
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "<i class=\"fa fa-mobile me-2\" aria-hidden=\"true\" title=\"Mobile\"/>"
+msgstr ""
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "<i class=\"fa fa-phone me-2\" aria-hidden=\"true\" title=\"Phone\"/>"
 msgstr ""
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid ""
 "<i class=\"fa fa-search \" title=\"Search\"/>\n"
-"                            <span class=\"mx-2\">\n"
-"                                <b>Search Patient</b>\n"
-"                            </span>"
+"                                <span class=\"mx-2\">\n"
+"                                    <b>Search Patient</b>\n"
+"                                </span>"
 msgstr ""
-"<i class=\"fa fa-search \" title=\"Search\"/>\n"
-"                            <span class=\"mx-2\">\n"
-"                                <b>ค้นหาผู้รับบริการรายเก่า</b>\n"
-"                            </span>"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
@@ -50,17 +71,17 @@ msgstr ""
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "<span class=\"text-muted me-4\">/min</span>"
-msgstr ""
+msgstr "<span class=\"text-muted me-4\">/นาที</span>"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "<span class=\"text-muted me-4\">cm</span>"
-msgstr ""
+msgstr "<span class=\"text-muted me-4\">ซม.</span>"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "<span class=\"text-muted me-4\">kg</span>"
-msgstr ""
+msgstr "<span class=\"text-muted me-4\">กก.</span>"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
@@ -97,6 +118,11 @@ msgstr "ฉุกเฉิน"
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "Address"
 msgstr "ที่อยู่"
+
+#. module: ni_reception
+#: model:res.groups,name:ni_reception.group_admin
+msgid "Admin"
+msgstr "ผู้ดูแลระบบ"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_tree
@@ -234,7 +260,7 @@ msgstr "สิทธิการรักษา"
 #: code:addons/ni_reception/models/ni_reception.py:0
 #, python-format
 msgid "Create patient process went wrong, please contact administrator."
-msgstr ""
+msgstr "สร้างข้อมูลผู้รับบริการไม่สำเร็จ กรุณาติดต่อผู้ดูแลระบบ"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__create_uid
@@ -297,7 +323,7 @@ msgstr "ข้อมูลรับบริการ"
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__encounter_identifier_type
 msgid "Encounter Identifier Type"
-msgstr ""
+msgstr "ประเภทเลขรับบริการ"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__encounter_identifier
@@ -352,14 +378,19 @@ msgid "Heart Rate | Pulse (/min)"
 msgstr "ชีพจร (/นาที)"
 
 #. module: ni_reception
+#: model:ir.model.fields,field_description:ni_reception.field_ni_reception__hip
+msgid "Hip"
+msgstr "รอบสะโพก"
+
+#. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "Ht."
-msgstr ""
+msgstr "ส่วนสูง"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__id
 msgid "ID"
-msgstr ""
+msgstr "รหัสประจำตัว"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__identification_id
@@ -367,34 +398,29 @@ msgid "Identification"
 msgstr "เลขประจำตัวประชาชน"
 
 #. module: ni_reception
-#: model:ir.model.fields,field_description:ni_reception.field_ni_reception__identifier
-msgid "Identifier"
-msgstr ""
-
-#. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__image_1920
 msgid "Image"
-msgstr ""
+msgstr "รูปภาพ"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__image_1024
 msgid "Image 1024"
-msgstr ""
+msgstr "รูปภาพ 1024"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__image_128
 msgid "Image 128"
-msgstr ""
+msgstr "รูปภาพ 128"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__image_256
 msgid "Image 256"
-msgstr ""
+msgstr "รูปภาพ 256"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__image_512
 msgid "Image 512"
-msgstr ""
+msgstr "รูปภาพ 512"
 
 #. module: ni_reception
 #: model:ir.model.fields.selection,name:ni_reception.selection__ni_reception__state__in-progress
@@ -407,9 +433,9 @@ msgid "John Smith"
 msgstr "มานะ ชูใจ"
 
 #. module: ni_reception
-#: model:ir.model.fields,field_description:ni_reception.field_ni_reception____last_update
-msgid "Last Modified on"
-msgstr "แก้ไขล่าสุดเมื่อ"
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "John21@freemail.com"
+msgstr ""
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__write_uid
@@ -427,6 +453,11 @@ msgid "Male"
 msgstr "ชาย"
 
 #. module: ni_reception
+#: model:res.groups,name:ni_reception.group_manager
+msgid "Manager"
+msgstr "ผู้จัดการ"
+
+#. module: ni_reception
 #: model:ir.model.fields.selection,name:ni_reception.selection__ni_reception__encounter_identifier_type__manual
 msgid "Manual"
 msgstr "กำหนดเอง"
@@ -442,6 +473,12 @@ msgid "Mr."
 msgstr "นาย"
 
 #. module: ni_reception
+#: model:ir.actions.act_window,name:ni_reception.ni_reception_action_my
+#: model:ir.ui.menu,name:ni_reception.ni_reception_my_menu
+msgid "My Reception"
+msgstr "รายการทะเบียนของฉัน"
+
+#. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__name
 msgid "Name"
 msgstr "ชื่อ"
@@ -454,8 +491,14 @@ msgstr "สัญชาติ"
 
 #. module: ni_reception
 #: model_terms:ir.actions.act_window,help:ni_reception.ni_reception_action
+#: model_terms:ir.actions.act_window,help:ni_reception.ni_reception_action_my
 msgid "No reception note!"
 msgstr "ไม่พบบันทึกทะเบียนผู้รับบริการ"
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "Outpatient"
+msgstr "ผู้ป่วยนอก"
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__oxygen_sat
@@ -466,6 +509,11 @@ msgstr "ออกซิเจนในเลือด"
 #: model:ir.model.fields,help:ni_reception.field_ni_reception__oxygen_sat
 msgid "Oxygen sat (%)"
 msgstr "ออกซิเจนในเลือด (%)"
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "P."
+msgstr ""
 
 #. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__partner_id
@@ -514,6 +562,7 @@ msgstr "อาการ"
 #: code:addons/ni_reception/static/src/views/register_views.xml:0
 #: model:ir.actions.act_window,name:ni_reception.ni_reception_action
 #: model:ir.model,name:ni_reception.model_ni_reception
+#: model:ir.module.category,name:ni_reception.module_category_medical_reception
 #: model:ir.ui.menu,name:ni_reception.ni_reception_form_menu
 #: model:ir.ui.menu,name:ni_reception.ni_reception_menu_root
 #, python-format
@@ -602,6 +651,18 @@ msgid "Systolic Blood Pressure (mmHg)"
 msgstr "ความดันโลหิตตัวบน SYS (mmHg)"
 
 #. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "T."
+msgstr ""
+
+#. module: ni_reception
+#: model:ir.model.fields,help:ni_reception.field_ni_reception__whr
+msgid ""
+"The WHO defines abdominal obesity as a waist–hip ratio >0.90 for males and "
+">0.85 for females"
+msgstr "WHO กำหนดให้เป็นโรคอ้วนถ้า ผู้ชายมีค่ามากกว่า 0.90 และผู้หญิงมีค่ามากกว่า 0.85"
+
+#. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__title
 msgid "Title"
 msgstr "คำนำหน้า"
@@ -618,14 +679,34 @@ msgid "Urgent"
 msgstr "เร่งด่วน"
 
 #. module: ni_reception
+#: model:res.groups,name:ni_reception.group_user
+msgid "User"
+msgstr "ผู้ใช้งาน"
+
+#. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "View encounter"
 msgstr "ดูข้อมูลการรับบริการ"
 
 #. module: ni_reception
+#: model:res.groups,name:ni_reception.group_viewer
+msgid "Viewer"
+msgstr "ผู้ดูข้อมูล"
+
+#. module: ni_reception
 #: model:ir.model.fields,field_description:ni_reception.field_ni_reception__vital_sign
 msgid "Vital Sign"
 msgstr "สัญญาณชีพ"
+
+#. module: ni_reception
+#: model:ir.model.fields,field_description:ni_reception.field_ni_reception__waist
+msgid "Waist"
+msgstr "รอบเอว"
+
+#. module: ni_reception
+#: model:ir.model.fields,field_description:ni_reception.field_ni_reception__whr
+msgid "Waist to Hip Ratio"
+msgstr "อัตราส่วนรอบเอวต่อรอบสะโพก"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
@@ -635,6 +716,11 @@ msgstr "น้ำหนัก/ส่วนสูง"
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "Wt."
+msgstr "น้ำหนัก"
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "X-XXXX-XXXXX-XX-1"
 msgstr ""
 
 #. module: ni_reception
@@ -649,50 +735,35 @@ msgstr "รหัสไปรษณีย์"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
+msgid "e.g. Fever, Cough..."
+msgstr "เช่น ไข้ ไอ..."
+
+#. module: ni_reception
+#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
 msgid "e.g. John Smith"
 msgstr "เช่น มานี ชูใจ, 1100020000345"
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "e.g. 🍦Type II Diabetes, 🥓Hypertension..."
-msgstr "เช่น 🍦เบาหวานชนิดที่ 2, 🥓ความดันโลหิต..."
+msgid "e.g. Shrimp..."
+msgstr "เช่น กุ้ง..."
 
 #. module: ni_reception
 #: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "e.g. 🤒Fever, 😷Cough..."
-msgstr "เช่น 🤒มีไข้, 😷ไอ..."
+msgid "e.g. Type II Diabetes, Hypertension..."
+msgstr "เช่น เบาหวานชนิดที่ 2 ความดันโลหิตสูง..."
 
 #. module: ni_reception
-#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "e.g. 🦐Shrimp..."
-msgstr "เช่น 🦐กุ้ง..."
-
-#. module: ni_reception
-#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "🎂 09-31-XXXX"
+#: model:ir.model.fields,field_description:ni_reception.field_ni_reception__pain_score_enum
+msgid "ความเจ็บปวด"
 msgstr ""
 
 #. module: ni_reception
-#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "🏥 Outpatient"
-msgstr "🏥 ผู้ป่วยนอก"
-
-#. module: ni_reception
-#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "💳 X-XXXX-XXXXX-XX-1"
+#: model:ir.model.fields,field_description:ni_reception.field_ni_reception__pain_score
+msgid "ความเจ็บปวด (0-10)"
 msgstr ""
 
 #. module: ni_reception
-#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "📞 02-XXX-XXXX"
-msgstr ""
-
-#. module: ni_reception
-#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "📧 John21@freemail.com"
-msgstr ""
-
-#. module: ni_reception
-#: model_terms:ir.ui.view,arch_db:ni_reception.ni_reception_view_form
-msgid "📱 086-XXX-XXXX"
+#: model:ir.model.fields,field_description:ni_reception.field_ni_reception__pain_area
+msgid "บริเวณที่เจ็บปวด"
 msgstr ""
