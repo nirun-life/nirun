@@ -1,14 +1,13 @@
-
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* ni_patient_bulk
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-06-25 04:13+0000\n"
-"PO-Revision-Date: 2024-06-25 04:13+0000\n"
+"POT-Creation-Date: 2026-12-01 05:09+0000\n"
+"PO-Revision-Date: 2026-12-01 05:09+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -22,6 +21,11 @@ msgstr ""
 #, python-format
 msgid "%(name)s's Encounter"
 msgstr "รับบริการ %(name)s "
+
+#. module: ni_patient_bulk
+#: model_terms:ir.ui.view,arch_db:ni_patient_bulk.ni_encounter_bulk_view_form
+msgid "<i class=\"fa fa-users ms-2 text-muted\" aria-hidden=\"true\" title=\"Patient\"/>"
+msgstr "<i class=\"fa fa-users ms-2 text-muted\" aria-hidden=\"true\" title=\"ผู้รับบริการ\"/>"
 
 #. module: ni_patient_bulk
 #: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__calendar_id
@@ -56,7 +60,7 @@ msgstr "สร้างเมื่อ"
 #. module: ni_patient_bulk
 #: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "ชื่อแสดง"
 
 #. module: ni_patient_bulk
 #: model:ir.model.fields.selection,name:ni_patient_bulk.selection__ni_encounter_bulk__state__draft
@@ -64,30 +68,45 @@ msgid "Draft"
 msgstr "ร่าง"
 
 #. module: ni_patient_bulk
-#: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__id
-msgid "ID"
-msgstr ""
+#: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__encounter_patient_ids
+msgid "Encounter Patient"
+msgstr "ผู้รับบริการในวันที่เลือก"
 
 #. module: ni_patient_bulk
-#: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk____last_update
-msgid "Last Modified on"
-msgstr ""
+#: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__encounter_patient_count
+msgid "Encounter Patient Count"
+msgstr "จำนวนผู้รับบริการในวันที่เลือก"
+
+#. module: ni_patient_bulk
+#: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__id
+msgid "ID"
+msgstr "รหัสประจำตัว"
 
 #. module: ni_patient_bulk
 #: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "แก้ไขล่าสุดโดย"
 
 #. module: ni_patient_bulk
 #: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "แก้ไขล่าสุดเมื่อ"
 
 #. module: ni_patient_bulk
 #: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__patient_ids
 #: model_terms:ir.ui.view,arch_db:ni_patient_bulk.ni_encounter_bulk_view_form
 msgid "Patient"
 msgstr "ผู้รับบริการ"
+
+#. module: ni_patient_bulk
+#: model:ir.model.fields,help:ni_patient_bulk.field_ni_encounter_bulk__encounter_patient_ids
+msgid "Patient at Selected Time"
+msgstr "ผู้รับบริการในวันที่เลือก"
+
+#. module: ni_patient_bulk
+#: model:ir.model.fields,help:ni_patient_bulk.field_ni_encounter_bulk__encounter_patient_count
+msgid "Patient count at Selected Time"
+msgstr "จำนวนผู้รับบริการในวันที่เลือก"
 
 #. module: ni_patient_bulk
 #: model:ir.model.fields,field_description:ni_patient_bulk.field_ni_encounter_bulk__period_start
@@ -101,8 +120,13 @@ msgstr "สถานะ"
 
 #. module: ni_patient_bulk
 #: model_terms:ir.ui.view,arch_db:ni_patient_bulk.ni_encounter_bulk_view_form
-msgid "name"
-msgstr "ชื่อ-นามสกุล"
+msgid "ค้นหาผู้สูงอายุ..."
+msgstr ""
+
+#. module: ni_patient_bulk
+#: model_terms:ir.ui.view,arch_db:ni_patient_bulk.ni_encounter_bulk_view_form
+msgid "บันทึกเข้ารับบริการ"
+msgstr ""
 
 #. module: ni_patient_bulk
 #: model_terms:ir.ui.view,arch_db:ni_patient_bulk.ni_encounter_bulk_view_form
@@ -112,12 +136,8 @@ msgstr ""
 #. module: ni_patient_bulk
 #. odoo-javascript
 #: code:addons/ni_patient_bulk/static/src/views/bulk_views.xml:0
+#: model:ir.actions.act_window,name:ni_patient_bulk.ni_encounter_bulk_action
 #: model:ir.model,name:ni_patient_bulk.model_ni_encounter_bulk
 #, python-format
 msgid "รับบริการ"
-msgstr ""
-
-#. module: ni_patient_bulk
-#: model_terms:ir.ui.view,arch_db:ni_patient_bulk.ni_encounter_bulk_view_form
-msgid "เข้ารับบริการ"
 msgstr ""
