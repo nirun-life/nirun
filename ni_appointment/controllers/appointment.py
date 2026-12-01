@@ -16,9 +16,7 @@ class AppointmentPortal(CustomerPortal):
                 request.env["ni.appointment"].search_count(
                     [("partner_ids", "=", request.env.user.partner_id.id)]
                 )
-                if request.env["ni.appointment"].check_access_rights(
-                    "read", raise_exception=False
-                )
+                if request.env["ni.appointment"].has_access("read")
                 else 0
             )
         return values
@@ -112,7 +110,7 @@ class AppointmentPortal(CustomerPortal):
             .exists()
         )
         if not reason or appoint.state not in ("draft", "active"):
-            return request.redirect("/my/appointment/%s" % appointment_id)
+            return request.redirect(f"/my/appointment/{appointment_id}")
         reason_id = reason.id
         reason_detail = (post.get("reason_detail") or "").strip()
         appoint.write(
@@ -123,4 +121,4 @@ class AppointmentPortal(CustomerPortal):
             }
         )
 
-        return request.redirect("/my/appointment/%s" % appointment_id)
+        return request.redirect(f"/my/appointment/{appointment_id}")

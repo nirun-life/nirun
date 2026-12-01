@@ -13,23 +13,25 @@ class Encounter(models.Model):
     next_appointment_ids = fields.One2many(
         "ni.appointment",
         "encounter_id",
+        string="Next Appointments",
         help="The appointments cause by this encounter",
     )
     next_appointment_id = fields.Many2one(
         "ni.appointment", compute="_compute_next_appointment", store=True
     )
-    next_appointment_info = fields.Char(compute="_compute_next_appointment")
+    next_appointment_info = fields.Char(compute="_compute_next_appointment_info")
 
     @api.depends("next_appointment_ids")
     def _compute_next_appointment(self):
         for rec in self:
-            if rec.next_appointment_ids:
-                appointment = rec.next_appointment_ids.sorted("start")[0]
-                rec.next_appointment_id = appointment
-                rec.next_appointment_info = str(appointment.start.date())
-            else:
-                rec.next_appointment_id = False
-                rec.next_appointment_info = _("Make")
+            appointments = rec.next_appointment_ids.sorted("start")
+            rec.next_appointment_id = appointments[:1]
+
+    @api.depends("next_appointment_id.start")
+    def _compute_next_appointment_info(self):
+        for rec in self:
+            start = rec.next_appointment_id.start
+            rec.next_appointment_info = str(start.date()) if start else _("Make")
 
     def action_close(self, vals=None):
         res = super().action_close(vals)
