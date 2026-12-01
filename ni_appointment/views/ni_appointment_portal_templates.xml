@@ -350,7 +350,7 @@
                                                         >
                                                             <t
                                                                 t-set="time_format"
-                                                                t-value="request.env['res.lang'].search([('code', '=', request.context['lang'])], limit=1).time_format"
+                                                                t-value="request.env['res.lang'].search([('code', '=', request.env.lang)], limit=1).time_format"
                                                             />
                                                             <span
                                                                 t-out="appointment.stop.astimezone(tz).strftime(time_format)"

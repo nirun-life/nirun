@@ -1,6 +1,6 @@
 #  Copyright (c) 2023 NSTDA
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class Encounter(models.Model):
@@ -31,7 +31,9 @@ class Encounter(models.Model):
     def _compute_next_appointment_info(self):
         for rec in self:
             start = rec.next_appointment_id.start
-            rec.next_appointment_info = str(start.date()) if start else _("Make")
+            rec.next_appointment_info = (
+                str(start.date()) if start else self.env._("Make")
+            )
 
     def action_close(self, vals=None):
         res = super().action_close(vals)
@@ -43,7 +45,7 @@ class Encounter(models.Model):
     def action_next_appointment(self):
         followup = self.env.ref("ni_appointment.type_followup")
         action = {
-            "name": _("Appointment"),
+            "name": self.env._("Appointment"),
             "type": "ir.actions.act_window",
             "res_model": "ni.appointment",
             "views": [[False, "form"]],
