@@ -155,13 +155,32 @@ class AppointmentController(http.Controller):
             appoint.write({"state": "draft"})
         return request.redirect("/my/appointment/%s" % appoint.id)
 
+    @staticmethod
+    def _relationship_in_effect(person, now):
+        """Whether the related person's period covers the booking time.
+
+        In "Date / Time" mode Since and Until are compared with the booking
+        moment, so a relationship that starts later today or ended earlier
+        today is not in effect. In "Date" mode the dates are compared with the
+        booking day in the user's time zone, both ends included. A relationship
+        without Since and Until is not in effect, as in ni.period.mixin.
+        """
+        if person.period_mode == "date":
+            start, end = person.period_start_date, person.period_end_date
+            moment = fields.Date.context_today(request.env.user, now)
+        else:
+            start, end, moment = person.period_start, person.period_end, now
+        if not start and not end:
+            return False
+        return (not start or start <= moment) and (not end or moment <= end)
+
     def _caregiver_patient(self, comp_id, patient_name, post):
         """Patient that the signed-in user books for as a caregiver.
 
         A matching patient is used only when the user is recorded as one of its
-        related persons (ni_related_person) with "Can Book Appointments" set and
-        a current relationship (Since / Until), and only when exactly one such
-        patient matches. A match that is not related to the user, several
+        related persons (ni_related_person) with a relationship that is in effect
+        now (Since / Until, see _relationship_in_effect), and only when exactly
+        one such patient matches. A match that is not related to the user, several
         matches, or a matching contact give an empty recordset: nothing is
         linked. When nobody matches, a new contact and patient are registered.
         """
@@ -171,7 +190,7 @@ class AppointmentController(http.Controller):
                 [("company_id", "=", comp_id), ("name", "ilike", patient_name)], post
             )
         )
-        today = fields.Date.today()
+        now = fields.Datetime.now()
         related = (
             request.env["ni.patient.related.person"]
             .sudo()
@@ -179,10 +198,9 @@ class AppointmentController(http.Controller):
                 [
                     ("partner_id", "=", request.env.user.partner_id.id),
                     ("patient_id", "in", matches.ids),
-                    ("allow_appointment_booking", "=", True),
                 ]
             )
-            .filtered(lambda person: person.in_period(today))
+            .filtered(lambda person: self._relationship_in_effect(person, now))
             .patient_id
         )
         if len(related) == 1:
