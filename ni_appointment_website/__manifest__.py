@@ -14,7 +14,6 @@
     "data": [
         "data/website_data.xml",
         "views/ni_appointment_template.xml",
-        "views/ni_patient_related_person_views.xml",
     ],
     "assets": {
         "web.assets_frontend": ["ni_appointment_website/static/js/appointment.js"]
