@@ -50,6 +50,10 @@ structured measurements with units, interpretation, categories, and reusable obs
 - The anti-joins need the indexes `ni_observation__patient__ob_type__idx` and `ni_observation__encounter__ob_type__idx` on
   `(<key>, type_id, occurrence DESC, id)`, declared in `ni.observation.init()`. `tools.create_index()` skips a name that already
   exists, so a database with an older definition under the same name needs a manual rebuild.
+- `ni.observation.parent_id` links a computed observation (BP, BMI, cholesterol) to its inputs, one level deep, and is written
+  on every sheet save by `_eval_compute_types()`. Do not set `_parent_store` on `ni.observation`: Odoo's `parent_path` update
+  matches descendants with a `LIKE` whose prefix comes from another row, which no index serves, so each link scans the whole
+  table.
 
 ## Verification
 
