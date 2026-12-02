@@ -11,12 +11,9 @@ class Observation(models.Model):
     _inherit = ["ni.workflow.event.mixin", "ni.observation.abstract"]
     _order = "occurrence DESC,patient_id,sequence"
 
-    _parent_store = True
-
     parent_id = fields.Many2one(
         "ni.observation", "Component of", index=True, ondelete="set null"
     )
-    parent_path = fields.Char(index=True, unaccent=False)
     child_ids = fields.One2many("ni.observation", "parent_id", "Components")
     child_count = fields.Integer("Number of Components", compute="_compute_child_count")
 
