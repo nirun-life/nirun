@@ -46,9 +46,9 @@ booking entry point.
 - Confirm the availability counter updates correctly for practitioner and time changes.
 - `/appointment/submit` only accepts POST with the CSRF token of the form.
 - Booking for someone else links an existing patient only when the signed-in user is recorded as a related person of that
-  patient (`ni_related_person`) with "Can Book Appointments" set and a current relationship (Since / Until), and only when
-  exactly one such patient matches the name and phone. A match the user is not related to, several matches, or a matching
-  contact link nothing: the form asks the user to have the clinic record them as a related person. When nobody matches, a new
-  contact and patient are registered.
+  patient (`ni_related_person`), of any relationship type, with a relationship in effect at the time of booking (Since / Until,
+  compared by date or by date and time following the relationship's Period mode), and only when exactly one such patient matches
+  the name and phone. A match the user is not related to, several matches, or a matching contact link nothing: the form asks the
+  user to have the clinic record them as a related person. When nobody matches, a new contact and patient are registered.
 - `tests/test_appointment_website.py` (`HttpCase`) covers the booking form, booking for yourself, finding a cared-for patient by
   phone, registering a new one, and the slot count.
