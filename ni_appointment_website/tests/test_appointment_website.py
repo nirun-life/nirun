@@ -3,7 +3,7 @@
 import json
 from datetime import date, timedelta
 
-from odoo import http
+from odoo import fields, http
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
@@ -78,7 +78,6 @@ class TestAppointmentWebsite(HttpCase):
                 "relationship_ids": [
                     (6, 0, self.env.ref("ni_related_person.REL_CHILD").ids)
                 ],
-                "allow_appointment_booking": True,
                 **values,
             }
         )
@@ -90,29 +89,82 @@ class TestAppointmentWebsite(HttpCase):
             self.env["ni.appointment"].search([("patient_id", "=", patient.id)])
         )
 
-    def test_submit_with_a_relationship_without_booking_permission(self):
+    def _submit_for_cared_patient(self, **relation):
         patient = self._cared_patient()
-        self._relate(
-            patient,
-            relationship_ids=[(6, 0, self.env.ref("ni_related_person.REL_C").ids)],
-            allow_appointment_booking=False,
-        )
+        self._relate(patient, **relation)
         self.authenticate(self.user.login, self.user.login)
         response = self._submit(
             patient_name="Cared Person", patient_mobile="0890000002"
         )
-        self._assert_not_linked(response, patient)
+        return patient, response
+
+    def _assert_linked(self, patient):
+        appointment = self._appointments()
+        self.assertEqual(len(appointment), 1)
+        self.assertEqual(appointment.patient_id, patient)
+
+    def test_submit_with_any_relationship_type(self):
+        # an emergency contact may book as well: only the period matters
+        patient, _response = self._submit_for_cared_patient(
+            relationship_ids=[(6, 0, self.env.ref("ni_related_person.REL_C").ids)]
+        )
+        self._assert_linked(patient)
+
+    def test_submit_with_a_current_relationship_until_later_today(self):
+        now = fields.Datetime.now()
+        patient, _response = self._submit_for_cared_patient(
+            period_start=now - timedelta(days=30),
+            period_end=now + timedelta(minutes=1),
+        )
+        self._assert_linked(patient)
 
     def test_submit_with_an_expired_relationship(self):
-        patient = self._cared_patient()
-        self._relate(
-            patient,
+        patient, response = self._submit_for_cared_patient(
             period_start="2020-01-01 00:00:00",
             period_end="2021-01-01 00:00:00",
         )
-        self.authenticate(self.user.login, self.user.login)
-        response = self._submit(
-            patient_name="Cared Person", patient_mobile="0890000002"
+        self._assert_not_linked(response, patient)
+
+    def test_submit_with_a_future_relationship(self):
+        now = fields.Datetime.now()
+        patient, response = self._submit_for_cared_patient(
+            period_start=now + timedelta(days=3)
+        )
+        self._assert_not_linked(response, patient)
+
+    def test_submit_with_a_relationship_starting_later_today(self):
+        # Date / Time mode: the same calendar day is not enough
+        patient, response = self._submit_for_cared_patient(
+            period_mode="datetime",
+            period_start=fields.Datetime.now() + timedelta(minutes=1),
+        )
+        self._assert_not_linked(response, patient)
+
+    def test_submit_with_a_relationship_ended_earlier_today(self):
+        now = fields.Datetime.now()
+        patient, response = self._submit_for_cared_patient(
+            period_mode="datetime",
+            period_start=now - timedelta(days=30),
+            period_end=now - timedelta(minutes=1),
+        )
+        self._assert_not_linked(response, patient)
+
+    def test_submit_with_a_date_relationship_for_today_only(self):
+        # Date mode: both ends are whole days, included
+        today = fields.Date.context_today(self.user.with_user(self.user))
+        patient, _response = self._submit_for_cared_patient(
+            period_mode="date",
+            period_start_date=today,
+            period_end_date=today,
+        )
+        self._assert_linked(patient)
+
+    def test_submit_with_an_expired_date_relationship(self):
+        today = fields.Date.context_today(self.user.with_user(self.user))
+        patient, response = self._submit_for_cared_patient(
+            period_mode="date",
+            period_start_date=today - timedelta(days=30),
+            period_end_date=today - timedelta(days=1),
         )
         self._assert_not_linked(response, patient)
 
