@@ -1,8 +1,10 @@
 #  Copyright (c) 2024 NSTDA
 
-import pprint
+import logging
 
 from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 
 class Medication(models.Model):
@@ -17,7 +19,7 @@ class Medication(models.Model):
             rec._process_gpu_name()
 
     def _process_gpu_name(self):
-        pprint.pprint(self.name)
+        _logger.debug("GPU name %s", self.name)
         if self.name.endswith("(GPU)"):
             names = self.name.replace("(GPU)", "").strip().split(",")
             amount = names[-1].strip()
@@ -27,7 +29,7 @@ class Medication(models.Model):
                 de_unit = self._search_unit(amounts[2])
                 num_unit = self._search_unit(amounts[1])
 
-                st = float(amounts[0])
+                st = self._to_float(amounts[0])
                 if all([de_unit, num_unit, st]):
                     self.write(
                         {
@@ -39,7 +41,9 @@ class Medication(models.Model):
                     )
             if len(amounts) == 2:
                 de_unit = self._search_unit(amounts[1])
-                de = float(amounts[0])
+                de = self._to_float(amounts[0])
+                if not (de_unit and de):
+                    return
                 self.write(
                     {
                         "amount_numerator": 1,
@@ -53,8 +57,9 @@ class Medication(models.Model):
         if not name:
             return None
 
+        # the whole name or alias: "g" must not find "mg" or "kg"
         uom = self.env["uom.uom"].search(
-            ["|", ("name", "ilike", name), ("alias", "ilike", name)]
+            ["|", ("name", "=ilike", name), ("alias", "=ilike", name)]
         )
         if not uom:
             uom = self.env["uom.uom"].create(
@@ -66,6 +71,13 @@ class Medication(models.Model):
                 }
             )
         return uom
+
+    @api.model
+    def _to_float(self, value):
+        try:
+            return float(value)
+        except ValueError:
+            return 0.0
 
     @api.constrains("name", "system_id")
     def _check_system(self):
