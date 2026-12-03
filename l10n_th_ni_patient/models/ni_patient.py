@@ -4,7 +4,7 @@ import logging
 from stdnum.exceptions import ValidationError as InvalidIdentificationID
 from stdnum.th import pin
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -46,8 +46,8 @@ class Patient(models.Model):
             except ValidationError:
                 return {
                     "warning": {
-                        "title": _("Warning!"),
-                        "message": _(
+                        "title": self.env._("Warning!"),
+                        "message": self.env._(
                             "Invalid identification number for Thailand "
                             "nationality person"
                         ),
@@ -56,8 +56,10 @@ class Patient(models.Model):
             if not self._is_unique():
                 return {
                     "warning": {
-                        "title": _("Warning!"),
-                        "message": _("Patient's identification ID must be unique!"),
+                        "title": self.env._("Warning!"),
+                        "message": self.env._(
+                            "Patient's identification ID must be unique!"
+                        ),
                     }
                 }
             if not self.id:
@@ -117,5 +119,7 @@ class Patient(models.Model):
                     pin.is_valid(rec.identification_id),
                 )
                 raise ValidationError(
-                    _("Invalid identification number for Thailand nationality person")
+                    self.env._(
+                        "Invalid identification number for Thailand nationality person"
+                    )
                 ) from InvalidIdentificationID

@@ -10,7 +10,7 @@
     "website": "https://nirun.life/",
     "license": "OPL-1",
     "maintainers": ["piruin"],
-    "depends": ["ni_patient"],
+    "depends": ["ni_patient", "ni_partner_title"],
     "data": [
         "security/res_group_data.xml",
         "security/ir.model.access.csv",
