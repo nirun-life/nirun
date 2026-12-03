@@ -45,7 +45,7 @@ class Patient(models.Model):
             "res_model": "ni.careplan",
             "type": "ir.actions.act_window",
             "target": ctx.pop("target", "current"),
-            "view_mode": "kanban,tree,form",
+            "view_mode": "kanban,list,form",
             "domain": [("patient_id", "=", self.id)],
             "context": ctx,
         }
