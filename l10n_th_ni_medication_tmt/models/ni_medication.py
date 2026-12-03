@@ -65,9 +65,8 @@ class Medication(models.Model):
             uom = self.env["uom.uom"].create(
                 {
                     "name": name,
-                    "category_id": self.env.ref("uom.product_uom_categ_unit").id,
-                    "uom_type": "smaller",
-                    "factor": 1,
+                    "relative_uom_id": self.env.ref("uom.product_uom_unit").id,
+                    "relative_factor": 1,
                 }
             )
         return uom

@@ -45,6 +45,6 @@ class TestTmt(TransactionCase):
     def test_missing_unit_is_created_as_a_count_unit(self):
         unit = self.Medication._search_unit("sampleblister")
         self.assertEqual(unit.name, "sampleblister")
-        self.assertEqual(unit.category_id, self.env.ref("uom.product_uom_categ_unit"))
-        self.assertEqual(unit.factor, 1)
+        self.assertEqual(unit.relative_uom_id, self.env.ref("uom.product_uom_unit"))
+        self.assertEqual(unit.relative_factor, 1)
         self.assertEqual(self.Medication._search_unit("sampleblister"), unit)
