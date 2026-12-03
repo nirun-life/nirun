@@ -6,7 +6,7 @@ from datetime import datetime
 import requests
 from requests.exceptions import RequestException
 
-from odoo import fields, models
+from odoo import _, fields, models, release
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -14,6 +14,8 @@ _logger = logging.getLogger(__name__)
 TEST_BASE_URL = "https://test.nhso.go.th"
 PROD_BASE_URL = "https://pucws.nhso.go.th"
 PATH = "/authencodeapi/CheckAuthenStatus"
+SERVICE_CODE = "PG0150001"
+TIMEOUT = 15
 
 
 class Reception(models.Model):
@@ -23,62 +25,92 @@ class Reception(models.Model):
     name = fields.Char(required=False)
 
     def action_nhso_authen(self):
-        service_code = "PG0150001"
-        api_url = f"{TEST_BASE_URL}{PATH}"
+        self.ensure_one()
+        service_code = SERVICE_CODE
         try:
-            response = requests.get(
-                f"{api_url}?personalId={self.identification_id}&serviceDate={self.period_start.date()}&serviceCode={service_code}"
-            )
-            response.raise_for_status()
-
-            data = response.json() if not self._test_env() else self.dummy_json()
-
-            if "statusAuthen" not in data or not data.get("statusAuthen"):
-                raise RequestException(data["statusMessage"])
-
-            cov_main = self.env["ni.coverage.type"].search(
-                [("code", "=", data["mainInscl"])], limit=1
-            )
-            cov_sub = self.env["ni.coverage.type"].search(
-                [("code", "=", data["subInscl"])], limit=1
-            )
-            prov = self.env["res.country.state"].search(
-                [
-                    ("country_id.code", "=", "TH"),
-                    ("code", "=", f"TH-{data['provinceCode'][:2]}"),
-                ],
-                limit=1,
-            )
-            self.update(
-                {
-                    "identification_id": data["personalId"],
-                    "name": data["fullName"],
-                    "gender": "male" if data["sex"] == "ชาย" else "female",
-                    "coverage_type_ids": [
-                        fields.Command.set([cov_sub.id or cov_main.id])
-                    ],
-                    "state_id": prov.id,
-                }
+            data = self._nhso_check_authen(service_code)
+        except (RequestException, ValueError) as err:
+            raise ValidationError(
+                _("Could not get the authentication from NHSO: %s", err)
+            ) from err
+        if not data.get("statusAuthen"):
+            raise ValidationError(
+                data.get("statusMessage") or _("NHSO found no authentication")
             )
 
-            service_hist = data["serviceHistories"]
-            for hist in service_hist:
-                service_data = datetime.strptime(
-                    hist["serviceDate"], "%Y-%m-%dT%H:%M:%S"
-                )
-                if service_data.date() != self.period_start.date():
-                    continue
-                if hist["serviceCode"] != service_code:
-                    continue
-                if hist["hcode"] != self.company_id.hcode:
-                    continue
+        coverage = self.env["ni.coverage.type"]
+        cov_sub = coverage.search([("code", "=", data.get("subInscl"))], limit=1)
+        cov_main = coverage.search([("code", "=", data.get("mainInscl"))], limit=1)
+        prov = self.env["res.country.state"].search(
+            [
+                ("country_id.code", "=", "TH"),
+                ("code", "=", f"TH-{(data.get('provinceCode') or '')[:2]}"),
+            ],
+            limit=1,
+        )
+        vals = {
+            "identification_id": data["personalId"],
+            "name": data["fullName"],
+            "gender": "male" if data.get("sex") == "ชาย" else "female",
+            "state_id": prov.id,
+        }
+        if cov_sub or cov_main:
+            vals["coverage_type_ids"] = [fields.Command.set((cov_sub or cov_main).ids)]
+        self.update(vals)
 
-                self.write({"claim_code": hist["claimCode"]})
-                break
+        for hist in data.get("serviceHistories") or []:
+            service_date = datetime.strptime(hist["serviceDate"], "%Y-%m-%dT%H:%M:%S")
+            if service_date.date() != self.period_start.date():
+                continue
+            if hist.get("serviceCode") != service_code:
+                continue
+            if hist.get("hcode") != self.company_id.identifier:
+                continue
+            self.write({"claim_code": hist["claimCode"]})
+            break
+        return data
 
-            return data
-        except RequestException as err:
-            raise ValidationError(err) from err
+    def _nhso_check_authen(self, service_code):
+        """Ask NHSO for the authentication of this person on the service date.
+        In test mode the configured sample answer is used and nothing is sent."""
+        if self._test_env():
+            return self._nhso_mock_data()
+        config = self.env["ir.config_parameter"].sudo()
+        base_url = (
+            config.get_param("nhso_authen.base_url")
+            or config.get_param("nsho_authen.base_url")
+            or PROD_BASE_URL
+        )
+        response = requests.get(
+            f"{base_url}{PATH}",
+            params={
+                "personalId": self.identification_id,
+                "serviceDate": str(self.period_start.date()),
+                "serviceCode": service_code,
+            },
+            headers=self._nhso_headers(),
+            timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def _nhso_headers(self):
+        try:
+            headers = json.loads(
+                self.env["ir.config_parameter"].sudo().get_param("nhso_authen.header")
+                or "{}"
+            )
+        except ValueError:
+            headers = {}
+        headers.setdefault("Content-Type", "application/json")
+        headers["User-Agent"] = "Nirun/{} Odoo/{}".format(
+            release.major_version, release.version
+        )
+        return headers
+
+    def _nhso_mock_data(self):
+        mock = self.env["ir.config_parameter"].sudo().get_param("nhso_authen.mock_data")
+        return json.loads(mock) if mock else self.dummy_json()
 
     def _test_env(self):
         return (
