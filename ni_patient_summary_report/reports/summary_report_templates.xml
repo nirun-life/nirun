@@ -255,26 +255,31 @@
                                         <td>
                                             <t
                                                 t-set="time_format"
-                                                t-value="request.env['res.lang'].search([('code', '=', user.lang)], limit=1).time_format"
+                                                t-value="o.env['res.lang'].search([('code', '=', user.lang)], limit=1).time_format"
                                             />
                                             <t t-if="o.period_start_date == p.period_start_date">
                                                 <div class="small">
                                                     <span
+                                                        t-if="p.period_start"
                                                         t-esc="context_timestamp(p.period_start).strftime(time_format)"
                                                     />
-                                                    <span class="mx-1">-</span>
-                                                    <span
-                                                        t-esc="context_timestamp(p.period_end).strftime(time_format)"
-                                                    />
+                                                    <t t-if="p.period_end">
+                                                        <span class="mx-1">-</span>
+                                                        <span
+                                                            t-esc="context_timestamp(p.period_end).strftime(time_format)"
+                                                        />
+                                                    </t>
                                                 </div>
                                             </t>
                                             <t t-else="">
                                                 <div class="small">
                                                     <span t-field="p.period_start" />
-                                                    <span>-</span>
-                                                    <span
-                                                        t-esc="context_timestamp(p.period_end).strftime(time_format)"
-                                                    />
+                                                    <t t-if="p.period_end">
+                                                        <span>-</span>
+                                                        <span
+                                                            t-esc="context_timestamp(p.period_end).strftime(time_format)"
+                                                        />
+                                                    </t>
                                                 </div>
                                             </t>
                                         </td>
@@ -333,7 +338,7 @@
                             <span class="me-1">Print at</span>
                             <t
                                 t-set="lang_id"
-                                t-value="request.env['res.lang'].search([('code', '=', user.lang)], limit=1)"
+                                t-value="o.env['res.lang'].search([('code', '=', user.lang)], limit=1)"
                             />
                             <span
                                 t-esc="context_timestamp(datetime.datetime.now()).strftime('{} {}'.format(lang_id.date_format, lang_id.time_format))"
