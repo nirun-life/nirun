@@ -1,7 +1,7 @@
 #  Copyright (c) 2024. NSTDA
 from datetime import date
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -92,7 +92,7 @@ class PatientSmartcard(models.Model):
     def extract_card_data(self):
         for rec in self:
             if not rec.card_data:
-                raise ValidationError(_("Must have card data"))
+                raise ValidationError(self.env._("Must have card data"))
             val = self.parse_card_data(rec.card_data)
             rec.update(val)
 
@@ -145,7 +145,7 @@ class PatientSmartcard(models.Model):
                 [("identification_id", "=", self.identifier)], limit=1
             )
         if not patient:
-            raise ValidationError(_("Patient Not Found"))
+            raise ValidationError(self.env._("Patient Not Found"))
         vals = {
             key: value
             for key, value in self.copy_data()[0].items()

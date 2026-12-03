@@ -2,13 +2,20 @@
 <!--
   ~ Copyright (c) 2021-2023 NSTDA
   -->
-<odoo noupdate="1">
-    <record id="group_smartcard" model="res.groups">
-        <field name="name">Smart Card Reader</field>
-        <field name="category_id" ref="base.module_category_tools" />
-        <field
-            name="users"
-            eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"
-        />
+<odoo>
+    <record id="res_groups_privilege_smartcard" model="res.groups.privilege">
+        <field name="name">Smart Card</field>
+        <field name="sequence">89</field>
+        <field name="category_id" ref="ni_patient.module_category_medical" />
     </record>
+    <data noupdate="1">
+        <record id="group_smartcard" model="res.groups">
+            <field name="name">Smart Card Reader</field>
+            <field name="privilege_id" ref="res_groups_privilege_smartcard" />
+            <field
+                name="user_ids"
+                eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"
+            />
+        </record>
+    </data>
 </odoo>
