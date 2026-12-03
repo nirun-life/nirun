@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2024 NSTDA
   -->
@@ -13,10 +13,21 @@
         <field name="model">ni.careplan.category</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name" filter_domain="['|' ,('name', 'ilike', self), ('code', 'ilike', self)]" />
-                <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
+                <field
+                    name="name"
+                    filter_domain="['|' ,('name', 'ilike', self), ('code', 'ilike', self)]"
+                />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
                 <separator />
-                <filter name="shared" string="Shared" domain="[('company_id', '=', False)]" />
+                <filter
+                    name="shared"
+                    string="Shared"
+                    domain="[('company_id', '=', False)]"
+                />
                 <filter
                     name="private"
                     string="Private"
@@ -24,7 +35,11 @@
                     groups="base.group_multi_company"
                 />
                 <group name="group_by" string="Group By">
-                    <filter name="system" string="System" context="{'group_by': 'system_id'}" />
+                    <filter
+                        name="system"
+                        string="System"
+                        context="{'group_by': 'system_id'}"
+                    />
                     <filter
                         name="group_company_id"
                         string="Company"
@@ -46,7 +61,11 @@
                 <field name="system_id" optional="show" />
                 <field name="color" optional="hide" widget="color_picker" />
                 <field name="active" optional="hide" />
-                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
                 <field
                     name="opted_company_ids"
                     widget="many2many_tags"
@@ -67,9 +86,9 @@
                 <sheet>
                     <widget
                         name="web_ribbon"
-                        attrs="{'invisible': [('active', '=', True)]}"
                         bg_color="bg-danger"
                         title="Archived"
+                        invisible="active"
                     />
                     <group>
                         <field name="name" />
@@ -78,7 +97,7 @@
                             name="opted_company_ids"
                             widget="many2many_tags"
                             groups="base.group_multi_company"
-                            attrs="{'invisible': [('company_id', '!=', False)]}"
+                            invisible="company_id"
                         />
                     </group>
                     <group>
@@ -127,9 +146,15 @@
                                 </group>
                                 <group name="metadata" string="Metadata">
                                     <field name="create_date" />
-                                    <field name="create_uid" widget="many2one_avatar_user" />
+                                    <field
+                                        name="create_uid"
+                                        widget="many2one_avatar_user"
+                                    />
                                     <field name="write_date" />
-                                    <field name="write_uid" widget="many2one_avatar_user" />
+                                    <field
+                                        name="write_uid"
+                                        widget="many2one_avatar_user"
+                                    />
                                 </group>
                             </group>
                         </page>
