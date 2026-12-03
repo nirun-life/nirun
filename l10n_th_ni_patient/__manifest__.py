@@ -3,7 +3,7 @@
 {
     "name": "Patients Thai Localization",
     "summary": "Thai localization for core patient module",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Alpha",
     "category": "Healthcare",
     "author": "NSTDA, Piruin P.",
