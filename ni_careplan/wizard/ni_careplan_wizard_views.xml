@@ -258,14 +258,14 @@
                     <t t-name="card">
                         <div class="oe_kanban_card p-2">
                             <div class="fw-bold">
-                                <t t-esc="record.observation_type_id.value" />
+                                <t t-out="record.observation_type_id.value" />
                             </div>
                             <div
                                 t-if="record.occurrence.raw_value"
                                 class="text-muted small mt-1"
                             >
-                                <i class="fa fa-calendar-o me-1" />
-                                <t t-esc="record.occurrence.value" />
+                                <i class="fa fa-calendar-o me-1" title="Date" />
+                                <t t-out="record.occurrence.value" />
                             </div>
                             <div
                                 t-else=""
@@ -337,16 +337,16 @@
                         <div class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="fw-bold">
                                 <t
-                                    t-esc="record.name.value or record.goal_code_id.value"
+                                    t-out="record.name.value or record.goal_code_id.value"
                                 />
                             </div>
                             <div
                                 t-if="record.observation_type_id.raw_value"
                                 class="text-muted small mt-1"
                             >
-                                <t t-esc="record.observation_type_id.value" />
+                                <t t-out="record.observation_type_id.value" />
                                 :
-                                <t t-esc="record.target_display.value" />
+                                <t t-out="record.target_display.value" />
                             </div>
                             <div class="mt-2">
                                 <field name="selected" widget="boolean_toggle" />
@@ -423,7 +423,7 @@
                     <t t-name="card">
                         <div class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="fw-bold">
-                                <t t-esc="record.name.value" />
+                                <t t-out="record.name.value" />
                             </div>
                             <div class="mt-1">
                                 <field name="service_ids" widget="many2many_tags" />
@@ -432,8 +432,8 @@
                                 t-if="record.timing_tmpl_id.raw_value"
                                 class="text-muted small mt-1"
                             >
-                                <i class="fa fa-clock-o me-1" />
-                                <t t-esc="record.timing_tmpl_id.value" />
+                                <i class="fa fa-clock-o me-1" title="Timing" />
+                                <t t-out="record.timing_tmpl_id.value" />
                             </div>
                             <div class="mt-2">
                                 <field name="selected" widget="boolean_toggle" />
@@ -501,14 +501,14 @@
                     <t t-name="card">
                         <div class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="fw-bold">
-                                <t t-esc="record.medication_id.value" />
+                                <t t-out="record.medication_id.value" />
                             </div>
                             <div class="text-muted small mt-1">
                                 Qty:
-                                <t t-esc="record.quantity.value" />
+                                <t t-out="record.quantity.value" />
                                 <t t-if="record.note.raw_value">
                                     —
-                                    <t t-esc="record.note.value" />
+                                    <t t-out="record.note.value" />
                                 </t>
                             </div>
                             <div class="mt-2">

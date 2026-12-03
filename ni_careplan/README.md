@@ -1,6 +1,6 @@
 # Care Plan (`ni_careplan`)
 
-Odoo 17.0 module implementing **HL7 FHIR CarePlan** for the Nirun healthcare platform.
+Odoo 18.0 module implementing **HL7 FHIR CarePlan** for the Nirun healthcare platform.
 Provides structured, goal-driven care plans linked to patient diagnoses, with guided
 creation, template-based defaults, and outcome tracking.
 
