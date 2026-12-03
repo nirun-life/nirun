@@ -1,6 +1,6 @@
 #  Copyright (c) 2024 NSTDA
 from odoo import api, fields, models
-from odoo.osv import expression
+from odoo.fields import Domain
 
 
 class City(models.Model):
@@ -37,5 +37,5 @@ class City(models.Model):
                 return [(field, "=", code)]
             words = [[("th_search_name", "ilike", w)] for w in value.split()]
             if words:
-                return expression.AND(words)
+                return Domain.AND(words)
         return super()._search_display_name(operator, value)
