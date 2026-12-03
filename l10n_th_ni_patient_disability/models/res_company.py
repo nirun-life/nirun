@@ -13,6 +13,6 @@ class Company(models.Model):
             ("asap", "ASAP"),
             ("stat", "STAT"),
         ],
-        string="Disability Encounter Priority",
-        help="Default triage priority for new encounters when the patient has a disability. Leave blank to disable.",
+        help="Default triage priority for new encounters when the patient has a "
+        "disability. Leave blank to disable.",
     )
