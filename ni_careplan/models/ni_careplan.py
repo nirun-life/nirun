@@ -98,7 +98,6 @@ class Careplan(models.Model):
         "ni.service.request",
         "careplan_id",
         domain="[('category_id', '=?', service_category_id), ('intent', '=', 'plan')]",
-        options="{'create': true}",
         states=LOCK_STATE_DICT,
     )
     service_request_count = fields.Integer(compute="_compute_action_count")
@@ -143,25 +142,29 @@ class Careplan(models.Model):
     @api.depends("patient_id", "category_id")
     def _compute_patient_observation(self):
         for rec in self:
-            if (
-                rec.patient_id
-                and rec.category_id
-                and rec.category_id.observation_category_ids
-            ):
-                domain = [
-                    ("patient_id", "=", rec.patient_id.ids[0]),
-                ]
-                domain += (
-                    [("category_id", "in", rec.category_id.observation_category_ids)]
-                    if not rec.category_id.observation_code_ids
-                    else [("type_id", "in", rec.category_id.observation_code_ids.ids)]
-                )
-                observation = self.env["ni.patient.observation"].search(domain)
-                rec.patient_observation_ids = observation
-                rec.observation_ids = [fields.Command.set(observation.ids)]
-            else:
-                rec.patient_observation_ids = None
-                rec.observation_ids = [fields.Command.clear()]
+            rec.patient_observation_ids = rec._latest_patient_observations()
+
+    def _latest_patient_observations(self):
+        """Latest observations of the patient in the category's observation
+        categories, or of its observation types when it lists some."""
+        self.ensure_one()
+        category = self.category_id
+        if not self.patient_id or not category.observation_category_ids:
+            return self.env["ni.patient.observation"]
+        domain = [("patient_id", "=", self.patient_id.id)]
+        if category.observation_code_ids:
+            domain.append(("type_id", "in", category.observation_code_ids.ids))
+        else:
+            domain.append(("category_id", "in", category.observation_category_ids.ids))
+        return self.env["ni.patient.observation"].search(domain)
+
+    @api.onchange("patient_id", "category_id")
+    def _onchange_patient_observation(self):
+        # suggest the latest observations as evidence; the saved evidence is
+        # never changed by reading the plan
+        for rec in self:
+            observations = rec._latest_patient_observations()
+            rec.observation_ids = [fields.Command.set(observations.ids)]
 
     def _prepare_service_value(self, s):
         return s.copy_data(
