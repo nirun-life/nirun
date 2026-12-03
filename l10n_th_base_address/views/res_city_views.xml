@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ~ Copyright (c) 2026 NSTDA
+  -->
+<odoo>
+    <record id="view_city_tree" model="ir.ui.view">
+        <field name="name">res.city.tree.th</field>
+        <field name="model">res.city</field>
+        <field name="inherit_id" ref="base_address_extended.view_city_tree" />
+        <field name="arch" type="xml">
+            <field name="zipcode" position="after">
+                <field name="zip_area" optional="show" />
+                <field name="district_code" optional="hide" />
+                <field name="sub_district_code" optional="hide" />
+            </field>
+        </field>
+    </record>
+    <record id="view_city_filter" model="ir.ui.view">
+        <field name="name">res.city.search.th</field>
+        <field name="model">res.city</field>
+        <field name="inherit_id" ref="base_address_extended.view_city_filter" />
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="sub_district_code" />
+                <field name="district_code" />
+            </field>
+        </field>
+    </record>
+</odoo>
