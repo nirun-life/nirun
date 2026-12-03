@@ -1,7 +1,6 @@
 #  Copyright (c) 2023 NSTDA
 
 from . import models
-import platform
 import json
 
 from odoo import api, SUPERUSER_ID
@@ -12,12 +11,10 @@ def setup_config_param(cr, registry):
     config = env["ir.config_parameter"].sudo()
 
     base_url = "https://pucws.nhso.go.th"
-    config.set_param("nsho_authen.base_url", base_url)
+    config.set_param("nhso_authen.base_url", base_url)
 
-    header = {
-        "Content-Type": "application/json",
-        "User-Agent": "Nirun/16.0 ({}) Odoo/16.0".format(platform.platform()),
-    }
+    # the User-Agent is added on each request, with the running versions
+    header = {"Content-Type": "application/json"}
     config.set_param("nhso_authen.header", json.dumps(header, indent=4))
 
     mock_data = {
