@@ -23,6 +23,8 @@ class Reception(models.Model):
         store=True,
     )
     city = fields.Char(compute="_compute_city", readonly=False, store=True)
+    # the Thai location also fills the sub-district
+    street2 = fields.Char(compute="_compute_city", readonly=False, store=True)
     zip = fields.Char(compute="_compute_zip", readonly=False, store=True)
     country_id = fields.Many2one(
         "res.country", compute="_compute_country_id", readonly=False, store=True
@@ -45,10 +47,17 @@ class Reception(models.Model):
     @api.depends("coverage_type_ids")
     def _compute_coverage_type_ids(self):
         for rec in self:
-            if rec.coverage_type_ids:
+            if not rec.coverage_type_ids:
+                rec.coverage_type_id = False
+            elif rec.coverage_type_id not in rec.coverage_type_ids:
                 rec.coverage_type_id = rec.coverage_type_ids[0]
-            else:
-                rec.coverage_type_ids = False
+
+    def action_submit(self):
+        # the form shows only the coverage in use: keep it on the patient too
+        for rec in self.filtered("coverage_type_id"):
+            if rec.coverage_type_id not in rec.coverage_type_ids:
+                rec.coverage_type_ids |= rec.coverage_type_id
+        return super().action_submit()
 
     @api.depends("state_id", "country_id", "city_id", "zip")
     def _compute_zip_id(self):
