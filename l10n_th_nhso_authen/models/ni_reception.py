@@ -103,9 +103,7 @@ class Reception(models.Model):
         except ValueError:
             headers = {}
         headers.setdefault("Content-Type", "application/json")
-        headers["User-Agent"] = "Nirun/{} Odoo/{}".format(
-            release.major_version, release.version
-        )
+        headers["User-Agent"] = f"Nirun/{release.major_version} Odoo/{release.version}"
         return headers
 
     def _nhso_mock_data(self):
