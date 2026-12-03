@@ -103,7 +103,9 @@
                                 </t>
                             </span>
                             <br />
-                            <span t-esc="o.patient_id.partner_id._display_address(without_company=True)" />
+                            <span
+                                t-esc="o.patient_id.partner_id._display_address(without_company=True)"
+                            />
                             <br />
                             <t t-if="o.patient_id.identification_id">
                                 <b>Identification No</b>
@@ -120,13 +122,18 @@
                             </t>
                         </div>
                         <div class="col-6 px-2">
-                            <table class="table table-responsive table-bordered text-start">
+                            <table
+                                class="table table-responsive table-bordered text-start"
+                            >
                                 <tr>
                                     <td>
                                         <b>Allergy</b>
                                     </td>
                                     <td class="w-100">
-                                        <t t-foreach="o.patient_id.allergy_ids" t-as="allergy">
+                                        <t
+                                            t-foreach="o.patient_id.allergy_ids"
+                                            t-as="allergy"
+                                        >
                                             <t t-esc="allergy.code_id.name" />
                                             <t t-if="not allergy_last" t-esc="','" />
                                         </t>
@@ -137,7 +144,10 @@
                                         <b>Problem</b>
                                     </td>
                                     <td class="w-100">
-                                        <t t-foreach="o.patient_id.condition_problem_ids" t-as="condition">
+                                        <t
+                                            t-foreach="o.patient_id.condition_problem_ids"
+                                            t-as="condition"
+                                        >
                                             <t t-esc="condition.code_id.name" />
                                             <t t-if="not condition_last" t-esc="', '" />
                                         </t>
@@ -148,7 +158,10 @@
                                 <t t-if="o.patient_id.coverage_type_ids">
                                     <b>Coverage :</b>
                                     <span class="ms-2">
-                                        <t t-foreach="o.patient_id.coverage_type_ids" t-as="cov">
+                                        <t
+                                            t-foreach="o.patient_id.coverage_type_ids"
+                                            t-as="cov"
+                                        >
                                             <t t-out="cov.name" />
                                             <t t-if="not cov_last">
                                                 <span class="me-1">,</span>
@@ -178,7 +191,10 @@
                             <div class="mt-4">
                                 <b>History of Present Illness</b>
                                 <br />
-                                <span t-field="o.history_of_present_illness" class="mt-2" />
+                                <span
+                                    t-field="o.history_of_present_illness"
+                                    class="mt-2"
+                                />
                             </div>
                             <div class="mt-4">
                                 <b>Review of System</b>
@@ -201,7 +217,9 @@
                             <div class="mt-4">
                                 <b>Diagnosis</b>
                                 <br />
-                                <table class="table table-responsive table-bordered text-start mt-2">
+                                <table
+                                    class="table table-responsive table-bordered text-start mt-2"
+                                >
                                     <t t-foreach="o.diagnosis_ids" t-as="d">
                                         <tr>
                                             <td>
@@ -221,18 +239,26 @@
                             </div>
                         </div>
                     </div>
-                    <h3 t-attf-style="color:{{primary_color}}" class="mt-2">Treatment</h3>
+                    <h3
+                        t-attf-style="color:{{primary_color}}"
+                        class="mt-2"
+                    >Treatment</h3>
                     <div class="row">
                         <div class="col-6 text-start">
                             <b>Medication</b>
                             <br />
-                            <table class="table table-responsive table-bordered text-start mt-2">
+                            <table
+                                class="table table-responsive table-bordered text-start mt-2"
+                            >
                                 <t t-foreach="o.medication_dispense_ids" t-as="m">
                                     <tr>
                                         <td>
                                             <span t-field="m.name" />
                                             <br />
-                                            <span class="text-secondary" t-field="m.dosage_id" />
+                                            <span
+                                                class="text-secondary"
+                                                t-field="m.dosage_id"
+                                            />
                                         </td>
                                         <td>
                                             <span t-field="m.quantity_display" />
@@ -244,20 +270,27 @@
                         <div class="col-6 text-start ps-2">
                             <b>Procedure</b>
                             <br />
-                            <table class="table table-responsive table-bordered text-start mt-2">
+                            <table
+                                class="table table-responsive table-bordered text-start mt-2"
+                            >
                                 <t t-foreach="o.procedure_ids" t-as="p">
                                     <tr>
                                         <td>
                                             <span t-field="p.name" />
                                             <br />
-                                            <span class="text-secondary" t-field="p.performer_id" />
+                                            <span
+                                                class="text-secondary"
+                                                t-field="p.performer_id"
+                                            />
                                         </td>
                                         <td>
                                             <t
                                                 t-set="time_format"
                                                 t-value="o.env['res.lang'].search([('code', '=', user.lang)], limit=1).time_format"
                                             />
-                                            <t t-if="o.period_start_date == p.period_start_date">
+                                            <t
+                                                t-if="o.period_start_date == p.period_start_date"
+                                            >
                                                 <div class="small">
                                                     <span
                                                         t-if="p.period_start"
@@ -314,7 +347,10 @@
                             <br />
                             <b>Suggestion :</b>
                             <span class="ms-2">
-                                <t t-foreach="o.discharge_communication_content_ids" t-as="content">
+                                <t
+                                    t-foreach="o.discharge_communication_content_ids"
+                                    t-as="content"
+                                >
                                     <t t-esc="content.name" />
                                     <t t-if="not content_last">
                                         <span class="me-1">,</span>
