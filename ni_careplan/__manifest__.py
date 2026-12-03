@@ -40,7 +40,6 @@
             "/ni_careplan/static/src/scss/careplan.scss",
             "ni_careplan/static/src/views/careplan_views.xml",
             "ni_careplan/static/src/views/careplan_views.esm.js",
-            "ni_careplan/static/src/scss/careplan_views.scss",
         ],
     },
     "application": False,

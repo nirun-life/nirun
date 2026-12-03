@@ -162,8 +162,8 @@
         <field name="model">ni.careplan.template.service.request</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="company_id" invisible="1" />
-                <field name="service_ids" invisible="1" />
+                <field name="company_id" column_invisible="1" />
+                <field name="service_ids" column_invisible="1" />
                 <field name="name" />
                 <field name="timing_tmpl_id" />
             </tree>
@@ -187,8 +187,10 @@
                                 options="{'no_open': True}"
                                 placeholder="Category"
                             />
+                            <field name="service_domain" invisible="1" />
                             <field
                                 name="service_ids"
+                                domain="service_domain"
                                 class="ms-1 flex-fill"
                                 widget="many2many_tags"
                                 options="{'color_field': 'color'}"

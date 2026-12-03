@@ -127,7 +127,8 @@ class Diagnosis(models.Model):
                     "warning": {
                         "title": _("Warning!"),
                         "message": _(
-                            "Careplan '%s' was already drafted or currently active for this patient"
+                            "Careplan '%s' was already drafted or currently active "
+                            "for this patient"
                         )
                         % (self.template_id.name),
                     }
