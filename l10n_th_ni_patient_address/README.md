@@ -32,12 +32,15 @@ postcode).
 - Until 16.0 the address came from OCA `l10n_th_base_location` (`zip_id`). From 17.0 it
   is `city_id`; partners keep their address through the `l10n_th_base_address` migration
   hooks (D13 on nirun-life/nirun#202).
-- A card does not carry the postcode: for a sub-district with two postcodes the card
-  picks the first one; change it on the patient if needed.
+- A card does not carry the postcode. For a sub-district with several postcodes the card
+  finds no city: **Write to Patient** keeps the patient's row when it is one of the
+  sub-district's, and otherwise writes the sub-district, district and province and leaves
+  the postcode for the user to pick.
 
 ## Verification
 
 - Tests: `tests/test_patient_address.py` covers the display name, word, postcode and
-  code search, the patient address, and the card address for a province and for Bangkok.
+  code search, the patient address, the card address for a province and for Bangkok, and a card for a sub-district with
+  two postcodes (the patient's postcode kept, or left to pick).
 - Manual: search an address by sub-district, district or postcode on a patient; read a
   test card string and write it to the patient.
