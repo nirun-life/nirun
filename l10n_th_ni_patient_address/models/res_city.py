@@ -27,19 +27,15 @@ class City(models.Model):
         return super(City, self - thai)._compute_display_name()
 
     @api.model
-    def _name_search(self, name, domain=None, operator="ilike", limit=None, order=None):
+    def _search_display_name(self, operator, value):
         """Every word must match; "/1234" searches a district code and "/123456" a
         sub-district code."""
-        if name and operator == "ilike":
-            code = name[1:] if name.startswith("/") else ""
+        if value and operator == "ilike":
+            code = value[1:] if value.startswith("/") else ""
             if code.isdigit() and len(code) in (4, 6):
                 field = "district_code" if len(code) == 4 else "sub_district_code"
-                domain = expression.AND([domain or [], [(field, "=", code)]])
-                return self._search(domain, limit=limit, order=order)
-            words = [("th_search_name", "ilike", w) for w in name.split()]
+                return [(field, "=", code)]
+            words = [[("th_search_name", "ilike", w)] for w in value.split()]
             if words:
-                domain = expression.AND([domain or []] + [[w] for w in words])
-                return self._search(domain, limit=limit, order=order)
-        return super()._name_search(
-            name, domain=domain, operator=operator, limit=limit, order=order
-        )
+                return expression.AND(words)
+        return super()._search_display_name(operator, value)
