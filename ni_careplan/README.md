@@ -62,6 +62,15 @@ template's `condition_code_ids`, the template is suggested automatically. Templa
 - Medication request prototypes (medication, quantity, dosage schedule)
 - Observation types to suggest as evidence
 
+A care plan medication made from a template line (and a copied template line) gets its own copy of the line's schedule
+(`ni.timing.timing` with its time-of-day rows): editing the plan's schedule never changes the template.
+
+## Evidence
+
+On a care plan, `patient_observation_ids` lists the patient's latest observations in the category's observation categories (or
+only its observation types when the category lists some). Choosing the patient or the category suggests them all as evidence
+(`observation_ids`, an onchange); reading or opening a saved plan never changes the evidence that was saved.
+
 ## Care Plan Lifecycle
 
 Follows `ni.workflow.request.mixin`:
@@ -108,3 +117,10 @@ templates/categories. `ni_patient.group_manager` can create/write/unlink templat
 The same own-company, non-shared restriction applies to a manager's edits on a template's service/medication request lines
 (checked via the line's `template_id`). The Category menu (under Configuration) is visible to `ni_patient.group_manager` and
 above.
+
+## Verification
+
+- `tests/test_careplan_wizard.py`: the wizard builds a plan from a template (diagnosis, evidence, goal targets, service and
+  medication), saves a draft, gives the plan medication its own schedule, keeps a completed plan read-only, keeps the saved
+  evidence and suggests the category's latest observations.
+- `tests/test_careplan_report.py` renders the care plan report; `tests/test_careplan_access.py` covers the access groups.
