@@ -9,7 +9,11 @@
         <field name="inherit_id" ref="ni_coverage.ni_encounter_view_form_inherit" />
         <field name="arch" type="xml">
             <field name="coverage_type_ids" position="after">
-                <field name="coverage_type_id" widget="radio" attrs="{'invisible': [('coverage_type_ids', '=', [])]}" />
+                <field
+                    name="coverage_type_id"
+                    widget="radio"
+                    invisible="not coverage_type_ids"
+                />
             </field>
         </field>
     </record>
