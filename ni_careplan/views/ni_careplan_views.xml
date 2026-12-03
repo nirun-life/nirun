@@ -47,9 +47,9 @@
         <field name="name">ni.careplan.view.tree</field>
         <field name="model">ni.careplan</field>
         <field name="arch" type="xml">
-            <tree js_class="ni_careplan_tree">
-                <field name="encounter_id" invisible="1" />
-                <field name="patient_id" invisible="1" />
+            <tree js_class="ni_careplan_tree" create="0">
+                <field name="encounter_id" column_invisible="1" />
+                <field name="patient_id" column_invisible="1" />
                 <field name="category_id" widget="badge" />
                 <field name="condition_ids" widget="many2many_tags" />
                 <field name="goal_ids" widget="many2many_tags" />
@@ -139,12 +139,12 @@
                         />
                         <label for="period_start" string="Period" />
                         <div class="o_row compact">
-                            <field name="period_start" />
+                            <field name="period_start" readonly="state != 'draft'" />
                             <i
                                 class="fa fa-long-arrow-right mx-2 mt-2"
                                 title="Period End"
                             />
-                            <field name="period_end" />
+                            <field name="period_end" readonly="state != 'draft'" />
                         </div>
                     </group>
                     <notebook class="no_controller">
@@ -157,6 +157,7 @@
                             <field
                                 name="condition_ids"
                                 mode="kanban"
+                                readonly="state in ['completed', 'revoked']"
                                 context="{'default_patient_id': patient_id, 'default_encounter_id': encounter_id, 'enforce_specialty': 1}"
                                 domain="[('patient_id', '=', patient_id), ('clinical_state', 'not in', ['inactive', 'resolved']), '|', ('code_id.specialty_ids', '=', False), ('code_id.specialty_ids', '=', user_specialty)]"
                             />
@@ -180,6 +181,7 @@
                                     name="goal_ids"
                                     mode="kanban"
                                     class="w-100"
+                                    readonly="state in ['completed', 'revoked']"
                                     context="{'default_patient_id': patient_id, 'default_encounter_id': encounter_id, 'default_category_id': goal_category_id}"
                                 />
                             </div>
@@ -201,7 +203,7 @@
                                     <field name="service_request_count" invisible="1" />
                                     <field
                                         name="service_request_ids"
-                                        options="{'create': True}"
+                                        readonly="state in ['completed', 'revoked']"
                                         widget="one2many"
                                         mode="kanban"
                                         context="{'default_patient_id': patient_id, 'default_careplan_id': id, 'default_category_id': service_category_id, 'default_period_start': period_start, 'default_period_end': period_end}"
@@ -218,7 +220,7 @@
                                     />
                                     <field
                                         name="medication_request_ids"
-                                        options="{'create': True}"
+                                        readonly="state in ['completed', 'revoked']"
                                         mode="kanban"
                                         context="{'default_patient_id': patient_id, 'default_careplan_id': id, 'hide_encounter_id': 1, 'default_period_start': period_start, 'default_period_end': period_end}"
                                     />
@@ -302,6 +304,7 @@
                                     <field
                                         name="achievement_id"
                                         widget="radio"
+                                        readonly="state in ['completed', 'revoked']"
                                         class="my-2"
                                     />
                                     <field
@@ -343,13 +346,14 @@
                                     <field
                                         name="template_id"
                                         options="{'no_create': True}"
+                                        readonly="state != 'draft'"
                                     />
                                     <button
                                         name="apply_template"
                                         type="object"
                                         string="apply"
                                         class="oe_edit_only text-primary"
-                                        states="draft"
+                                        invisible="state != 'draft'"
                                         readonly="not template_id"
                                     />
                                 </div>
@@ -374,7 +378,7 @@
                 date_stop="period_end"
                 hide_time="true"
                 mode="month"
-                quick_add="False"
+                quick_create="0"
             >
                 <field name="patient_id" filters="1" avatar_field="image_128" />
                 <field name="category_id" filters="1" />
@@ -390,6 +394,7 @@
                 default_group_by="patient_id"
                 records_draggable="0"
                 limit="10"
+                create="0"
                 quick_create="0"
                 group_create="0"
                 js_class="ni_careplan_kanban"
