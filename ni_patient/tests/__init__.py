@@ -14,3 +14,4 @@ from . import (
     test_ni_patient_display_name,
     test_ni_workflow,
 )
+from . import test_ni_encounter_new_record
