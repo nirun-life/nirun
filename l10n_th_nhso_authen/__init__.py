@@ -1,13 +1,11 @@
 #  Copyright (c) 2023 NSTDA
 
-from . import models
 import json
 
-from odoo import api, SUPERUSER_ID
+from . import models
 
 
-def setup_config_param(cr, registry):
-    env = api.Environment(cr, SUPERUSER_ID, {})
+def setup_config_param(env):
     config = env["ir.config_parameter"].sudo()
 
     base_url = "https://pucws.nhso.go.th"
