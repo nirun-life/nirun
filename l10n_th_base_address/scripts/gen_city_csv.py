@@ -4,6 +4,7 @@
 
 One res.city per (sub-district code, postcode) of thailand-geography-json, named like
 the 16.0 OCA data: "แขวงX, เขตY" in Bangkok, "ต.X, อ.Y" elsewhere."""
+
 import csv
 import json
 import sys
