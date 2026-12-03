@@ -19,7 +19,7 @@
         "views/ni_patient_smartcard_views.xml",
         "views/menus.xml",
     ],
-    "external_dependencies": {"python": ["stdnum"]},
+    "external_dependencies": {"python": ["python-stdnum"]},
     "application": False,
     "auto_install": False,
     "installable": True,
