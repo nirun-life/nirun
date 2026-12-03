@@ -6,7 +6,7 @@ from datetime import datetime
 import requests
 from requests.exceptions import RequestException
 
-from odoo import _, fields, models, release
+from odoo import fields, models, release
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -31,11 +31,11 @@ class Reception(models.Model):
             data = self._nhso_check_authen(service_code)
         except (RequestException, ValueError) as err:
             raise ValidationError(
-                _("Could not get the authentication from NHSO: %s", err)
+                self.env._("Could not get the authentication from NHSO: %s", err)
             ) from err
         if not data.get("statusAuthen"):
             raise ValidationError(
-                data.get("statusMessage") or _("NHSO found no authentication")
+                data.get("statusMessage") or self.env._("NHSO found no authentication")
             )
 
         coverage = self.env["ni.coverage.type"]
