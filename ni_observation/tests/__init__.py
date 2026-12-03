@@ -6,3 +6,4 @@ from . import test_latest_observation
 from . import test_observation_history
 from . import test_observation_display_order
 from . import test_uom
+from . import test_encounter_new_record
