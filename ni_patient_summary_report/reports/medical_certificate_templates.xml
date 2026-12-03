@@ -56,7 +56,10 @@
                     <div class="page">
                         <div class="container">
                             <div class="row">
-                                <div class="col text-center" t-attf-style="color:{{o.company_id.primary_color}}">
+                                <div
+                                    class="col text-center"
+                                    t-attf-style="color:{{o.company_id.primary_color}}"
+                                >
                                     <h1>
                                         <b>ใบรับรองการรักษา</b>
                                     </h1>
@@ -68,7 +71,10 @@
                                 <div class="col text-center">
                                     ชื่อสถานพยาบาล
                                     <abbr title="">
-                                        <spa style="margin-left: 1em; margin-right: 1em" t-field="o.company_id.name" />
+                                        <spa
+                                            style="margin-left: 1em; margin-right: 1em"
+                                            t-field="o.company_id.name"
+                                        />
                                     </abbr>
                                 </div>
                             </div>
@@ -89,7 +95,10 @@
                                 <div class="col text-center px-2">
                                     ข้าพเจ้า
                                     <abbr title="">
-                                        <span style="margin-left: 1em; margin-right: 1em" t-esc="o.performer_id.name" />
+                                        <span
+                                            style="margin-left: 1em; margin-right: 1em"
+                                            t-esc="o.performer_id.name"
+                                        />
                                     </abbr>
                                     ใบอนุญาตประกอบวิชาชีพเลขที่
                                     <abbr title="">
@@ -109,9 +118,15 @@
                                         ได้ทำการตรวจรักษา
                                         <span t-field="o.class_id" />
                                         <abbr title="">
-                                            <span style="margin-left: 1em; margin-right: 5em" t-field="o.patient_id" />
+                                            <span
+                                                style="margin-left: 1em; margin-right: 5em"
+                                                t-field="o.patient_id"
+                                            />
                                             <span t-field="o.patient_id.identifier" />
-                                            <span style="margin-left: 1em; margin-right: 10em" t-field="o.identifier" />
+                                            <span
+                                                style="margin-left: 1em; margin-right: 10em"
+                                                t-field="o.identifier"
+                                            />
                                         </abbr>
                                     </span>
                                     <br />
@@ -140,7 +155,10 @@
                                         <span>
                                             ผลการวินิจฉัย
                                             <abbr title="" class="ms-2">
-                                                <t t-foreach="o.diagnosis_ids" t-as="dx">
+                                                <t
+                                                    t-foreach="o.diagnosis_ids"
+                                                    t-as="dx"
+                                                >
                                                     <span t-esc="dx.name" />
                                                     <t t-if="not dx_last">
                                                         <span class="me-1">,</span>
@@ -149,11 +167,16 @@
                                             </abbr>
                                         </span>
                                     </t>
-                                    <t t-if="o.company_id.med_cert_diagnosis == 'first'">
+                                    <t
+                                        t-if="o.company_id.med_cert_diagnosis == 'first'"
+                                    >
                                         <span>
                                             ผลการวินิจฉัย
                                             <abbr title="" class="ms-2">
-                                                <t t-foreach="o.diagnosis_ids" t-as="dx">
+                                                <t
+                                                    t-foreach="o.diagnosis_ids"
+                                                    t-as="dx"
+                                                >
                                                     <t t-if="dx_index == 0">
                                                         <span
                                                             style="margin-left: 1em; margin-right: 32em"
@@ -173,7 +196,10 @@
                                     <span>
                                         ข้าพเจ้าขอรับรองว่า
                                         <abbr title="">
-                                            <span style="margin-left: 1em; margin-right: 1em" t-field="o.patient_id" />
+                                            <span
+                                                style="margin-left: 1em; margin-right: 1em"
+                                                t-field="o.patient_id"
+                                            />
                                         </abbr>
                                         มารับการรักษากับข้าพเจ้าตามข้อความข้างต้นจริง
                                     </span>
@@ -203,7 +229,9 @@
                                 <div class="col text-end px-2">
                                     <span>
                                         <abbr title="">
-                                            <span style="margin-left: 8em; margin-right: 8em" />
+                                            <span
+                                                style="margin-left: 8em; margin-right: 8em"
+                                            />
                                         </abbr>
                                     </span>
                                 </div>
@@ -214,7 +242,10 @@
                                         ชื่อ-สกุล
                                         (
                                         <abbr title="">
-                                            <span class="px-3" t-field="o.performer_id" />
+                                            <span
+                                                class="px-3"
+                                                t-field="o.performer_id"
+                                            />
                                         </abbr>
                                         )
                                     </span>
@@ -225,7 +256,10 @@
                                     <span>
                                         ตำแหน่ง
                                         <abbr title="">
-                                            <span class="px-3" t-esc="o.performer_id.job_title" />
+                                            <span
+                                                class="px-3"
+                                                t-esc="o.performer_id.job_title"
+                                            />
                                         </abbr>
                                     </span>
                                 </div>
