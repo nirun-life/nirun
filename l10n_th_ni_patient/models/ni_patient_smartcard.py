@@ -16,7 +16,7 @@ class PatientSmartcard(models.Model):
         required=True,
         index=True,
         copy=False,
-        default=lambda self: self.env.user.company_id,
+        default=lambda self: self.env.company,
     )
     user_id = fields.Many2one(
         "res.users", "ผู้อ่านบัตร", required=True, default=lambda self: self.env.user
@@ -69,7 +69,7 @@ class PatientSmartcard(models.Model):
     def link_patient(self):
         for rec in self:
             patient = self.env["ni.patient"].search(
-                [("identification_id", "=", self.identifier)], limit=1
+                [("identification_id", "=", rec.identifier)], limit=1
             )
             if patient:
                 rec.patient_id = patient
@@ -77,7 +77,7 @@ class PatientSmartcard(models.Model):
     @api.depends("firstname", "lastname")
     def _compute_name(self):
         for rec in self:
-            rec.name = " ".join([rec.firstname, rec.lastname])
+            rec.name = " ".join(n for n in [rec.firstname, rec.lastname] if n)
 
     @api.depends("title_id", "firstname", "middle_name", "lastname")
     def _compute_display_name(self):
@@ -88,7 +88,7 @@ class PatientSmartcard(models.Model):
     @api.depends("create_date")
     def _compute_read_date(self):
         for rec in self:
-            rec.read_date = rec.create_date.date()
+            rec.read_date = rec.create_date and rec.create_date.date()
 
     def extract_card_data(self):
         for rec in self:
@@ -127,11 +127,17 @@ class PatientSmartcard(models.Model):
         return values
 
     @api.model
-    def _parse_th_date(self, date_str) -> date:
-        year = int(date_str[0:4]) - 543
-        month = int(date_str[4:6])
-        day = int(date_str[6:8])
-        return fields.Date.today().replace(year, month, day)
+    def _parse_th_date(self, date_str):
+        """Card dates are Buddhist-era YYYYMMDD. An unknown month or day is
+        written 00 (taken as the first); a lifelong card expires 99999999 (no
+        date)."""
+        try:
+            year = int(date_str[0:4]) - 543
+            month = int(date_str[4:6]) or 1
+            day = int(date_str[6:8]) or 1
+            return date(year, month, day)
+        except (TypeError, ValueError):
+            return False
 
     def update_to(self, patient=None):
         patient = patient or self.patient_id
