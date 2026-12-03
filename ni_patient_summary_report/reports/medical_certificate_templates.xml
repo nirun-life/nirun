@@ -85,7 +85,7 @@
                                     <abbr title="">
                                         <span
                                             style="margin-left: 1em; margin-right: 1em"
-                                            t-esc="o.patient_id.partner_id._display_address(without_company=True)"
+                                            t-out="o.patient_id.partner_id._display_address(without_company=True)"
                                         />
                                     </abbr>
                                 </div>
@@ -97,14 +97,14 @@
                                     <abbr title="">
                                     <span
                                         style="margin-left: 1em; margin-right: 1em"
-                                        t-esc="o.performer_id.name"
+                                        t-out="o.performer_id.name"
                                     />
                                 </abbr>
                                     ใบอนุญาตประกอบวิชาชีพเลขที่
                                     <abbr title="">
                                     <span
                                         style="margin-left: 1em; margin-right: 1em"
-                                        t-esc="o.performer_license_no"
+                                        t-out="o.performer_license_no"
                                     />
                                 </abbr>
                                     <br />
@@ -154,7 +154,7 @@
                                             ผลการวินิจฉัย
                                             <abbr title="" class="ms-2">
                                             <t t-foreach="o.diagnosis_ids" t-as="dx">
-                                                <span t-esc="dx.name" />
+                                                <span t-out="dx.name" />
                                                 <t t-if="not dx_last">
                                                     <span class="me-1">,</span>
                                                 </t>
@@ -172,7 +172,7 @@
                                                 <t t-if="dx_index == 0">
                                                     <span
                                                         style="margin-left: 1em; margin-right: 32em"
-                                                        t-esc="dx.name"
+                                                        t-out="dx.name"
                                                     />
                                                 </t>
                                             </t>
@@ -247,7 +247,7 @@
                                         <abbr title="">
                                         <span
                                             class="px-3"
-                                            t-esc="o.performer_id.job_title"
+                                            t-out="o.performer_id.job_title"
                                         />
                                     </abbr>
                                     </span>
@@ -264,7 +264,7 @@
                                         <abbr title="">
                                         <span
                                             class="px-3"
-                                            t-esc="context_timestamp(datetime.datetime.now()).strftime('{}'.format(lang_id.date_format))"
+                                            t-out="context_timestamp(datetime.datetime.now()).strftime('{}'.format(lang_id.date_format))"
                                         />
                                     </abbr>
                                     </span>
@@ -282,7 +282,7 @@
                                 <div class="d-block">
                                     <span class="me-1">พิมพ์เมื่อ</span>
                                     <span
-                                        t-esc="context_timestamp(datetime.datetime.now()).strftime('{} {}'.format(lang_id.date_format, lang_id.time_format))"
+                                        t-out="context_timestamp(datetime.datetime.now()).strftime('{} {}'.format(lang_id.date_format, lang_id.time_format))"
                                     />
                                 </div>
                             </div>

@@ -1,6 +1,6 @@
 # Patients - Summary Report (`ni_patient_summary_report`)
 
-Odoo 17.0 module that provides summary, medical certificate, and signature-list reports
+Odoo 18.0 module that provides summary, medical certificate, and signature-list reports
 built from the core patient record and its related clinical modules.
 
 ## Purpose
