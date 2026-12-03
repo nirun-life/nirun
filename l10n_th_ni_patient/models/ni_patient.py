@@ -48,7 +48,8 @@ class Patient(models.Model):
                     "warning": {
                         "title": _("Warning!"),
                         "message": _(
-                            "Invalid identification number for Thailand nationality person"
+                            "Invalid identification number for Thailand "
+                            "nationality person"
                         ),
                     }
                 }

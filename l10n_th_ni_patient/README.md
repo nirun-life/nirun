@@ -37,6 +37,8 @@ records.
   latest smart-card log when possible.
 - `ni.patient.smartcard.create()` parses the raw `card_data` string immediately and
   links an existing patient when the identifier is already known.
+- New patients get the company country as nationality, or Thailand when the company has
+  no country.
 - Card dates are Buddhist-era `YYYYMMDD`. An unknown month or day (`00`) is read as the
   first; a lifelong card (`99999999`) has no expiry date.
 
