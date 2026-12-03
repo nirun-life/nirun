@@ -64,8 +64,10 @@ class TestPatientAddress(TransactionCase):
         Card = self.env["ni.patient.smartcard"]
         pid = "110170000002"
         pid += pin.calc_check_digit(pid)
+        # two postcodes: no city, only the province
         values = Card.parse_card_data(card_data(pid, "ตำบลอ่าวนาง", "อำเภอเมืองกระบี่"))
-        self.assertEqual(values["city_id"], self.ao_nang_1.id)
+        self.assertFalse(values["city_id"])
+        self.assertEqual(values["state_id"], self.ao_nang_1.state_id.id)
         values = Card.parse_card_data(card_data(pid, "แขวงพระบรมมหาราชวัง", "เขตพระนคร"))
         self.assertEqual(values["city_id"], self.palace.id)
         self.assertEqual(values["state_id"], self.palace.state_id.id)
@@ -89,3 +91,41 @@ class TestPatientAddress(TransactionCase):
             (patient.street2, patient.city, patient.zip),
             ("แขวงพระบรมมหาราชวัง", "เขตพระนคร", "10200"),
         )
+
+    def _card_patient(self, pid, **vals):
+        pid += pin.calc_check_digit(pid)
+        patient = self.env["ni.patient"].create(
+            dict(
+                {
+                    "name": "Card Address",
+                    "nationality_id": self.env.ref("base.th").id,
+                    "identification_id": pid,
+                },
+                **vals,
+            )
+        )
+        card = self.env["ni.patient.smartcard"].create(
+            {"card_data": card_data(pid, "ตำบลอ่าวนาง", "อำเภอเมืองกระบี่")}
+        )
+        return patient, card
+
+    def test_card_keeps_the_patient_postcode(self):
+        patient, card = self._card_patient(
+            "110170000004", **self.env["res.partner"]._th_address_from_city(self.ao_nang_2)
+        )
+        card.update_to()
+        self.assertEqual(patient.city_id, self.ao_nang_2)
+        self.assertEqual(patient.zip, "81210")
+        self.assertEqual(patient.street2, "ต.อ่าวนาง")
+
+    def test_card_leaves_the_postcode_to_pick(self):
+        patient, card = self._card_patient(
+            "110170000005", **self.env["res.partner"]._th_address_from_city(self.palace)
+        )
+        card.update_to()
+        self.assertFalse(patient.city_id)
+        self.assertFalse(patient.zip)
+        self.assertEqual(
+            (patient.street2, patient.city), ("ต.อ่าวนาง", "อ.เมืองกระบี่")
+        )
+        self.assertEqual(patient.state_id, self.ao_nang_1.state_id)
