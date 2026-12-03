@@ -16,7 +16,10 @@
                         <strong>รูปแบบบริการ:</strong>
                         <span class="me-3" t-esc="rec.class_id.name" />
                     </div>
-                    <table class="table table-sm table-bordered border-dark o_main_table mt-4" id="-table">
+                    <table
+                        class="table table-sm table-bordered border-dark o_main_table mt-4"
+                        id="-table"
+                    >
                         <thead style="display: table-row-group">
                             <tr class="py-4">
                                 <th name="th_date" class="text-start">วันที่</th>
@@ -30,7 +33,12 @@
                         <tbody>
                             <t t-set="date" t-value="" />
                             <t t-set="index" t-value="1" />
-                            <tr t-foreach="docs" t-as="line" style="height: 3rem" class="py-2">
+                            <tr
+                                t-foreach="docs"
+                                t-as="line"
+                                style="height: 3rem"
+                                class="py-2"
+                            >
                                 <td name="td_date">
                                     <t t-if="line.period_start_date != date">
                                         <span t-field="line.period_start_date" />
