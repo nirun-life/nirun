@@ -1,2 +1,3 @@
-from . import res_city_zip
+from . import res_city
+from . import ni_patient
 from . import ni_patient_smartcard
