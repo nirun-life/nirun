@@ -167,7 +167,7 @@ class Reception(models.Model):
                 )
 
     def _get_patient_field(self):
-        return super(Reception, self)._get_patient_field() + ["zip_id", "city_id"]
+        return super()._get_patient_field() + ["zip_id", "city_id"]
 
     def _get_encounter_field(self):
-        return super(Reception, self)._get_encounter_field() + ["coverage_type_id"]
+        return super()._get_encounter_field() + ["coverage_type_id"]
