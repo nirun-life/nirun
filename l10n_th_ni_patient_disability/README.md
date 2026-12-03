@@ -75,6 +75,12 @@ value. Leave blank to disable the feature (encounters default to Routine as norm
 
 > Priority is applied at creation time only. Changing the company setting does not retroactively update existing encounters.
 
+## Verification
+
+- Tests: `tests/test_disability.py` covers the latest status and types, ignored aborted observations, and the encounter priority
+  default with and without the company setting.
+- Manual: record a Disability Status observation, check the patient form, list column and filters, then create an encounter.
+
 ## Dependencies
 
 - `ni_patient` — patient, encounter, and company models
