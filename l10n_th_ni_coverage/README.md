@@ -19,6 +19,10 @@ and adds a single active coverage selector to encounters.
 
 - `ni_coverage`
 
+## Verification
+
+- Tests: `tests/test_encounter_coverage.py` covers the Thai coverage data and the "use coverage" default on an encounter.
+
 ## Notes
 
 - This module does not change the base many-to-many coverage relation. It adds a single "use coverage" field for the encounter
