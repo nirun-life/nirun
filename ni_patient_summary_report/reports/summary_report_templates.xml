@@ -57,7 +57,7 @@
                         <div class="col-8 text-start">
                             <h2 t-attf-style="color:{{primary_color}}">
                                 <b>
-                                    <span t-esc="report_title" />
+                                    <span t-out="report_title" />
                                 </b>
                             </h2>
                         </div>
@@ -81,11 +81,11 @@
                     <div class="row">
                         <div class="col-6 text-start">
                             <span class="h6">
-                                <b t-esc="o.patient_id.identifier" />
+                                <b t-out="o.patient_id.identifier" />
                             </span>
                             <br />
                             <span class="h4">
-                                <b t-esc="o.patient_id.name" />
+                                <b t-out="o.patient_id.name" />
                             </span>
                             <br />
                             <span>
@@ -104,7 +104,7 @@
                             </span>
                             <br />
                             <span
-                                t-esc="o.patient_id.partner_id._display_address(without_company=True)"
+                                t-out="o.patient_id.partner_id._display_address(without_company=True)"
                             />
                             <br />
                             <t t-if="o.patient_id.identification_id">
@@ -134,8 +134,8 @@
                                             t-foreach="o.patient_id.allergy_ids"
                                             t-as="allergy"
                                         >
-                                            <t t-esc="allergy.code_id.name" />
-                                            <t t-if="not allergy_last" t-esc="','" />
+                                            <t t-out="allergy.code_id.name" />
+                                            <t t-if="not allergy_last" t-out="','" />
                                         </t>
                                     </td>
                                 </tr>
@@ -148,8 +148,8 @@
                                             t-foreach="o.patient_id.condition_problem_ids"
                                             t-as="condition"
                                         >
-                                            <t t-esc="condition.code_id.name" />
-                                            <t t-if="not condition_last" t-esc="', '" />
+                                            <t t-out="condition.code_id.name" />
+                                            <t t-if="not condition_last" t-out="', '" />
                                         </t>
                                     </td>
                                 </tr>
@@ -294,12 +294,12 @@
                                                 <div class="small">
                                                     <span
                                                         t-if="p.period_start"
-                                                        t-esc="context_timestamp(p.period_start).strftime(time_format)"
+                                                        t-out="context_timestamp(p.period_start).strftime(time_format)"
                                                     />
                                                     <t t-if="p.period_end">
                                                         <span class="mx-1">-</span>
                                                         <span
-                                                            t-esc="context_timestamp(p.period_end).strftime(time_format)"
+                                                            t-out="context_timestamp(p.period_end).strftime(time_format)"
                                                         />
                                                     </t>
                                                 </div>
@@ -310,7 +310,7 @@
                                                     <t t-if="p.period_end">
                                                         <span>-</span>
                                                         <span
-                                                            t-esc="context_timestamp(p.period_end).strftime(time_format)"
+                                                            t-out="context_timestamp(p.period_end).strftime(time_format)"
                                                         />
                                                     </t>
                                                 </div>
@@ -351,7 +351,7 @@
                                     t-foreach="o.discharge_communication_content_ids"
                                     t-as="content"
                                 >
-                                    <t t-esc="content.name" />
+                                    <t t-out="content.name" />
                                     <t t-if="not content_last">
                                         <span class="me-1">,</span>
                                     </t>
@@ -377,7 +377,7 @@
                                 t-value="o.env['res.lang'].search([('code', '=', user.lang)], limit=1)"
                             />
                             <span
-                                t-esc="context_timestamp(datetime.datetime.now()).strftime('{} {}'.format(lang_id.date_format, lang_id.time_format))"
+                                t-out="context_timestamp(datetime.datetime.now()).strftime('{} {}'.format(lang_id.date_format, lang_id.time_format))"
                             />
                         </div>
                     </div>
