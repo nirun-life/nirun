@@ -3,7 +3,7 @@
 from stdnum.th import pin
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 
 def make_pin(body):
@@ -147,3 +147,78 @@ class TestThaiPatient(TransactionCase):
             {"card_data": card_data(self.pin_2)}
         )
         self.assertFalse(card.read_date)
+
+
+@tagged("-at_install", "post_install")
+class TestSmartCardCompanies(TransactionCase):
+    """A patient exists once per company: a card links the one of its company."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        th = cls.env.ref("base.th")
+        cls.clinic_a = cls.env.company
+        cls.clinic_b = cls.env["res.company"].create({"name": "Clinic B"})
+        cls.pin = make_pin("110170000009")
+        Patient = cls.env["ni.patient"]
+        cls.patient_a = Patient.create(
+            {
+                "name": "Patient in A",
+                "company_id": cls.clinic_a.id,
+                "nationality_id": th.id,
+                "identification_id": cls.pin,
+            }
+        )
+        cls.patient_b = Patient.with_company(cls.clinic_b).create(
+            {
+                "name": "Patient in B",
+                "company_id": cls.clinic_b.id,
+                "nationality_id": th.id,
+                "identification_id": cls.pin,
+            }
+        )
+        cls.reader = new_test_user(
+            cls.env,
+            login="card_reader_ab",
+            groups="base.group_user,ni_patient.group_user,"
+            "l10n_th_ni_patient.group_smartcard",
+            company_id=cls.clinic_b.id,
+            company_ids=[(6, 0, (cls.clinic_a | cls.clinic_b).ids)],
+        )
+        # working in Clinic B with both companies active
+        cls.Card = (
+            cls.env["ni.patient.smartcard"]
+            .with_user(cls.reader)
+            .with_context(allowed_company_ids=[cls.clinic_b.id, cls.clinic_a.id])
+        )
+
+    def test_new_log_links_the_patient_of_its_company(self):
+        card = self.Card.create({"card_data": card_data(self.pin)})
+        self.assertEqual(card.company_id, self.clinic_b)
+        self.assertEqual(card.patient_id, self.patient_b)
+
+    def test_batch_linking_uses_each_log_company(self):
+        card_b = self.Card.create({"card_data": card_data(self.pin)})
+        card_a = self.Card.with_context(
+            allowed_company_ids=[self.clinic_a.id, self.clinic_b.id]
+        ).create({"card_data": card_data(self.pin)})
+        cards = (card_b | card_a).sudo()
+        cards.write({"patient_id": False})
+        cards.link_patient()
+        self.assertEqual(cards[0].patient_id, self.patient_b)
+        self.assertEqual(cards[1].patient_id, self.patient_a)
+
+    def test_write_to_patient_stays_in_the_company(self):
+        card = self.Card.create({"card_data": card_data(self.pin)})
+        card.sudo().patient_id = False
+        card.update_to()
+        self.assertEqual(card.patient_id, self.patient_b)
+        self.assertEqual(str(self.patient_b.birthdate), "1967-03-15")
+        self.assertFalse(self.patient_a.birthdate)
+
+    def test_wrong_existing_link_is_refused(self):
+        card = self.Card.create({"card_data": card_data(self.pin)})
+        card.sudo().patient_id = self.patient_a
+        with self.assertRaises(ValidationError):
+            card.update_to()
+        self.assertFalse(self.patient_a.birthdate)
