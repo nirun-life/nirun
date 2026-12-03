@@ -180,6 +180,17 @@ class TestCareplanWizard(TransactionCase):
         self.assertNotEqual(copy.timing_tod, line.timing_tod)
         self.assertEqual(len(line.timing_tod), 1)
 
+    def test_template_medication_lines_copy_together(self):
+        line = self.template.medication_request_ids
+        lines = line | line.copy({"template_id": self.template.id})
+        copies = lines.copy({"template_id": self.template.id})
+        self.assertEqual(len(copies), 2)
+        timings = (lines | copies).mapped("timing_id")
+        self.assertEqual(len(timings), 4)
+        self.assertEqual(copies.mapped("timing_frequency"), [2, 2])
+        self.assertEqual(len(copies.mapped("timing_tod")), 2)
+        self.assertEqual(len(line.timing_tod), 1)
+
     def test_completed_plan_is_read_only(self):
         careplan = self.env["ni.careplan"].create(
             {
