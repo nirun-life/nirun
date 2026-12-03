@@ -588,8 +588,20 @@ for request in med_requests[:4]:
         if k.startswith("default_") and k[8:] in Dispense._fields
     }
     ctx.update(state="completed", occurrence=day(7, 10), quantity=request.quantity)
-    ctx.pop("timing_id", None)
-    env["ni.medication.dispense"].create(ctx)
+    # keep the schedule copy action_dispense() gives: the dispense has its own
+    dispense = Dispense.create(ctx)
+    if request.timing_tod:
+        assert (
+            dispense.timing_id and dispense.timing_id != request.timing_id
+        ), "dispense shares or lacks the prescription schedule"
+        assert dispense.timing_frequency == request.timing_frequency, (
+            dispense.timing_frequency,
+            request.timing_frequency,
+        )
+        assert dispense.timing_tod.mapped("start_time") == request.timing_tod.mapped(
+            "start_time"
+        ), "dispense lost the times of day"
+        assert not dispense.timing_tod & request.timing_tod, "times of day shared"
 Statement = env["ni.medication.statement"]
 for index, patient in enumerate(patients[:4]):
     medication = medications[index]
