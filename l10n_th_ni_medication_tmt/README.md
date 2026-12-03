@@ -23,5 +23,12 @@ a localization layer for `ni_medication`, not a full importer.
 
 ## Notes
 
-- A medication whose name matches `%(GPU)` is forced onto the seeded GPU coding system by `_check_system()`.
+- `_check_system()` puts a medication whose name ends with `(GPU)` on the GPU coding system. The name is stored on the product
+  template, so creating a medication does not run it; it runs when `system_id` is written. Nothing calls `_process_name()` yet.
+- A unit is found by its whole name or alias, ignoring case (`g` does not find `mg`).
+
+## Verification
+
+- Tests: `tests/test_tmt.py` covers the GPU system, the strength parsed from a GPU name, a name without a number, the unit
+  lookup and a created unit.
 - The repository contains a `wizard` package directory, but no import wizard source file is currently shipped with the module.
