@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2024 NSTDA
   -->
@@ -17,9 +17,17 @@
                     name="name"
                     filter_domain="['|', '|',('name', 'ilike', self), ('code', 'ilike', self), ('abbr', 'ilike', self)]"
                 />
-                <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
                 <separator />
-                <filter name="shared" string="Shared" domain="[('company_id', '=', False)]" />
+                <filter
+                    name="shared"
+                    string="Shared"
+                    domain="[('company_id', '=', False)]"
+                />
                 <filter
                     name="private"
                     string="Private"
@@ -27,8 +35,15 @@
                     groups="base.group_multi_company"
                 />
                 <group name="group_by" string="Group By">
-                    <filter name="group_category_id" context="{'group_by': 'category_id'}" />
-                    <filter name="system" string="System" context="{'group_by': 'system_id'}" />
+                    <filter
+                        name="group_category_id"
+                        context="{'group_by': 'category_id'}"
+                    />
+                    <filter
+                        name="system"
+                        string="System"
+                        context="{'group_by': 'system_id'}"
+                    />
                     <filter
                         name="group_company_id"
                         string="Company"
@@ -59,7 +74,11 @@
                     options="{'color_field': 'color'}"
                     optional="show"
                 />
-                <field name="service_request_ids" widget="many2many_tags" optional="show" />
+                <field
+                    name="service_request_ids"
+                    widget="many2many_tags"
+                    optional="show"
+                />
                 <field name="system_id" optional="hide" />
                 <field name="color" optional="hide" widget="color_picker" />
                 <field name="active" optional="hide" />
@@ -76,9 +95,9 @@
                 <sheet>
                     <widget
                         name="web_ribbon"
-                        attrs="{'invisible': [('active', '=', True)]}"
                         bg_color="bg-danger"
                         title="Archived"
+                        invisible="active"
                     />
                     <label for="name" class="oe_edit_only" />
                     <field name="name" />
@@ -121,9 +140,15 @@
                                 </group>
                                 <group name="metadata" string="Metadata">
                                     <field name="create_date" />
-                                    <field name="create_uid" widget="many2one_avatar_user" />
+                                    <field
+                                        name="create_uid"
+                                        widget="many2one_avatar_user"
+                                    />
                                     <field name="write_date" />
-                                    <field name="write_uid" widget="many2one_avatar_user" />
+                                    <field
+                                        name="write_uid"
+                                        widget="many2one_avatar_user"
+                                    />
                                 </group>
                             </group>
                         </page>
@@ -157,14 +182,18 @@
                             <label for="name" class="flex-fill" />
                         </div>
                         <div class="d-flex">
-                            <field name="category_id" options="{'no_open': True}" placeholder="Category" />
+                            <field
+                                name="category_id"
+                                options="{'no_open': True}"
+                                placeholder="Category"
+                            />
                             <field
                                 name="service_ids"
                                 class="ms-1 flex-fill"
                                 widget="many2many_tags"
                                 options="{'color_field': 'color'}"
                                 placeholder="Services..."
-                                attrs="{'required': [('name', '=', False)]}"
+                                required="not name"
                             />
                         </div>
                         <div>
@@ -218,7 +247,11 @@
                     <field name="name" placeholder="Medication name" />
                     <group class="mt-4">
                         <field name="quantity" />
-                        <field name="dosage_tmpl_id" string="Dosage Preset" options="{'no_create': True}" />
+                        <field
+                            name="dosage_tmpl_id"
+                            string="Dosage Preset"
+                            options="{'no_create': True}"
+                        />
                         <field name="dosage_display" string="Dosage" readonly="1" />
                     </group>
                     <label for="note" class="oe_edit_only" />
