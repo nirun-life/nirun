@@ -1,0 +1,606 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ~ Copyright (c) 2024 NSTDA
+  -->
+<odoo>
+    <record id="ni_careplan_action" model="ir.actions.act_window">
+        <field name="name">Careplan</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">ni.careplan</field>
+        <field name="view_mode">kanban,calendar,list,form</field>
+        <field name="context">{'create': 1}</field>
+    </record>
+    <record id="ni_careplan_view_search" model="ir.ui.view">
+        <field name="name">ni.careplan.view.search</field>
+        <field name="model">ni.careplan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="patient_id" />
+                <field name="create_uid" />
+                <field name="template_id" />
+                <filter
+                    name="period_start"
+                    date="period_start"
+                    default_period="month"
+                />
+                <filter name="period_end" date="period_end" default_period="month" />
+                <filter name="group_patient_id" context="{'group_by': 'patient_id'}" />
+                <filter
+                    name="group_category_id"
+                    context="{'group_by': 'category_id'}"
+                />
+                <filter name="group_state" context="{'group_by': 'state'}" />
+                <separator />
+                <filter
+                    name="group_template_id"
+                    context="{'group_by': 'template_id'}"
+                />
+                <filter name="group_create_uid" context="{'group_by': 'create_uid'}" />
+                <searchpanel>
+                    <field name="category_id" icon="fa-th-large" />
+                    <field name="state" />
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+    <record id="ni_careplan_view_tree" model="ir.ui.view">
+        <field name="name">ni.careplan.view.list</field>
+        <field name="model">ni.careplan</field>
+        <field name="arch" type="xml">
+            <list js_class="ni_careplan_tree" create="0">
+                <field name="encounter_id" column_invisible="1" />
+                <field name="patient_id" column_invisible="1" />
+                <field name="category_id" widget="badge" />
+                <field name="condition_ids" widget="many2many_tags" />
+                <field name="goal_ids" widget="many2many_tags" />
+                <field name="service_request_ids" widget="many2many_tags" />
+                <field name="write_date" optional="hide" />
+                <field name="write_uid" widget="many2one_avatar_user" optional="hide" />
+                <field name="state" widget="badge" />
+                <control>
+                    <button
+                        name="action_new_careplan"
+                        type="object"
+                        string="Add care plan"
+                    />
+                </control>
+            </list>
+        </field>
+    </record>
+    <record id="ni_careplan_view_form" model="ir.ui.view">
+        <field name="name">ni.careplan.view.form</field>
+        <field name="model">ni.careplan</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="id" invisible="1" />
+                <field name="intent" invisible="1" />
+                <field name="user_specialty" invisible="1" />
+                <field name="template_id" invisible="1" />
+                <header>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Confirm"
+                        class="btn-primary"
+                        invisible="state not in ['draft']"
+                    />
+                    <button
+                        name="action_resume"
+                        type="object"
+                        string="Resume"
+                        invisible="state not in ['on-hold']"
+                    />
+                    <button
+                        name="action_revoked"
+                        type="object"
+                        string="Revoke"
+                        class="btn-danger"
+                        confirm="Are you sure to revoke this careplan?"
+                        invisible="state in ['draft', 'completed', 'revoked']"
+                    />
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="active,completed"
+                    />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <label for="patient_id" />
+                            <div class="o_row">
+                                <field name="patient_id" readonly="id" />
+                            </div>
+                            <label for="patient_gender" />
+                            <div class="o_row">
+                                <field name="patient_gender" />
+                                <label for="patient_age" />
+                                <field name="patient_age" />
+                            </div>
+                        </group>
+                        <group>
+                            <label for="encounter_id" invisible="not encounter_id" />
+                            <div class="o_row">
+                                <field
+                                    name="encounter_id"
+                                    readonly="1"
+                                    invisible="not encounter_id"
+                                />
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="company_id" invisible="1" />
+                        <field name="shared_category_ids" invisible="1" />
+                        <field
+                            name="category_id"
+                            options="{'no_create': True, 'no_open':True}"
+                            readonly="state != 'draft'"
+                        />
+                        <label for="period_start" string="Period" />
+                        <div class="o_row compact">
+                            <field name="period_start" readonly="state != 'draft'" />
+                            <i
+                                class="fa fa-long-arrow-right mx-2 mt-2"
+                                title="Period End"
+                            />
+                            <field name="period_end" readonly="state != 'draft'" />
+                        </div>
+                    </group>
+                    <notebook class="no_controller">
+                        <page
+                            name="dx"
+                            string="Diagnosis"
+                            icon="fa-list-ul"
+                            badge="condition_count"
+                        >
+                            <field
+                                name="condition_ids"
+                                mode="kanban"
+                                readonly="state in ['completed', 'revoked']"
+                                context="{'default_patient_id': patient_id, 'default_encounter_id': encounter_id, 'enforce_specialty': 1}"
+                                domain="[('patient_id', '=', patient_id), ('clinical_state', 'not in', ['inactive', 'resolved']), '|', ('code_id.specialty_ids', '=', False), ('code_id.specialty_ids', '=', user_specialty)]"
+                            />
+                            <field name="condition_count" invisible="1" />
+                            <separator string="Evident" />
+                            <field name="observation_ids" />
+                            <field name="patient_observation_ids" invisible="1" />
+                            <field name="observation_category_ids" invisible="1" />
+                            <field name="observation_category_count" invisible="1" />
+                        </page>
+                        <page
+                            name="goal"
+                            string="Goal"
+                            badge="goal_count"
+                            icon="fa-bullseye"
+                        >
+                            <field name="goal_count" invisible="1" />
+                            <field name="goal_category_id" invisible="1" />
+                            <div>
+                                <field
+                                    name="goal_ids"
+                                    mode="kanban"
+                                    class="w-100"
+                                    readonly="state in ['completed', 'revoked']"
+                                    context="{'default_patient_id': patient_id, 'default_encounter_id': encounter_id, 'default_category_id': goal_category_id}"
+                                />
+                            </div>
+                        </page>
+                        <page
+                            name="intervention"
+                            string="Interventions"
+                            badge="action_count"
+                            icon="fa-inbox"
+                        >
+                            <field name="action_count" invisible="1" />
+                            <notebook class="no_controller" orientation="original">
+                                <page
+                                    name="service"
+                                    string="Service"
+                                    badge="service_request_count"
+                                >
+                                    <field name="service_category_id" invisible="1" />
+                                    <field name="service_request_count" invisible="1" />
+                                    <field
+                                        name="service_request_ids"
+                                        readonly="state in ['completed', 'revoked']"
+                                        widget="one2many"
+                                        mode="kanban"
+                                        context="{'default_patient_id': patient_id, 'default_careplan_id': id, 'default_category_id': service_category_id, 'default_period_start': period_start, 'default_period_end': period_end}"
+                                    />
+                                </page>
+                                <page
+                                    name="medication"
+                                    string="Medication"
+                                    badge="medication_request_count"
+                                >
+                                    <field
+                                        name="medication_request_count"
+                                        invisible="1"
+                                    />
+                                    <field
+                                        name="medication_request_ids"
+                                        readonly="state in ['completed', 'revoked']"
+                                        mode="kanban"
+                                        context="{'default_patient_id': patient_id, 'default_careplan_id': id, 'hide_encounter_id': 1, 'default_period_start': period_start, 'default_period_end': period_end}"
+                                    />
+                                </page>
+                            </notebook>
+                        </page>
+                        <page
+                            name="progress-note"
+                            string="Progress Note"
+                            icon="fa-clipboard"
+                            badge="document_count"
+                            invisible="state == 'draft'"
+                        >
+                            <field
+                                name="document_ids"
+                                context="{'default_careplan_id': id, 'default_patient_id': patient_id}"
+                                readonly="state in ['completed', 'revoked']"
+                            />
+                            <field name="document_count" invisible="1" />
+                        </page>
+                        <page
+                            name="achievement"
+                            string="Achievement"
+                            icon="fa-podcast"
+                            invisible="state in ['draft', 'revoked', 'on-hold']"
+                        >
+                            <div class="row">
+                                <div class="col-12 col-lg-5">
+                                    <label for="goal_review_ids" />
+                                    <field
+                                        name="goal_review_ids"
+                                        readonly="1"
+                                        mode="kanban"
+                                    >
+                                        <kanban>
+                                            <field name="name" />
+                                            <field name="is_achieved" />
+                                            <field name="state_achievable" />
+                                            <templates>
+                                                <t t-name="card">
+                                                    <div t-attf-class="oe_kanban_card">
+                                                        <div class="oe_kanban_details">
+                                                            <button
+                                                                name="action_mark_achieved"
+                                                                type="object"
+                                                                icon="fa-check"
+                                                                t-attf-class="{{ (record.is_achieved.raw_value === true) ? 'text-success': 'text-muted'}}"
+                                                                title="Achieved"
+                                                            />
+                                                            <button
+                                                                name="action_mark_not_achieved"
+                                                                type="object"
+                                                                icon="fa-times"
+                                                                t-attf-class="{{ (record.is_achieved.raw_value === false &amp;&amp; record.state_achievable.raw_value === false) ? 'text-danger': 'text-muted'}}"
+                                                                title="Not Achieved"
+                                                            />
+                                                            <span
+                                                                t-attf-class="ms-2 record.is_achieved.raw_value === false &amp;&amp; record.state_achievable.raw_value === false) ? 'text-danger': ''"
+                                                                t-out="record.name.raw_value"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </t>
+                                            </templates>
+                                        </kanban>
+                                    </field>
+                                </div>
+                                <div class="col-12 col-lg-7">
+                                    <div class="row">
+                                        <div class="col-auto">
+                                            <label for="achievement_id" />
+                                        </div>
+                                        <div class="col-auto">
+                                            <field
+                                                name="goal_ratio"
+                                                widget="progressbar"
+                                                class="w-100"
+                                            />
+                                        </div>
+                                    </div>
+                                    <field
+                                        name="achievement_id"
+                                        widget="radio"
+                                        readonly="state in ['completed', 'revoked']"
+                                        class="my-2"
+                                    />
+                                    <field
+                                        name="achievement_reason"
+                                        placeholder="Reason for current achievement..."
+                                    />
+                                    <div class="my-2">
+                                        <field
+                                            name="achievement_uid"
+                                            class="text-muted"
+                                            options="{'no_open': True}"
+                                            widget="many2one_avatar_user"
+                                        />
+                                        <field
+                                            name="achievement_date"
+                                            class="text-muted mx-2"
+                                        />
+                                    </div>
+                                    <button
+                                        name="action_complete"
+                                        type="object"
+                                        class="btn-primary"
+                                        string="Mark as Completed"
+                                        invisible="(state != 'active' or not achievement_id)"
+                                    />
+                                </div>
+                            </div>
+                        </page>
+                        <page string="Extra Info" groups="base.group_no_one">
+                            <group>
+                                <label
+                                    for="template_id"
+                                    invisible="state != 'draft' and not template_id"
+                                />
+                                <div
+                                    class="o_row"
+                                    invisible="state != 'draft' and not template_id"
+                                >
+                                    <field
+                                        name="template_id"
+                                        options="{'no_create': True}"
+                                        readonly="state != 'draft'"
+                                    />
+                                    <button
+                                        name="apply_template"
+                                        type="object"
+                                        string="apply"
+                                        class="oe_edit_only text-primary"
+                                        invisible="state != 'draft'"
+                                        readonly="not template_id"
+                                    />
+                                </div>
+                                <field
+                                    name="user_specialty"
+                                    groups="base.group_no_one"
+                                />
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ni_careplan_view_calendar" model="ir.ui.view">
+        <field name="name">ni.careplan.view.calendar</field>
+        <field name="model">ni.careplan</field>
+        <field name="arch" type="xml">
+            <calendar
+                color="category_id"
+                date_start="period_start"
+                date_stop="period_end"
+                hide_time="true"
+                mode="month"
+                quick_create="0"
+            >
+                <field name="patient_id" filters="1" avatar_field="image_128" />
+                <field name="category_id" filters="1" />
+                <field name="state" />
+            </calendar>
+        </field>
+    </record>
+    <record id="ni_careplan_view_kanban" model="ir.ui.view">
+        <field name="name">ni.careplan.view.kanban</field>
+        <field name="model">ni.careplan</field>
+        <field name="arch" type="xml">
+            <kanban
+                default_group_by="patient_id"
+                records_draggable="0"
+                limit="10"
+                create="0"
+                quick_create="0"
+                group_create="0"
+                js_class="ni_careplan_kanban"
+            >
+                <field name="period_end" />
+                <field name="period_start_date" />
+                <field name="condition_ids" />
+                <field name="goal_ids" />
+                <field name="service_request_ids" />
+                <field name="medication_request_ids" />
+                <field name="action_count" />
+                <field name="achievement_decoration" />
+                <progressbar
+                    field="state"
+                    colors="{ &quot;active&quot;: &quot;info&quot;, &quot;completed&quot;: &quot;success&quot;, &quot;revoked&quot;: &quot;danger&quot;}"
+                />
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top mb-3">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <i
+                                            class="fa fa-th-large me-2"
+                                            aria-hidden="true"
+                                            title="category"
+                                        />
+                                        <field name="category_id" />
+                                    </strong>
+                                    <span
+                                        class="mx-2 badge text-bg-secondary"
+                                        t-if="record.state.raw_value != 'active'"
+                                    >
+                                        <field name="state" />
+                                    </span>
+                                    <span class="text-muted">
+                                        <br />
+                                        <i
+                                            class="fa fa-clock-o me-2"
+                                            aria-hidden="true"
+                                            title="period_end"
+                                        />
+                                        <field
+                                            class="small"
+                                            name="period_start"
+                                            widget="date"
+                                        />
+                                        <span class="mx-1">-</span>
+                                        <field
+                                            class="small"
+                                            name="period_end"
+                                            widget="date"
+                                        />
+                                    </span>
+                                </div>
+                                <div
+                                    class="o_dropdown_kanban dropdown"
+                                    t-if="!selection_mode"
+                                    groups="base.group_user"
+                                >
+                                    <a
+                                        role="button"
+                                        class="dropdown-toggle o-no-caret btn"
+                                        data-bs-toggle="dropdown"
+                                        data-bs-display="static"
+                                        href="#"
+                                        aria-label="Dropdown menu"
+                                        title="Dropdown menu"
+                                    >
+                                        <span class="fa fa-ellipsis-v" />
+                                    </a>
+                                    <div class="dropdown-menu" role="menu">
+                                        <button
+                                            class="dropdown-item"
+                                            name="action_print_report"
+                                            type="object"
+                                            string="Print"
+                                        />
+                                        <button
+                                            t-if="widget.editable"
+                                            class="dropdown-item"
+                                            name="action_edit"
+                                            type="object"
+                                            string="Edit"
+                                        />
+                                        <button
+                                            t-if="widget.editable"
+                                            class="dropdown-item"
+                                            name="unlink"
+                                            type="object"
+                                            string="Delete"
+                                            confirm="Are you sure you want to delete this record?"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <ul>
+                                    <li>
+                                        <i
+                                            class="fa fa-bug text-warning"
+                                            aria-hidden="true"
+                                            title="condition"
+                                        />
+                                        <span class="small mx-2">Address :</span>
+                                        <span
+                                            t-if="record.condition_ids.raw_value == false"
+                                            class="text-muted small"
+                                        >
+                                            Not specify
+                                        </span>
+                                        <field
+                                            name="condition_ids"
+                                            widget="many2many_tags"
+                                        />
+                                    </li>
+                                    <li>
+                                        <i
+                                            class="fa fa-bullseye text-danger"
+                                            aria-hidden="true"
+                                            title="goal"
+                                        />
+                                        <span class="small mx-2">Goal :</span>
+                                        <span
+                                            t-if="record.goal_ids.raw_value == false"
+                                            class="text-muted small"
+                                        >
+                                            Not specify
+                                        </span>
+                                        <field
+                                            name="goal_ids"
+                                            widget="many2many_tags"
+                                            options="{'color_field': 'achievement_color'}"
+                                        />
+                                    </li>
+                                    <li>
+                                        <i
+                                            class="fa fa-inbox text-primary"
+                                            aria-hidden="true"
+                                            title="service"
+                                        />
+                                        <span class="small mx-2">Intervention :</span>
+                                        <span
+                                            t-if="record.action_count.raw_value == 0"
+                                            class="text-muted small"
+                                        >
+                                            Not specify
+                                        </span>
+                                        <field
+                                            name="service_request_ids"
+                                            widget="many2many_tags"
+                                            options="{'color_field': 'color'}"
+                                        />
+                                        <field
+                                            name="medication_request_ids"
+                                            widget="many2many_tags"
+                                            options="{'color_field': 'color'}"
+                                        />
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="o_kanban_record_bottom mt-3">
+                                <div class="oe_kanban_bottom_left text-muted">
+                                    <field name="goal_ratio" widget="progressbar" />
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field
+                                        name="achievement_id"
+                                        widget="badge"
+                                        decoration-info="achievement_decoration == 'info'"
+                                        decoration-success="achievement_decoration == 'success'"
+                                        decoration-warning="achievement_decoration == 'warning'"
+                                        decoration-danger="achievement_decoration == 'danger'"
+                                        decoration-muted="achievement_decoration == 'muted'"
+                                        decoration-primary="achievement_decoration == 'primary'"
+                                    />
+                                    <field
+                                        name="create_uid"
+                                        widget="many2one_avatar_user"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="ni_service_request_view_form_inherit" model="ir.ui.view">
+        <field name="name">ni.service.request.view.form.inherit</field>
+        <field name="model">ni.service.request</field>
+        <field name="inherit_id" ref="ni_service.ni_service_request_view_form" />
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="careplan_id" invisible="1" />
+            </field>
+        </field>
+    </record>
+    <record id="ni_medication_request_view_form_inherit" model="ir.ui.view">
+        <field name="name">ni.medication.request.view.form.inherit</field>
+        <field name="model">ni.medication.request</field>
+        <field name="inherit_id" ref="ni_medication.ni_medication_request_view_form" />
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="careplan_id" invisible="1" />
+            </field>
+        </field>
+    </record>
+</odoo>
