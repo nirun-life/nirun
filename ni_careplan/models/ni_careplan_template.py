@@ -22,8 +22,8 @@ class CareplanTemplate(models.Model):
         "ni.careplan.category",
         required=False,
         index=True,
-        domain="['|', ('company_id', '=', company_id), '&', ('company_id', '=', False), "
-        "('id', 'in', shared_category_ids)]",
+        domain="['|', ('company_id', '=', company_id), "
+        "'&', ('company_id', '=', False), ('id', 'in', shared_category_ids)]",
     )
     condition_code_ids = fields.Many2many(
         "ni.condition.code",
@@ -74,16 +74,17 @@ class ServiceRequestTemplate(models.Model):
         check_company=True,
     )
 
-    def _default_service_domain(self):
-        return [("category_id", "!=", self.env.ref("ni_service.categ_routine").id)]
+    service_domain = fields.Char(compute="_compute_service_domain")
 
-    @api.onchange("category_id")
-    def _onchange_category_id(self):
-        if self.category_id:
-            domain = [("category_id", "=", self.category_id.id)]
-        else:
-            domain = self._default_service_domain()
-        return {"domain": {"service_ids": domain}}
+    @api.depends("category_id")
+    def _compute_service_domain(self):
+        routine = self.env.ref("ni_service.categ_routine")
+        for rec in self:
+            if rec.category_id:
+                domain = [("category_id", "=", rec.category_id.id)]
+            else:
+                domain = [("category_id", "!=", routine.id)]
+            rec.service_domain = str(domain)
 
     @api.onchange("service_ids")
     def _onchange_service_ids(self):
@@ -116,7 +117,7 @@ class MedicationRequestTemplate(models.Model):
         vals_list = super().copy_data(default)
         # each copy (a care plan medication from the wizard, or a copied line)
         # gets its own schedule: the template keeps its timing and time-of-day rows
-        for rec, vals in zip(self, vals_list):
+        for rec, vals in zip(self, vals_list, strict=True):
             vals.pop("timing_id", None)
             if rec.timing_id:
                 vals["timing_id"] = rec._copy_timing().id
