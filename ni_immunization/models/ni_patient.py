@@ -28,9 +28,13 @@ class Patient(models.Model):
     def _compute_protected_disease_count(self):
         evaluation = self.env["ni.immunization.evaluation"].sudo()
         for patient in self:
+            # A new record (form onchange) has a NewId: search by its origin id.
+            if not patient._origin.id:
+                patient.protected_disease_count = 0
+                continue
             diseases = evaluation.search(
                 [
-                    ("patient_id", "=", patient.id),
+                    ("patient_id", "=", patient._origin.id),
                     ("protection_status", "=", "protected"),
                 ]
             ).mapped("target_disease_id")
