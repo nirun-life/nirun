@@ -18,6 +18,13 @@ SERVICE_CODE = "PG0150001"
 TIMEOUT = 15
 
 
+def _nhso_error_kind(err):
+    """The kind of error and the HTTP status, without the request URL."""
+    response = getattr(err, "response", None)
+    status = getattr(response, "status_code", None)
+    return f"{type(err).__name__} {status}" if status else type(err).__name__
+
+
 class Reception(models.Model):
     _inherit = "ni.reception"
 
@@ -27,12 +34,18 @@ class Reception(models.Model):
     def action_nhso_authen(self):
         self.ensure_one()
         service_code = SERVICE_CODE
+        data = None
         try:
             data = self._nhso_check_authen(service_code)
         except (RequestException, ValueError) as err:
+            # the error text holds the request URL, with the citizen ID in it:
+            # log and show neither
+            _logger.warning("NHSO authentication failed: %s", _nhso_error_kind(err))
+        if data is None:
+            # raised outside the except block, so no exception chain
             raise ValidationError(
-                _("Could not get the authentication from NHSO: %s", err)
-            ) from err
+                _("Could not get the authentication from NHSO. Please try again later.")
+            )
         if not data.get("statusAuthen"):
             raise ValidationError(
                 data.get("statusMessage") or _("NHSO found no authentication")
