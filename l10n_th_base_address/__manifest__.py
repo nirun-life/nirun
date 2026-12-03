@@ -3,7 +3,7 @@
 {
     "name": "Thai Address Base",
     "summary": "Thai sub-districts and postcodes as cities, with the address split",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Alpha",
     "category": "Localization",
     "author": "NSTDA, Piruin P.",
