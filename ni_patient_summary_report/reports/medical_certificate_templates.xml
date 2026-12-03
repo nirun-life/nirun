@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ~ Copyright (c) 2023 NSTDA
+  -->
+<odoo>
+    <template id="medical_certificate_layout">
+        <div
+            t-attf-class="article o_report_layout_standard o_company_#{o.company_id}_layout {{  'o_report_layout_background' if o.company_id.layout_background in ['Geometric', 'Custom']  else  '' }}"
+            t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % o.company_id.layout_background_image.decode('utf-8') if o.company_id.layout_background_image and o.company_id.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if o.company_id.layout_background == 'Geometric' else ''}});"
+            t-att-data-oe-model="o and o._name"
+            t-att-data-oe-id="o and o.id"
+            t-att-data-oe-lang="o and o.env.context.get('lang')"
+        >
+            <t t-out="0" />
+        </div>
+    </template>
+    <template id="medical_certificate_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="primary_color" t-value="o.company_id.primary_color" />
+                <t t-call="ni_patient_summary_report.medical_certificate_layout">
+                    <div class="header">
+                        <div class="row" t-attf-style="color:{{primary_color}}">
+                            <div class="col-1">
+                                <img
+                                    t-if="o.company_id.logo"
+                                    t-att-src="image_data_uri(o.company_id.logo)"
+                                    style="max-height: 45px;"
+                                    alt="Logo"
+                                />
+                            </div>
+                            <div class="col-5">
+                                <div class="col">
+                                    <b>
+                                        <t t-out="o.company_id.name" />
+                                    </b>
+                                </div>
+                                <div class="col mt-1">
+                                    <small t-out="o.company_id.website" />
+                                </div>
+                                <div class="col">
+                                    <small t-out="o.company_id.phone" />
+                                </div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <t t-out="o.patient_id.identifier" />
+                                <div>
+                                    <small class="fw-light">
+                                        <t t-out="o.patient_id.name" />
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
+                    </div>
+                    <div class="page">
+                        <div class="container">
+                            <div class="row">
+                                <div
+                                    class="col text-center"
+                                    t-attf-style="color:{{o.company_id.primary_color}}"
+                                >
+                                    <h1>
+                                        <b>ใบรับรองการรักษา</b>
+                                    </h1>
+                                </div>
+                            </div>
+                            <br />
+                            <br />
+                            <div class="row">
+                                <div class="col text-center">
+                                    ชื่อสถานพยาบาล
+                                    <abbr title="">
+                                        <spa
+                                            style="margin-left: 1em; margin-right: 1em"
+                                            t-field="o.company_id.name"
+                                        />
+                                    </abbr>
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span>ตั้งอยู่เลขที่</span>
+                                    <abbr title="">
+                                        <span
+                                            style="margin-left: 1em; margin-right: 1em"
+                                            t-esc="o.patient_id.partner_id._display_address(without_company=True)"
+                                        />
+                                    </abbr>
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col text-center px-2">
+                                    ข้าพเจ้า
+                                    <abbr title="">
+                                        <span
+                                            style="margin-left: 1em; margin-right: 1em"
+                                            t-esc="o.performer_id.name"
+                                        />
+                                    </abbr>
+                                    ใบอนุญาตประกอบวิชาชีพเลขที่
+                                    <abbr title="">
+                                        <span
+                                            style="margin-left: 1em; margin-right: 1em"
+                                            t-esc="o.performer_license_no"
+                                        >
+
+                                        </span>
+                                    </abbr>
+                                    <br />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-start px-2">
+                                    <span>
+                                        ได้ทำการตรวจรักษา
+                                        <span t-field="o.class_id" />
+                                        <abbr title="">
+                                            <span
+                                                style="margin-left: 1em; margin-right: 5em"
+                                                t-field="o.patient_id"
+                                            />
+                                            <span t-field="o.patient_id.identifier" />
+                                            <span
+                                                style="margin-left: 1em; margin-right: 10em"
+                                                t-field="o.identifier"
+                                            />
+                                        </abbr>
+                                    </span>
+                                    <br />
+                                    <span>
+                                        เมื่อวันที่
+                                        <abbr title="">
+                                            <span
+                                                style="margin-left: 1em; margin-right: 43em"
+                                                t-field="o.period_start_date"
+                                            />
+                                        </abbr>
+                                    </span>
+                                    <br />
+                                    <span>
+                                        ด้วยอาการที่มาพบ
+                                        <abbr title="">
+                                            <span
+                                                style="margin-left: 1em; margin-right: 32em"
+                                                t-field="o.chief_complaint"
+                                            />
+                                        </abbr>
+                                    </span>
+                                    <br />
+                                    <br />
+                                    <t t-if="o.company_id.med_cert_diagnosis == 'all'">
+                                        <span>
+                                            ผลการวินิจฉัย
+                                            <abbr title="" class="ms-2">
+                                                <t
+                                                    t-foreach="o.diagnosis_ids"
+                                                    t-as="dx"
+                                                >
+                                                    <span t-esc="dx.name" />
+                                                    <t t-if="not dx_last">
+                                                        <span class="me-1">,</span>
+                                                    </t>
+                                                </t>
+                                            </abbr>
+                                        </span>
+                                    </t>
+                                    <t
+                                        t-if="o.company_id.med_cert_diagnosis == 'first'"
+                                    >
+                                        <span>
+                                            ผลการวินิจฉัย
+                                            <abbr title="" class="ms-2">
+                                                <t
+                                                    t-foreach="o.diagnosis_ids"
+                                                    t-as="dx"
+                                                >
+                                                    <t t-if="dx_index == 0">
+                                                        <span
+                                                            style="margin-left: 1em; margin-right: 32em"
+                                                            t-esc="dx.name"
+                                                        />
+                                                    </t>
+                                                </t>
+                                            </abbr>
+                                        </span>
+                                    </t>
+                                    <br />
+                                    <br />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center px-2">
+                                    <span>
+                                        ข้าพเจ้าขอรับรองว่า
+                                        <abbr title="">
+                                            <span
+                                                style="margin-left: 1em; margin-right: 1em"
+                                                t-field="o.patient_id"
+                                            />
+                                        </abbr>
+                                        มารับการรักษากับข้าพเจ้าตามข้อความข้างต้นจริง
+                                    </span>
+                                </div>
+                            </div>
+                            <br />
+                            <t t-if="o.company_id.med_cert_append">
+                                <br />
+                                <div class="row mb24">
+                                    <div class="col-12">
+                                        <t t-out="o.company_id.med_cert_append" />
+                                    </div>
+                                </div>
+                                <br class="mb24" />
+                            </t>
+                            <t t-else="">
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+                            </t>
+                            <div class="row">
+                                <div class="col text-end px-2">
+                                    <span>
+                                        <abbr title="">
+                                            <span
+                                                style="margin-left: 8em; margin-right: 8em"
+                                            />
+                                        </abbr>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row mt-1">
+                                <div class="col text-end px-2">
+                                    <span>
+                                        ชื่อ-สกุล
+                                        (
+                                        <abbr title="">
+                                            <span
+                                                class="px-3"
+                                                t-field="o.performer_id"
+                                            />
+                                        </abbr>
+                                        )
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row" t-if="o.performer_id.job_title">
+                                <div class="col text-end px-2">
+                                    <span>
+                                        ตำแหน่ง
+                                        <abbr title="">
+                                            <span
+                                                class="px-3"
+                                                t-esc="o.performer_id.job_title"
+                                            />
+                                        </abbr>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-end px-2">
+                                    <t
+                                        t-set="lang_id"
+                                        t-value="o.env['res.lang'].search([('code', '=', user.lang)], limit=1)"
+                                    />
+                                    <span>
+                                        วันที่
+                                        <abbr title="">
+                                            <span
+                                                class="px-3"
+                                                t-esc="context_timestamp(datetime.datetime.now()).strftime('{}'.format(lang_id.date_format))"
+                                            />
+                                        </abbr>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <div class="row" style="font-size:8;">
+                            <div class="col-6 text-start">
+                                <div class="d-block">
+                                    <span class="me-1">ผู้พิมพ์</span>
+                                    <span t-field="o.create_uid" />
+                                </div>
+                                <div class="d-block">
+                                    <span class="me-1">พิมพ์เมื่อ</span>
+                                    <span
+                                        t-esc="context_timestamp(datetime.datetime.now()).strftime('{} {}'.format(lang_id.date_format, lang_id.time_format))"
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-6 text-end">
+                                Page
+                                <span class="page" />
+                                of
+                                <span class="topage" />
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
