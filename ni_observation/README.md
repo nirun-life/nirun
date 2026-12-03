@@ -33,7 +33,9 @@ structured measurements with units, interpretation, categories, and reusable obs
 - `views/ni_patient_portal_templates.xml` adds the vital signs and pain score to the encounter page of the portal.
 - `ni.patient.observation` and `ni.encounter.observation` (`report/`) are SQL views of the latest valued observation per
   `(patient_id, type_id)` and per `(encounter_id, type_id)`: highest `occurrence`, ties broken by highest `id`. Rows without
-  `type_id` or `occurrence` are left out, and the encounter view leaves out observations without an encounter.
+  `type_id` or `occurrence` are left out, and the encounter view leaves out observations without an encounter. The views read
+  the `ni_observation` columns `is_latest_patient` and `is_latest_encounter`, which a PostgreSQL trigger keeps up to date (see
+  Pitfalls). Both view models order by `type_id`, i.e. the observation type's `sequence`.
 - `static/src/component/list_renderer/*` and `static/src/scss/observation.scss` customize the backend list presentation.
 
 ## Security and Dependencies
@@ -44,12 +46,19 @@ structured measurements with units, interpretation, categories, and reusable obs
 
 ## Pitfalls
 
-- The latest-observation views use `NOT EXISTS` instead of `DISTINCT ON`, so PostgreSQL can apply the ORM's filter on `id` or
-  `survey_response_id` before it picks the latest row. Do not switch back to `DISTINCT ON`: every read then rebuilds the view
-  from the whole table.
-- The anti-joins need the indexes `ni_observation__patient__ob_type__idx` and `ni_observation__encounter__ob_type__idx` on
-  `(<key>, type_id, occurrence DESC, id)`, declared in `ni.observation.init()`. `tools.create_index()` skips a name that already
-  exists, so a database with an older definition under the same name needs a manual rebuild.
+- `is_latest_patient` and `is_latest_encounter` are plain columns, not ORM fields. `ni.observation._init_latest_flags()` creates
+  them, the function `ni_observation_refresh_latest()`, and the row triggers `ni_observation_latest_insert` (rows with a value),
+  `ni_observation_latest_delete` (flagged rows) and `ni_observation_latest_update`
+  (`AFTER UPDATE OF value, occurrence, patient_id, encounter_id, type_id`). The triggers also cover raw SQL and FK cascades
+  (deleting a sheet, encounter or patient). Never write the flags from Python. When the definition of "latest" changes, change
+  the refresh function and the backfill in `migrations/16.0.0.7.0/post-migration.py` together.
+- The refresh function finds the latest row with the indexes `ni_observation__patient__ob_type__idx` and
+  `ni_observation__encounter__ob_type__idx` on `(<key>, type_id, occurrence DESC, id)`. The views use the partial indexes
+  `ni_observation__latest_patient__idx` and `ni_observation__latest_encounter__idx` on `(<key>, type_id) WHERE is_latest_*`. All
+  are declared in `ni.observation.init()`. `tools.create_index()` skips a name that already exists, so a database with an older
+  definition under the same name needs a manual rebuild.
+- Under REPEATABLE READ, two transactions that each add the first valued observation of the same group can both flag their row.
+  The next write to that group clears the extra flag.
 - `ni.observation.parent_id` links a computed observation (BP, BMI, cholesterol) to its inputs, one level deep, and is written
   on every sheet save by `_eval_compute_types()`. Do not set `_parent_store` on `ni.observation`: Odoo's `parent_path` update
   matches descendants with a `LIKE` whose prefix comes from another row, which no index serves, so each link scans the whole
@@ -59,5 +68,5 @@ structured measurements with units, interpretation, categories, and reusable obs
 
 - Review `ni_observation/tests/test_compute_code.py` and `ni_observation/tests/test_inverse_value.py` after changing computed
   fields, inverse methods, or unit logic.
-- Run `ni_observation/tests/test_latest_observation.py` after changing the latest-observation views.
+- Run `ni_observation/tests/test_latest_observation.py` after changing the latest-observation views or the trigger.
 - Re-check observation entry, sheet views, and patient or encounter reports after changes to reference data or UI components.
