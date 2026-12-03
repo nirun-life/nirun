@@ -56,20 +56,52 @@ class PatientSmartcard(models.Model):
         for val in vals:
             data = self.parse_card_data(val.get("card_data"))
             val.update(data)
-            if val.get("identifier"):
-                patient = self.env["ni.patient"].search(
-                    [("identification_id", "=", val.get("identifier"))], limit=1
+            if val.get("identifier") and not val.get("patient_id"):
+                company = self.env["res.company"].browse(
+                    val.get("company_id") or self.env.company.id
                 )
+                patient = self._find_patient(val["identifier"], company)
                 if patient:
                     val["patient_id"] = patient.id
         res = super().create(vals)
         return res
 
+    @api.model
+    def _find_patient(self, identifier, company):
+        """The patient with this citizen ID in the log's company (a patient
+        exists once per company), else one shared by all companies."""
+        Patient = self.env["ni.patient"]
+        if not identifier:
+            return Patient
+        for company_ids in ([company.id], [False]):
+            patient = Patient.search(
+                [
+                    ("identification_id", "=", identifier),
+                    ("company_id", "in", company_ids),
+                ],
+                limit=1,
+            )
+            if patient:
+                return patient
+        return Patient
+
+    def _check_patient(self, patient):
+        """A card may only write to the patient with its citizen ID in its
+        company."""
+        self.ensure_one()
+        if patient.identification_id != self.identifier or (
+            patient.company_id and patient.company_id != self.company_id
+        ):
+            raise ValidationError(
+                self.env._(
+                    "This card does not belong to %s in this company.",
+                    patient.display_name,
+                )
+            )
+
     def link_patient(self):
         for rec in self:
-            patient = self.env["ni.patient"].search(
-                [("identification_id", "=", rec.identifier)], limit=1
-            )
+            patient = self._find_patient(rec.identifier, rec.company_id)
             if patient:
                 rec.patient_id = patient
 
@@ -139,13 +171,15 @@ class PatientSmartcard(models.Model):
             return False
 
     def update_to(self, patient=None):
-        patient = patient or self.patient_id
-        if not patient:
-            patient = self.env["ni.patient"].search(
-                [("identification_id", "=", self.identifier)], limit=1
-            )
+        self.ensure_one()
+        patient = (
+            patient
+            or self.patient_id
+            or self._find_patient(self.identifier, self.company_id)
+        )
         if not patient:
             raise ValidationError(self.env._("Patient Not Found"))
+        self._check_patient(patient)
         vals = {
             key: value
             for key, value in self.copy_data()[0].items()
