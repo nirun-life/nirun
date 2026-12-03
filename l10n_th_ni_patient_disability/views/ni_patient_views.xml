@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!--
   ~ Copyright (c) 2026 NSTDA
   -->
@@ -28,13 +28,17 @@
         <field name="inherit_id" ref="ni_patient.ni_patient_view_form" />
         <field name="arch" type="xml">
             <field name="encounter_id" position="after">
-                <field name="has_disability" readonly="1" attrs="{'invisible': [('has_disability', '=', False)]}" />
+                <field
+                    name="has_disability"
+                    readonly="1"
+                    invisible="not has_disability"
+                />
                 <field
                     name="disability_type_ids"
                     widget="many2many_tags"
                     readonly="1"
-                    attrs="{'invisible': [('has_disability', '=', False)]}"
                     options="{'color_field': 'color', 'no_edit_color': 1}"
+                    invisible="not has_disability"
                 />
             </field>
         </field>
@@ -47,16 +51,32 @@
         <field name="arch" type="xml">
             <filter name="alive" position="before">
                 <separator />
-                <filter name="has_disability" string="Has Disability" domain="[('has_disability', '=', True)]" />
+                <filter
+                    name="has_disability"
+                    string="Has Disability"
+                    domain="[('has_disability', '=', True)]"
+                />
                 <separator />
-                <filter name="dis_vision" string="Visual" domain="[('disability_type_ids.code', '=', 'TH-DIS-01')]" />
-                <filter name="dis_hearing" string="Hearing" domain="[('disability_type_ids.code', '=', 'TH-DIS-02')]" />
+                <filter
+                    name="dis_vision"
+                    string="Visual"
+                    domain="[('disability_type_ids.code', '=', 'TH-DIS-01')]"
+                />
+                <filter
+                    name="dis_hearing"
+                    string="Hearing"
+                    domain="[('disability_type_ids.code', '=', 'TH-DIS-02')]"
+                />
                 <filter
                     name="dis_mobility"
                     string="Mobility"
                     domain="[('disability_type_ids.code', '=', 'TH-DIS-03')]"
                 />
-                <filter name="dis_mental" string="Mental" domain="[('disability_type_ids.code', '=', 'TH-DIS-04')]" />
+                <filter
+                    name="dis_mental"
+                    string="Mental"
+                    domain="[('disability_type_ids.code', '=', 'TH-DIS-04')]"
+                />
                 <filter
                     name="dis_intellectual"
                     string="Intellectual"

@@ -3,7 +3,7 @@
 {
     "name": "Disability (Thai Localization)",
     "summary": "Thai disability observations aligned with HL7 FHIR",
-    "version": "16.0.0.2.1",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Healthcare",
     "author": "NSTDA, Piruin P.",
