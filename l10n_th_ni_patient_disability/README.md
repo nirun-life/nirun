@@ -1,6 +1,6 @@
 # Disability — Thai Localization (`l10n_th_ni_patient_disability`)
 
-Odoo 18.0 module extending the Nirun healthcare platform with **Thai disability
+Odoo 19.0 module extending the Nirun healthcare platform with **Thai disability
 tracking** aligned to HL7 FHIR Observation. Records disability status and the 7-category
 Thai disability classification per patient, surfaces disabled patients in dedicated
 views, and can auto-elevate encounter triage priority for patients with a disability.
