@@ -16,7 +16,8 @@ class CareplanWizardObsLine(models.TransientModel):
     observation_id = fields.Many2one(
         "ni.observation",
         string="Observation",
-        domain="[('patient_id', '=', patient_id), ('type_id', '=', observation_type_id)]",
+        domain="[('patient_id', '=', patient_id), "
+        "('type_id', '=', observation_type_id)]",
     )
     occurrence = fields.Datetime(related="observation_id.occurrence", readonly=True)
     selected = fields.Boolean(default=False)
@@ -133,8 +134,8 @@ class CareplanWizardGoalLine(models.TransientModel):
             }
         if goal_code.target_type == "ratio":
             obs_line = obs_line_ids.filtered(
-                lambda l: l.observation_type_id == goal_code.observation_type_id
-                and l.observation_id
+                lambda line: line.observation_type_id == goal_code.observation_type_id
+                and line.observation_id
             )
             if obs_line:
                 last_value = float(obs_line[0].observation_id.value or 0)
@@ -230,8 +231,8 @@ class CareplanWizard(models.TransientModel):
     )
     category_id = fields.Many2one(
         "ni.careplan.category",
-        domain="['|', ('company_id', '=', company_id), '&', ('company_id', '=', False), "
-        "('id', 'in', shared_category_ids)]",
+        domain="['|', ('company_id', '=', company_id), "
+        "'&', ('company_id', '=', False), ('id', 'in', shared_category_ids)]",
     )
     condition_warning = fields.Text(readonly=True)
 
@@ -429,7 +430,7 @@ class CareplanWizard(models.TransientModel):
         self.ensure_one()
         CP = self.env["ni.careplan"]
         selected_obs = self.obs_line_ids.filtered(
-            lambda l: l.selected and l.observation_id
+            lambda line: line.selected and line.observation_id
         ).mapped("observation_id")
         self.write(
             {
@@ -536,7 +537,7 @@ class CareplanWizard(models.TransientModel):
             self.env["ni.medication.request"].create(med_val)
 
         selected_obs = self.obs_line_ids.filtered(
-            lambda l: l.selected and l.observation_id
+            lambda line: line.selected and line.observation_id
         ).mapped("observation_id")
         if selected_obs:
             careplan.write({"observation_ids": [fields.Command.set(selected_obs.ids)]})

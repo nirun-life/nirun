@@ -12,5 +12,6 @@ class ResCompany(models.Model):
         "category_id",
         string="Shared Careplan Categories",
         domain=[("company_id", "=", False)],
-        help="Shared careplan categories this company wants to use, in addition to its own.",
+        help="Shared careplan categories this company wants to use, in addition to "
+        "its own.",
     )

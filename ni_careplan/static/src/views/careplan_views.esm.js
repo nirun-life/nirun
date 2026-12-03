@@ -1,11 +1,11 @@
 /** @odoo-module **/
 
+import {KanbanController} from "@web/views/kanban/kanban_controller";
+import {ListController} from "@web/views/list/list_controller";
+import {kanbanView} from "@web/views/kanban/kanban_view";
+import {listView} from "@web/views/list/list_view";
 import {registry} from "@web/core/registry";
 import {useService} from "@web/core/utils/hooks";
-import {KanbanController} from "@web/views/kanban/kanban_controller";
-import {kanbanView} from "@web/views/kanban/kanban_view";
-import {ListController} from "@web/views/list/list_controller";
-import {listView} from "@web/views/list/list_view";
 
 const WIZARD_ACTION = {
     name: "New Care Plan",

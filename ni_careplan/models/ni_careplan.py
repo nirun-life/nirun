@@ -11,11 +11,6 @@ from odoo.tools.date_utils import relativedelta
 
 _logger = logging.getLogger(__name__)
 
-LOCK_STATE_DICT = {
-    "revoked": [("readonly", True)],
-    "completed": [("readonly", True)],
-}
-
 
 class Careplan(models.Model):
     _name = "ni.careplan"
@@ -32,13 +27,8 @@ class Careplan(models.Model):
         res["intent"] = "plan"
         return res
 
-    period_start = fields.Datetime(
-        readonly=True,
-        states={"draft": [("readonly", False)]},
-    )
+    period_start = fields.Datetime()
     period_end = fields.Datetime(
-        readonly=True,
-        states={"draft": [("readonly", False)]},
         default=lambda _: fields.Datetime.now() + relativedelta(months=3),
     )
     shared_category_ids = fields.Many2many(
@@ -48,10 +38,8 @@ class Careplan(models.Model):
         "ni.careplan.category",
         required=False,
         index=True,
-        readonly=True,
-        states={"draft": [("readonly", False)]},
-        domain="['|', ('company_id', '=', company_id), '&', ('company_id', '=', False), "
-        "('id', 'in', shared_category_ids)]",
+        domain="['|', ('company_id', '=', company_id), "
+        "'&', ('company_id', '=', False), ('id', 'in', shared_category_ids)]",
     )
 
     condition_ids = fields.Many2many(
@@ -62,7 +50,6 @@ class Careplan(models.Model):
         "Diagnosis",
         domain="[('patient_id', '=', patient_id), ('clinical_state', '=', 'active')]",
         context={"default_patient_id": "patient_id"},
-        states=LOCK_STATE_DICT,
     )
     condition_count = fields.Integer(compute="_compute_condition_count")
     goal_mode = fields.Selection(
@@ -70,7 +57,8 @@ class Careplan(models.Model):
     )
     goal_code_ids = fields.Many2many(
         "ni.goal.code",
-        domain="['|', ('specialty_ids', '=', False), ('specialty_ids', '=', user_specialty)]",
+        domain="['|', ('specialty_ids', '=', False), "
+        "('specialty_ids', '=', user_specialty)]",
     )
     goal_text = fields.Html()
     goal_category_id = fields.Many2one(related="category_id.goal_category_id")
@@ -78,7 +66,6 @@ class Careplan(models.Model):
         "ni.goal",
         "careplan_id",
         context={"default_patient_id": "patient_id"},
-        states=LOCK_STATE_DICT,
     )
     goal_review_ids = fields.One2many(related="goal_ids", string="Goal Review")
     goal_count = fields.Integer(compute="_compute_goal_ratio")
@@ -98,26 +85,21 @@ class Careplan(models.Model):
         "ni.service.request",
         "careplan_id",
         domain="[('category_id', '=?', service_category_id), ('intent', '=', 'plan')]",
-        states=LOCK_STATE_DICT,
     )
     service_request_count = fields.Integer(compute="_compute_action_count")
-    medication_request_ids = fields.One2many(
-        "ni.medication.request", "careplan_id", states=LOCK_STATE_DICT
-    )
+    medication_request_ids = fields.One2many("ni.medication.request", "careplan_id")
     medication_request_count = fields.Integer(compute="_compute_action_count")
-    document_ids = fields.One2many(
-        "ni.document.ref", "careplan_id", states=LOCK_STATE_DICT
-    )
+    document_ids = fields.One2many("ni.document.ref", "careplan_id")
     document_count = fields.Integer(compute="_compute_document_count")
     achievement_id = fields.Many2one(
-        "ni.goal.achievement", domain=[("careplan", "=", True)], states=LOCK_STATE_DICT
+        "ni.goal.achievement", domain=[("careplan", "=", True)]
     )
     achievement_decoration = fields.Selection(related="achievement_id.decoration")
     achievement_reason = fields.Html(help="Reason for current achievement")
     achievement_date = fields.Datetime(
-        help="When achievement status took effect", readonly=1
+        help="When achievement status took effect", readonly=True
     )
-    achievement_uid = fields.Many2one("res.users", readonly=1)
+    achievement_uid = fields.Many2one("res.users", readonly=True)
 
     active = fields.Boolean(default=True)
 
@@ -261,7 +243,7 @@ class Careplan(models.Model):
             if rec.goal_mode == "simple":
                 org_goal = rec.goal_ids.mapped("code_id")
                 cmd = []
-                for g in rec.goal_code_ids.filtered(lambda g: g not in org_goal):
+                for g in rec.goal_code_ids - org_goal:
                     cmd.append(
                         Command.create(
                             {
@@ -276,10 +258,9 @@ class Careplan(models.Model):
                             }
                         )
                     )
-                for g in rec.goal_ids.filtered(
-                    lambda g: g.code_id not in rec.goal_code_ids
-                ):
-                    cmd.append(Command.unlink(g.id))
+                for g in rec.goal_ids:
+                    if g.code_id not in rec.goal_code_ids:
+                        cmd.append(Command.unlink(g.id))
                 rec.goal_ids = cmd
 
     template_id = fields.Many2one(
@@ -287,8 +268,6 @@ class Careplan(models.Model):
         index=True,
         ondelete="set null",
         domain="[('category_id', '=?', category_id)]",
-        readonly=True,
-        states={"draft": [("readonly", False)]},
     )
 
     @api.onchange("template_id")
@@ -313,15 +292,17 @@ class Careplan(models.Model):
                     ]
                 ):
                     self.template_id = template
-                    self.with_context({"keep_careplan": not first}).apply_template()
+                    self.with_context(keep_careplan=not first).apply_template()
                     first = False
                 if not first:
                     self.template_id = False
                     return
 
         keep = self.env.context.get("keep_careplan", 0)
-        logging.debug(
-            f"Apply careplan template(id={self.template_id.id}) with context ('keep_careplan'={keep}) "
+        _logger.debug(
+            "Apply careplan template(id=%s) with context ('keep_careplan'=%s)",
+            self.template_id.id,
+            keep,
         )
 
         if self.template_id.condition_code_ids:
@@ -339,8 +320,10 @@ class Careplan(models.Model):
                 )
                 raise UserError(
                     _(
-                        "Not finding patient's conditions related to selected template, "
-                        "Patient should have a least one of following conditions\n\n\t{}"
+                        "Not finding patient's conditions related to selected "
+                        "template, "
+                        "Patient should have a least one of following conditions"
+                        "\n\n\t{}"
                     ).format(condition)
                 )
             if not keep:
@@ -389,7 +372,8 @@ class Careplan(models.Model):
         else:
             raise UserError(
                 _(
-                    "the Selected template not properly setting the patient's conditions."
+                    "the Selected template not properly setting the patient's "
+                    "conditions."
                 )
             )
 
@@ -422,12 +406,7 @@ class Careplan(models.Model):
         return view
 
     def action_print_report(self):
-        action = self.env.ref("ni_careplan.careplan_action_report").read()[0]
-        action["context"] = {
-            "active_ids": self.ids,
-            "active_model": self._name,
-        }
-        return action
+        return self.env.ref("ni_careplan.careplan_action_report").report_action(self)
 
     @api.model
     def _render_diagnosis_html(self, conditions, observations=()):
