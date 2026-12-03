@@ -25,7 +25,10 @@
         <field name="binding_model_id" ref="model_ni_careplan" />
         <field name="binding_type">report</field>
         <field name="binding_view_types">list,form</field>
-        <field name="paperformat_id" ref="ni_careplan.report_paperformat_a4_landscape" />
+        <field
+            name="paperformat_id"
+            ref="ni_careplan.report_paperformat_a4_landscape"
+        />
     </record>
     <template id="careplan_report_template">
         <t t-call="web.html_container">
@@ -39,7 +42,10 @@
                                 <span>Care Plan</span>
                                 <span class="mx-1">·</span>
                                 <span class="me-2" t-field="o.category_id" />
-                                <small class="text-muted mx-2 flex-fill text-end" t-field="o.identifier" />
+                                <small
+                                    class="text-muted mx-2 flex-fill text-end"
+                                    t-field="o.identifier"
+                                />
                             </h2>
                         </div>
                         <div name="provider">
@@ -97,18 +103,24 @@
                                 <tr>
                                     <!-- Conditions / Diagnosis -->
                                     <td class="align-top">
-                                        <t t-out="o._render_diagnosis_html(o.condition_ids, o.observation_ids)" />
+                                        <t
+                                            t-out="o._render_diagnosis_html(o.condition_ids, o.observation_ids)"
+                                        />
                                     </td>
                                     <!-- Goals -->
                                     <td class="align-top">
                                         <t t-if="o.goal_ids">
-                                            <t t-out="o._render_goals_html(o.goal_ids)" />
+                                            <t
+                                                t-out="o._render_goals_html(o.goal_ids)"
+                                            />
                                         </t>
                                         <t t-elif="o.goal_text">
                                             <div t-field="o.goal_text" />
                                         </t>
                                         <t t-else="">
-                                            <span class="text-muted fst-italic">Not specified</span>
+                                            <span
+                                                class="text-muted fst-italic"
+                                            >Not specified</span>
                                         </t>
                                     </td>
                                     <!-- Interventions -->
@@ -129,15 +141,21 @@
                                         </t>
                                         <t t-if="o.achievement_date">
                                             <div class="text-muted small mt-1">
-                                                <span class="fw-bold">Assessment Date:</span>
+                                                <span
+                                                    class="fw-bold"
+                                                >Assessment Date:</span>
                                                 <span
                                                     t-field="o.achievement_date"
                                                     t-options='{"format": "dd/MM/yyyy"}'
                                                 />
                                             </div>
                                         </t>
-                                        <t t-if="not o.achievement_id and not o.achievement_reason">
-                                            <span class="text-muted fst-italic">In progress</span>
+                                        <t
+                                            t-if="not o.achievement_id and not o.achievement_reason"
+                                        >
+                                            <span
+                                                class="text-muted fst-italic"
+                                            >In progress</span>
                                         </t>
                                         <t t-out="o._render_outcome_html(o.goal_ids)" />
                                     </td>
