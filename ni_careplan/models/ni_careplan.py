@@ -28,7 +28,7 @@ class Careplan(models.Model):
 
     @api.model
     def default_get(self, fields):
-        res = super(Careplan, self).default_get(fields)
+        res = super().default_get(fields)
         res["intent"] = "plan"
         return res
 
@@ -238,7 +238,7 @@ class Careplan(models.Model):
             vals["achievement_date"] = fields.Datetime.now()
             vals["achievement_uid"] = self.env.user.id
             vals["state"] = "completed"
-        return super(Careplan, self).write(vals)
+        return super().write(vals)
 
     @api.depends("document_ids")
     def _compute_document_count(self):
@@ -334,7 +334,7 @@ class Careplan(models.Model):
             )
             if not condition:
                 condition = "\n\t".join(
-                    "[{}] {}".format(c.code, c.name) if c.code else c.name
+                    f"[{c.code}] {c.name}" if c.code else c.name
                     for c in self.template_id.mapped("condition_code_ids")
                 )
                 raise UserError(

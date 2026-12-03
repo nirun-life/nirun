@@ -309,7 +309,7 @@ class CareplanWizard(models.TransientModel):
             return
         if not self.condition_ids:
             conditions = "\n\t - ".join(
-                "[{}] {}".format(c.code, c.name) if c.code else c.name
+                f"[{c.code}] {c.name}" if c.code else c.name
                 for c in self.template_id.condition_code_ids
             )
             self.condition_warning = _(
