@@ -3,7 +3,7 @@
 {
     "name": "NHSO Authen",
     "summary": "NHSO authentication integration for Thai healthcare systems",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
