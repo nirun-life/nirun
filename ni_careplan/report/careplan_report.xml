@@ -52,7 +52,7 @@
                             <strong>Provider:</strong>
                             <span class="me-3" t-field="o.company_id.name" />
                             <strong>Author:</strong>
-                            <span class="me-3" t-esc="o.create_uid.name" />
+                            <span class="me-3" t-out="o.create_uid.name" />
                             <strong>Date:</strong>
                             <span t-field="o.period_start" />
                             <t t-if="o.period_end">
@@ -133,7 +133,7 @@
                                     <td class="align-top">
                                         <t t-if="o.achievement_id">
                                             <span class="badge bg-info text-dark mb-2">
-                                                <t t-esc="o.achievement_id.name" />
+                                                <t t-out="o.achievement_id.name" />
                                             </span>
                                         </t>
                                         <t t-if="o.achievement_reason">
@@ -166,14 +166,14 @@
                         <t t-if="o.goal_ids">
                             <div class="text-muted small mt-2">
                                 <span class="fw-bold">Total Goals:</span>
-                                <span t-esc="o.goal_count" />
+                                <span t-out="o.goal_count" />
                                 <span class="mx-1">|</span>
                                 <span class="fw-bold">Achieved:</span>
-                                <span t-esc="o.goal_achieved_count" />
+                                <span t-out="o.goal_achieved_count" />
                                 <t t-if="o.goal_count">
                                     <span>
                                         (
-                                        <t t-esc="'%.0f' % o.goal_ratio" />
+                                        <t t-out="'%.0f' % o.goal_ratio" />
                                         %)
                                     </span>
                                 </t>
