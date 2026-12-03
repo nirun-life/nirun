@@ -23,7 +23,8 @@ class CareplanCategory(models.Model):
         "category_id",
         "company_id",
         string="Opted-in Companies",
-        help="Companies that enabled this shared category via their own careplan configuration.",
+        help="Companies that enabled this shared category via their own careplan "
+        "configuration.",
     )
     parent_id = fields.Many2one("ni.careplan.category", index=True, ondelete="set null")
     parent_path = fields.Char(index=True, unaccent=False)

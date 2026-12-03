@@ -1,6 +1,6 @@
 # Care Plan (`ni_careplan`)
 
-Odoo 16.0 module implementing **HL7 FHIR CarePlan** for the Nirun healthcare platform.
+Odoo 17.0 module implementing **HL7 FHIR CarePlan** for the Nirun healthcare platform.
 Provides structured, goal-driven care plans linked to patient diagnoses, with guided
 creation, template-based defaults, and outcome tracking.
 
@@ -16,7 +16,8 @@ creation, template-based defaults, and outcome tracking.
   period
 - **Evident observations** — attach relevant patient observations as clinical evidence
 - **Custom kanban/list views** — magic-wand "New" button always routes through the
-  wizard; default Odoo "New" button is suppressed
+  wizard; the list and kanban views set `create="0"`, so the default Odoo "New" button
+  is not shown
 - **Calendar view** — plotted by `period_start`/`period_end`, colored by category;
   sidebar filters on patient (with avatar) and category
 
