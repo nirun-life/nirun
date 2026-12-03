@@ -18,7 +18,7 @@ class Patient(models.Model):
     )
     smartcard_id = fields.Many2one(
         "ni.patient.smartcard",
-        "Smart Card Reading Logs",
+        "Last Smart Card Reading",
         help="This patent info refer to Smartcard's Log",
     )
     smartcard_count = fields.Integer(compute="_compute_smartcard_card")
@@ -83,8 +83,8 @@ class Patient(models.Model):
             ("nationality_id", "=", self.nationality_id.id),
             ("identification_id", "=", identification),
         ]
-        if self.id:
-            domain += ("id", "!=", self.id)
+        if self._origin.id:
+            domain.append(("id", "!=", self._origin.id))
         return not bool(self.search(domain, limit=1))
 
     @api.depends("identification_id", "nationality_id")
