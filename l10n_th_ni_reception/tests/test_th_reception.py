@@ -13,16 +13,7 @@ class TestThaiReception(TransactionCase):
         cls.krabi = cls.env["res.country.state"].search(
             [("country_id", "=", cls.th.id), ("code", "=", "TH-81")], limit=1
         )
-        cls.city = cls.env["res.city"].create(
-            {
-                "name": "ต.อ่าวนาง, อ.เมืองกระบี่",
-                "state_id": cls.krabi.id,
-                "country_id": cls.th.id,
-            }
-        )
-        cls.zip = cls.env["res.city.zip"].create(
-            {"name": "81210", "city_id": cls.city.id}
-        )
+        cls.city = ref("l10n_th_base_address.city_th_810116_81210")
         cls.ucs = ref("l10n_th_ni_coverage.cov_UCS")
         cls.ofc = ref("l10n_th_ni_coverage.cov_OFC")
         cls.enc_class = ref("ni_patient.class_AMB")
@@ -33,11 +24,17 @@ class TestThaiReception(TransactionCase):
         )
 
     def test_address_from_the_location(self):
-        rec = self._reception(country_id=self.th.id, zip_id=self.zip.id)
+        rec = self._reception(country_id=self.th.id, city_id=self.city.id)
         self.assertEqual(rec.city_id, self.city)
         self.assertEqual((rec.street2, rec.city), ("ต.อ่าวนาง", "อ.เมืองกระบี่"))
         self.assertEqual(rec.zip, "81210")
         self.assertEqual(rec.state_id, self.krabi)
+
+    def test_typed_address_without_a_city(self):
+        rec = self._reception(street2="Unit 2", city="Vientiane", zip="01000")
+        self.assertEqual(
+            (rec.street2, rec.city, rec.zip), ("Unit 2", "Vientiane", "01000")
+        )
 
     def test_first_coverage_is_used(self):
         rec = self._reception(coverage_type_ids=[(6, 0, (self.ucs | self.ofc).ids)])
@@ -58,12 +55,11 @@ class TestThaiReception(TransactionCase):
     def test_submit_keeps_address_and_coverage(self):
         rec = self._reception(
             country_id=self.th.id,
-            zip_id=self.zip.id,
+            city_id=self.city.id,
             coverage_type_id=self.ofc.id,
         )
         rec.action_submit()
         patient, encounter = rec.patient_id, rec.encounter_id
-        self.assertEqual(patient.zip_id, self.zip)
         self.assertEqual(patient.city_id, self.city)
         self.assertEqual((patient.street2, patient.zip), ("ต.อ่าวนาง", "81210"))
         self.assertEqual(encounter.coverage_type_id, self.ofc)
