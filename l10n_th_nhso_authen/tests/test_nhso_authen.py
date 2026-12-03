@@ -1,14 +1,18 @@
 #  Copyright (c) 2026 NSTDA
 
 import json
+import traceback
 from unittest.mock import MagicMock, patch
 
 from requests.exceptions import ConnectionError as RequestsConnectionError
+from requests.exceptions import HTTPError
 
 from odoo.exceptions import ValidationError
+from odoo.http import serialize_exception
 from odoo.tests import TransactionCase, tagged
 
 GET = "odoo.addons.l10n_th_nhso_authen.models.ni_reception.requests.get"
+LOGGER = "odoo.addons.l10n_th_nhso_authen.models.ni_reception"
 PERSON = "1101700000010"  # a made-up test number
 
 
@@ -104,10 +108,53 @@ class TestNhsoAuthen(TransactionCase):
             with self.assertRaisesRegex(ValidationError, "ไม่พบข้อมูล"):
                 self.reception.action_nhso_authen()
 
-    def test_network_error(self):
-        with patch(GET, side_effect=RequestsConnectionError("down")):
-            with self.assertRaises(ValidationError):
+    def _assert_no_person(self, error, logs):
+        """The citizen ID is in none of the error, its traceback, what the
+        client gets, or the log."""
+        self.assertIsNone(error.__cause__)
+        self.assertIsNone(error.__context__)
+        texts = [
+            str(error),
+            repr(error.args),
+            "".join(
+                traceback.format_exception(type(error), error, error.__traceback__)
+            ),
+            json.dumps(serialize_exception(error)),
+            "\n".join(logs.output),
+        ]
+        for text in texts:
+            self.assertNotIn(PERSON, text)
+
+    def test_http_error_hides_the_url(self):
+        url = (
+            "https://nhso.invalid/authencodeapi/CheckAuthenStatus"
+            f"?personalId={PERSON}&serviceDate=2026-01-05"
+        )
+        res = response(answer())
+        res.status_code = 503
+        res.raise_for_status.side_effect = HTTPError(
+            f"503 Server Error: Service Unavailable for url: {url}", response=res
+        )
+        with patch(GET, return_value=res), self.assertLogs(LOGGER, "WARNING") as logs:
+            with self.assertRaises(ValidationError) as caught:
                 self.reception.action_nhso_authen()
+        self._assert_no_person(caught.exception, logs)
+        self.assertIn("HTTPError 503", logs.output[0])
+
+    def test_network_error(self):
+        error = RequestsConnectionError(f"down: personalId={PERSON}")
+        with patch(GET, side_effect=error), self.assertLogs(LOGGER, "WARNING") as logs:
+            with self.assertRaises(ValidationError) as caught:
+                self.reception.action_nhso_authen()
+        self._assert_no_person(caught.exception, logs)
+
+    def test_answer_not_json(self):
+        res = response(answer())
+        res.json.side_effect = ValueError(f"bad JSON near {PERSON}")
+        with patch(GET, return_value=res), self.assertLogs(LOGGER, "WARNING") as logs:
+            with self.assertRaises(ValidationError) as caught:
+                self.reception.action_nhso_authen()
+        self._assert_no_person(caught.exception, logs)
 
     def test_test_mode_sends_nothing(self):
         self.config.set_param("l10n_th_nhso_authen.test_env", True)
