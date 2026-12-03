@@ -1,5 +1,5 @@
 #  Copyright (c) 2024 NSTDA
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class Patient(models.Model):
@@ -41,7 +41,7 @@ class Patient(models.Model):
         if self.deceased:
             ctx.update({"create": False})
         view = {
-            "name": _("Careplan"),
+            "name": self.env._("Careplan"),
             "res_model": "ni.careplan",
             "type": "ir.actions.act_window",
             "target": ctx.pop("target", "current"),

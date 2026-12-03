@@ -1,7 +1,7 @@
 #  Copyright (c) 2025 NSTDA
 import ast
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class Condition(models.Model):
@@ -27,7 +27,7 @@ class Condition(models.Model):
             .sudo()
             ._for_xml_id("ni_careplan.ni_careplan_action")
         )
-        action["display_name"] = _("%(name)s's Careplan", name=self.name)
+        action["display_name"] = self.env._("%(name)s's Careplan", name=self.name)
         context = action["context"].replace("active_id", str(self.id))
         context = ast.literal_eval(context)
         context.update(
@@ -77,7 +77,7 @@ class Diagnosis(models.Model):
             .sudo()
             ._for_xml_id("ni_careplan.ni_careplan_action")
         )
-        action["display_name"] = _("%(name)s's Careplan", name=self.name)
+        action["display_name"] = self.env._("%(name)s's Careplan", name=self.name)
         context = action["context"].replace("active_id", str(self.id))
         context = ast.literal_eval(context)
         context.update(
@@ -125,11 +125,11 @@ class Diagnosis(models.Model):
             if plan:
                 return {
                     "warning": {
-                        "title": _("Warning!"),
-                        "message": _(
+                        "title": self.env._("Warning!"),
+                        "message": self.env._(
                             "Careplan '%s' was already drafted or currently active "
-                            "for this patient"
-                        )
-                        % (self.template_id.name),
+                            "for this patient",
+                            rec.template_id.name,
+                        ),
                     }
                 }

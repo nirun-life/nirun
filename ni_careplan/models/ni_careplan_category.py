@@ -1,5 +1,5 @@
 #  Copyright (c) 2024 NSTDA
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class CareplanCategory(models.Model):
@@ -15,7 +15,10 @@ class CareplanCategory(models.Model):
         return self.env.company.id
 
     company_id = fields.Many2one(
-        "res.company", required=False, index=True, default=_default_company_id
+        "res.company",
+        required=False,
+        index=True,
+        default=lambda self: self._default_company_id(),
     )
     opted_company_ids = fields.Many2many(
         "res.company",
@@ -56,4 +59,6 @@ class CareplanCategory(models.Model):
     @api.constrains("parent_id")
     def _check_parent_id(self):
         if self._has_cycle():
-            raise models.ValidationError(_("Error! You cannot create recursive data."))
+            raise models.ValidationError(
+                self.env._("Error! You cannot create recursive data.")
+            )
