@@ -69,3 +69,17 @@ class TestThaiReception(TransactionCase):
         self.assertEqual(encounter.coverage_type_id, self.ofc)
         # the coverage picked on the reception is the patient's coverage too
         self.assertIn(self.ofc, patient.coverage_type_ids)
+
+    def test_submit_adds_coverage_to_an_existing_patient(self):
+        patient = self.env["ni.patient"].create(
+            {
+                "name": "Existing Patient",
+                "coverage_type_ids": [(6, 0, self.ucs.ids)],
+            }
+        )
+        rec = self._reception(patient_id=patient.id, coverage_type_id=self.ofc.id)
+        rec.action_submit()
+        self.assertEqual(rec.patient_id, patient)
+        self.assertEqual(rec.encounter_id.coverage_type_id, self.ofc)
+        # the coverage picked here is added; the patient's own is kept
+        self.assertEqual(patient.coverage_type_ids, self.ucs | self.ofc)
