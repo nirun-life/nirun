@@ -20,7 +20,7 @@ class ServiceRequest(models.Model):
     def _check_careplan_encounter(self):
         for rec in self:
             if rec.careplan_id and rec.encounter_id:
-                # We don't want SR to show on Encounter order when it was created from careplan
+                # a request made from a care plan is not an order of the encounter
                 rec.encounter_id = None
 
     def _check_period_start_encounter(
