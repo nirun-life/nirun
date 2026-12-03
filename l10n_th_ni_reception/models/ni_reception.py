@@ -57,7 +57,17 @@ class Reception(models.Model):
         for rec in self.filtered("coverage_type_id"):
             if rec.coverage_type_id not in rec.coverage_type_ids:
                 rec.coverage_type_ids |= rec.coverage_type_id
-        return super().action_submit()
+        res = super().action_submit()
+        # a new patient gets the coverages from patient_data(); an existing one
+        # keeps its coverages and gets the ones picked here
+        for rec in self:
+            patient = rec.patient_id.sudo()
+            missing = rec.coverage_type_ids - patient.coverage_type_ids
+            if missing:
+                patient.write(
+                    {"coverage_type_ids": [fields.Command.link(c.id) for c in missing]}
+                )
+        return res
 
     @api.depends("state_id", "country_id", "city_id", "zip")
     def _compute_zip_id(self):
