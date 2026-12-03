@@ -12,3 +12,4 @@ from . import (
     test_ni_workflow,
     test_res_company_name_search,
 )
+from . import test_ni_encounter_new_record
