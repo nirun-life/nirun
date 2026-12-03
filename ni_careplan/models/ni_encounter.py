@@ -1,5 +1,5 @@
 #  Copyright (c) 2025 NSTDA
-from odoo import _, models
+from odoo import models
 
 
 class Encounter(models.Model):
@@ -35,7 +35,7 @@ class Encounter(models.Model):
             }
         )
         view = {
-            "name": _("Careplan"),
+            "name": self.env._("Careplan"),
             "res_model": "ni.careplan",
             "type": "ir.actions.act_window",
             "target": ctx.pop("target", "current"),

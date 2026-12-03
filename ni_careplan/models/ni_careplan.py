@@ -4,7 +4,7 @@ import logging
 
 from markupsafe import Markup, escape
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tools.date_utils import relativedelta
@@ -279,7 +279,7 @@ class Careplan(models.Model):
         self.ensure_one()
         if not self.template_id:
             if not self.category_id or not self.category_id.template_ids:
-                raise UserError(_("Please select template"))
+                raise UserError(self.env._("Please select template"))
             else:
                 first = True
                 for template in self.category_id.template_ids.filtered_domain(
@@ -319,12 +319,13 @@ class Careplan(models.Model):
                     for c in self.template_id.mapped("condition_code_ids")
                 )
                 raise UserError(
-                    _(
+                    self.env._(
                         "Not finding patient's conditions related to selected "
                         "template, "
                         "Patient should have a least one of following conditions"
-                        "\n\n\t{}"
-                    ).format(condition)
+                        "\n\n\t%(conditions)s",
+                        conditions=condition,
+                    )
                 )
             if not keep:
                 val = {"condition_ids": [fields.Command.set(condition.ids)]}
@@ -371,7 +372,7 @@ class Careplan(models.Model):
                 self.goal_ids._onchange_code_id()
         else:
             raise UserError(
-                _(
+                self.env._(
                     "the Selected template not properly setting the patient's "
                     "conditions."
                 )
@@ -433,7 +434,7 @@ class Careplan(models.Model):
                 Markup("<span class='text-muted fst-italic'>Not specified</span>")
             )
         if observations:
-            _evidence = _("Evidence")
+            _evidence = self.env._("Evidence")
             parts.append(
                 Markup(
                     f"<div class='fw-bold mt-2 mb-1 small text-muted'>{_evidence}</div>"
@@ -502,7 +503,7 @@ class Careplan(models.Model):
         )
         if not goals_with_obs:
             return Markup("")
-        _outcome = _("Outcome")
+        _outcome = self.env._("Outcome")
         parts = [
             Markup(f"<div class='fw-bold mt-2 mb-1 small text-muted'>{_outcome}</div>"),
             Markup("<ul class='mb-0'>"),
@@ -541,7 +542,7 @@ class Careplan(models.Model):
         """
         parts = []
         if services:
-            _service = _("Service")
+            _service = self.env._("Service")
             parts.append(
                 Markup(f"<div class='fw-bold mb-1 small text-muted'>{_service}</div>")
                 + Markup("<ul class='mb-2'>")
@@ -564,7 +565,7 @@ class Careplan(models.Model):
                 parts.append(Markup("</li>"))
             parts.append(Markup("</ul>"))
         if medications:
-            _medication = _("Medication")
+            _medication = self.env._("Medication")
             parts.append(
                 Markup(
                     f"<div class='fw-bold mb-1 small text-muted'>{_medication}</div>"

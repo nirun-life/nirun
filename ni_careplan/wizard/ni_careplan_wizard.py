@@ -1,6 +1,6 @@
 #  Copyright (c) 2025 NSTDA
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.tools.date_utils import relativedelta
 
 
@@ -10,12 +10,9 @@ class CareplanWizardObsLine(models.TransientModel):
 
     wizard_id = fields.Many2one("ni.careplan.wizard", required=True, ondelete="cascade")
     patient_id = fields.Many2one(related="wizard_id.patient_id")
-    observation_type_id = fields.Many2one(
-        "ni.observation.type", required=True, string="Observation Type"
-    )
+    observation_type_id = fields.Many2one("ni.observation.type", required=True)
     observation_id = fields.Many2one(
         "ni.observation",
-        string="Observation",
         domain="[('patient_id', '=', patient_id), "
         "('type_id', '=', observation_type_id)]",
     )
@@ -313,10 +310,12 @@ class CareplanWizard(models.TransientModel):
                 f"[{c.code}] {c.name}" if c.code else c.name
                 for c in self.template_id.condition_code_ids
             )
-            self.condition_warning = _(
+            self.condition_warning = self.env._(
                 "Not finding patient's conditions related to selected template, "
-                "Patient should have a least one of following conditions\n\n\t - {}"
-            ).format(conditions)
+                "Patient should have a least one of following conditions"
+                "\n\n\t - %(conditions)s",
+                conditions=conditions,
+            )
 
     def _reopen_wizard(self):
         context = dict(self.env.context)

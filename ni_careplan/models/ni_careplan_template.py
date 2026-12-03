@@ -13,7 +13,10 @@ class CareplanTemplate(models.Model):
         return self.env.company.id
 
     company_id = fields.Many2one(
-        "res.company", required=False, index=True, default=_default_company_id
+        "res.company",
+        required=False,
+        index=True,
+        default=lambda self: self._default_company_id(),
     )
     shared_category_ids = fields.Many2many(
         related="company_id.careplan_category_ids",
