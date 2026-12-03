@@ -29,7 +29,7 @@ class Patient(models.Model):
 
     @api.model
     def default_get(self, fields):
-        res = super(Patient, self).default_get(fields)
+        res = super().default_get(fields)
         if "nationality_id" in fields and "nationality_id" not in res:
             res["nationality_id"] = self.env.ref("base.th").id
         return res
