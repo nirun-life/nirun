@@ -39,7 +39,6 @@ class PatientSmartcard(models.Model):
     card_ref = fields.Char("เลขที่บัตร")
 
     identifier = fields.Char("เลขประจำตัวประชาชน")
-    display_name = fields.Char("ชื่อ-นามสกุล", compute="_compute_display_name")
     title_id = fields.Many2one("res.partner.title", "คำนำหน้า")
     firstname = fields.Char("ชื่อ")
     middle_name = fields.Char("ชื่อกลาง")
