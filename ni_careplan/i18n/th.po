@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 17.0\n"
+"Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-02 07:51+0000\n"
 "PO-Revision-Date: 2026-12-02 07:51+0000\n"
@@ -18,8 +18,6 @@ msgstr ""
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_condition.py:0
-#: code:addons/ni_careplan/models/ni_condition.py:0
-#, python-format
 msgid "%(name)s's Careplan"
 msgstr "แผนการดูแล%(name)s"
 
@@ -77,6 +75,16 @@ msgid ""
 msgstr ""
 "<i class=\"fa fa-bullseye text-danger\" aria-hidden=\"true\" title=\"goal\"/>\n"
 "                                        <span class=\"small mx-2\">เป้าหมาย :</span>"
+
+#. module: ni_careplan
+#: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_wizard_obs_line_view_kanban
+msgid "<i class=\"fa fa-calendar-o me-1\" title=\"Date\"/>"
+msgstr "<i class=\"fa fa-calendar-o me-1\" title=\"วันที่\"/>"
+
+#. module: ni_careplan
+#: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_wizard_service_line_view_kanban
+msgid "<i class=\"fa fa-clock-o me-1\" title=\"Timing\"/>"
+msgstr "<i class=\"fa fa-clock-o me-1\" title=\"ช่วงเวลา\"/>"
 
 #. module: ni_careplan
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_view_kanban
@@ -333,18 +341,22 @@ msgid "Care Plan Wizard"
 msgstr "วางแผนการดูแล"
 
 #. module: ni_careplan
+#: model:ir.model.fields,field_description:ni_careplan.field_ni_encounter__careplan_ids
+#: model:ir.model.fields,field_description:ni_careplan.field_ni_patient__careplan_ids
+msgid "Care Plans"
+msgstr "แผนการดูแล"
+
+#. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_encounter.py:0
 #: code:addons/ni_careplan/models/ni_patient.py:0
 #: model:ir.actions.act_window,name:ni_careplan.ni_careplan_action
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_condition__careplan_ids
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_document_ref__careplan_id
-#: model:ir.model.fields,field_description:ni_careplan.field_ni_encounter__careplan_ids
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_encounter_diagnosis__careplan_ids
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_goal__careplan_id
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_goal_achievement__careplan
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_medication_request__careplan_id
-#: model:ir.model.fields,field_description:ni_careplan.field_ni_patient__careplan_ids
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_service_request__careplan_id
 #: model:ir.ui.menu,name:ni_careplan.careplan_menu
 #: model:ir.ui.menu,name:ni_careplan.careplan_menu_root
@@ -352,14 +364,12 @@ msgstr "วางแผนการดูแล"
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_encounter_diagnosis_view_form_inherit
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_encounter_diagnosis_view_tree_inherit
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_patient_view_form_inherit
-#, python-format
 msgid "Careplan"
 msgstr "แผนการดูแล"
 
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_condition.py:0
-#, python-format
 msgid "Careplan '%s' was already drafted or currently active for this patient"
 msgstr "มีแผนการดูแล '%s' ถูกร่างไว้แล้วหรือระหว่างใช้งาน"
 
@@ -653,7 +663,6 @@ msgstr "เอกสารเกี่ยวข้องกับ"
 
 #. module: ni_careplan
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__dosage_id
-#: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__medication_dosage_ids
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_template_medication_request_view_form
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_template_medication_request_view_tree
 msgid "Dosage"
@@ -690,20 +699,24 @@ msgid "Dosage Template"
 msgstr "แม่แบบวิธีการใช้ยา"
 
 #. module: ni_careplan
+#: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__dosage_when
+msgid "Dosage When"
+msgstr "เมื่อ"
+
+#. module: ni_careplan
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__dose
 msgid "Dose"
 msgstr "เข็ม"
 
 #. module: ni_careplan
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__dose_unit_id
-#: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__medication_dose_unit_id
 msgid "Dose Unit"
 msgstr "หน่วย"
 
 #. module: ni_careplan
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_view_kanban
 msgid "Dropdown menu"
-msgstr "เมนู"
+msgstr ""
 
 #. module: ni_careplan
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan__duration
@@ -775,7 +788,6 @@ msgstr "บังคับความเชี่ยวชาญ"
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_careplan_category.py:0
-#, python-format
 msgid "Error! You cannot create recursive data."
 msgstr "ข้อผิดพลาด!คุณไม่สามารถสร้างข้อมูลแบบเรียกซ้ำได้"
 
@@ -792,7 +804,6 @@ msgstr "จำนวนครั้งที่เกิดขึ้นต่อ
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_careplan.py:0
-#, python-format
 msgid "Evidence"
 msgstr "หลักฐาน"
 
@@ -1087,9 +1098,18 @@ msgstr "ตัววัดผล"
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_view_form
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_wizard_medication_line_view_form
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_wizard_view_form
-#, python-format
 msgid "Medication"
 msgstr "ยา"
+
+#. module: ni_careplan
+#: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__medication_dosage_ids
+msgid "Medication Dosages"
+msgstr "ขนาดและวิธีใช้ยา"
+
+#. module: ni_careplan
+#: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__medication_dose_unit_id
+msgid "Medication Dose Unit"
+msgstr "หน่วย"
 
 #. module: ni_careplan
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__name
@@ -1161,7 +1181,6 @@ msgstr "ชื่อ"
 #. module: ni_careplan
 #. odoo-javascript
 #: code:addons/ni_careplan/static/src/views/careplan_views.xml:0
-#, python-format
 msgid "New"
 msgstr "ใหม่"
 
@@ -1200,7 +1219,6 @@ msgstr "ไม่ตรงกับ"
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/wizard/ni_careplan_wizard.py:0
-#, python-format
 msgid ""
 "Not finding patient's conditions related to selected template, Patient should have a least one of following conditions\n"
 "\n"
@@ -1213,7 +1231,6 @@ msgstr ""
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_careplan.py:0
-#, python-format
 msgid ""
 "Not finding patient's conditions related to selected template, Patient should have a least one of following conditions\n"
 "\n"
@@ -1304,7 +1321,6 @@ msgstr "ไม่บังคับ, กรองตามหมวดหมู�
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_careplan.py:0
-#, python-format
 msgid "Outcome"
 msgstr "ผลลัพธ์"
 
@@ -1376,7 +1392,6 @@ msgstr "หน่วยเวลา"
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_careplan.py:0
-#, python-format
 msgid "Please select template"
 msgstr "กรุณาระบุแม่แบบ"
 
@@ -1539,7 +1554,6 @@ msgstr "ลำดับ"
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_template_view_form
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_view_form
 #: model_terms:ir.ui.view,arch_db:ni_careplan.ni_careplan_wizard_view_form
-#, python-format
 msgid "Service"
 msgstr "กิจกรรม"
 
@@ -1795,7 +1809,6 @@ msgstr "ประเภทค่า"
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_condition.py:0
-#, python-format
 msgid "Warning!"
 msgstr "คำเตือน!"
 
@@ -1810,7 +1823,6 @@ msgid "What request fulfills"
 msgstr "คำสั่งนี้เพื่อตอบสิ่งใด"
 
 #. module: ni_careplan
-#: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__dosage_when
 #: model:ir.model.fields,field_description:ni_careplan.field_ni_careplan_template_medication_request__timing_when
 msgid "When"
 msgstr "เมื่อ"
@@ -1852,7 +1864,6 @@ msgstr "วิธีการใช้ยาตัวนี้"
 #. module: ni_careplan
 #. odoo-python
 #: code:addons/ni_careplan/models/ni_careplan.py:0
-#, python-format
 msgid "the Selected template not properly setting the patient's conditions."
 msgstr ""
 
