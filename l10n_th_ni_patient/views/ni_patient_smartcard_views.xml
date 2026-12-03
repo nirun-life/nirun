@@ -15,7 +15,11 @@
         <field name="arch" type="xml">
             <tree create="0" duplicate="0">
                 <field name="create_date" string="อ่านบัตรเมื่อ" />
-                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
                 <field name="identifier" />
                 <field name="display_name" />
                 <field name="device" optional="hide" />
@@ -62,8 +66,15 @@
                     </div>
                     <group>
                         <group>
-                            <field name="company_id" groups="base.group_multi_company" />
-                            <field name="user_id" widget="many2one_avatar" readonly="1" />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field
+                                name="user_id"
+                                widget="many2one_avatar"
+                                readonly="1"
+                            />
                             <field name="create_date" />
                             <field name="patient_id" readonly="1" />
                             <field name="device" readonly="1" />
@@ -109,7 +120,11 @@
                                 </group>
                             </group>
                         </page>
-                        <page name="raw_data" string="Raw Data" groups="base.group_no_one">
+                        <page
+                            name="raw_data"
+                            string="Raw Data"
+                            groups="base.group_no_one"
+                        >
                             <field name="card_data" />
                         </page>
                     </notebook>
