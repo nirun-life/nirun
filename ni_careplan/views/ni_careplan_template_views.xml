@@ -6,7 +6,7 @@
     <record id="ni_careplan_template_action" model="ir.actions.act_window">
         <field name="name">Careplan Template</field>
         <field name="res_model">ni.careplan.template</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
     <record id="ni_careplan_template_view_search" model="ir.ui.view">
         <field name="name">ni.careplan.template.view.search</field>
@@ -55,10 +55,10 @@
         </field>
     </record>
     <record id="ni_careplan_template_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.template.view.tree</field>
+        <field name="name">ni.careplan.template.view.list</field>
         <field name="model">ni.careplan.template</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="sequence" widget="handle" />
                 <field name="name" />
                 <field name="code" optional="show" />
@@ -82,7 +82,7 @@
                 <field name="system_id" optional="hide" />
                 <field name="color" optional="hide" widget="color_picker" />
                 <field name="active" optional="hide" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_template_view_form" model="ir.ui.view">
@@ -158,15 +158,15 @@
         </field>
     </record>
     <record id="ni_careplan_template_service_request_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.template.service.request.view.tree</field>
+        <field name="name">ni.careplan.template.service.request.view.list</field>
         <field name="model">ni.careplan.template.service.request</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="company_id" column_invisible="1" />
                 <field name="service_ids" column_invisible="1" />
                 <field name="name" />
                 <field name="timing_tmpl_id" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_template_service_request_view_form" model="ir.ui.view">
@@ -218,14 +218,14 @@
         </field>
     </record>
     <record id="ni_careplan_template_medication_request_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.template.medication.request.view.tree</field>
+        <field name="name">ni.careplan.template.medication.request.view.list</field>
         <field name="model">ni.careplan.template.medication.request</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="quantity" />
                 <field name="dosage_display" string="Dosage" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_template_medication_request_view_form" model="ir.ui.view">

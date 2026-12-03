@@ -6,7 +6,7 @@
     <record id="ni_careplan_category_action" model="ir.actions.act_window">
         <field name="name">Careplan Category</field>
         <field name="res_model">ni.careplan.category</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
     <record id="ni_careplan_category_view_search" model="ir.ui.view">
         <field name="name">ni.careplan.category.view.search</field>
@@ -51,10 +51,10 @@
         </field>
     </record>
     <record id="ni_careplan_category_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.category.view.tree</field>
+        <field name="name">ni.careplan.category.view.list</field>
         <field name="model">ni.careplan.category</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="sequence" widget="handle" />
                 <field name="name" />
                 <field name="code" optional="show" />
@@ -72,7 +72,7 @@
                     groups="base.group_multi_company"
                     optional="hide"
                 />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_category_view_form" model="ir.ui.view">
