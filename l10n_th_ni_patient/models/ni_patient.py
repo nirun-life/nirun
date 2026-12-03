@@ -105,16 +105,12 @@ class Patient(models.Model):
                 pin.validate(rec.identification_id)
                 if pin.compact(rec.identification_id) != rec.identification_id:
                     _logger.debug(
-                        "Compact Identification No. from {} to {}".format(
-                            rec.identification_id, pin.compact(rec.identification_id)
-                        )
+                        f"Compact Identification No. from {rec.identification_id} to {pin.compact(rec.identification_id)}"
                     )
                     rec.identification_id = pin.compact(rec.identification_id)
             except InvalidIdentificationID:
                 _logger.debug(
-                    "Identification No. {} [is_valid={}]".format(
-                        rec.identification_id, pin.is_valid(rec.identification_id)
-                    )
+                    f"Identification No. {rec.identification_id} [is_valid={pin.is_valid(rec.identification_id)}]"
                 )
                 raise ValidationError(
                     _("Invalid identification number for Thailand nationality person")
