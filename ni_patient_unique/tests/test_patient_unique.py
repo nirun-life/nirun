@@ -15,7 +15,7 @@ class TestPatientUnique(TransactionCase):
         cls.patient = cls._patient()
 
     @classmethod
-    def _patient(cls, identification_id="1104740100001", **vals):
+    def _patient(cls, identification_id="1104740100018", **vals):
         partner = cls.env["res.partner"].create({"name": "Unique"})
         return cls.env["ni.patient"].create(
             {
@@ -33,7 +33,7 @@ class TestPatientUnique(TransactionCase):
                 self._patient()
 
     def test_write(self):
-        other = self._patient(identification_id="1104740100002")
+        other = self._patient(identification_id="1104740100026")
         with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError):
             with self.env.cr.savepoint():
                 other.identification_id = self.patient.identification_id
@@ -48,9 +48,9 @@ class TestPatientUnique(TransactionCase):
         self.assertTrue(self._patient(identification_id=False))
 
     def test_stored(self):
-        self.patient.partner_id.identification_id = "1104740100003"
+        self.patient.partner_id.identification_id = "1104740100034"
         self.patient.flush_recordset()
         self.env.cr.execute(
             "SELECT identification_id FROM ni_patient WHERE id = %s", [self.patient.id]
         )
-        self.assertEqual(self.env.cr.fetchone()[0], "1104740100003")
+        self.assertEqual(self.env.cr.fetchone()[0], "1104740100034")
