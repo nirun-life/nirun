@@ -224,10 +224,10 @@
         </field>
     </record>
     <record id="ni_careplan_wizard_obs_line_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.wizard.obs.line.view.tree</field>
+        <field name="name">ni.careplan.wizard.obs.line.view.list</field>
         <field name="model">ni.careplan.wizard.obs.line</field>
         <field name="arch" type="xml">
-            <tree decoration-muted="not selected">
+            <list decoration-muted="not selected">
                 <field name="patient_id" column_invisible="1" />
                 <field
                     name="selected"
@@ -242,7 +242,7 @@
                     options="{'no_create': True}"
                 />
                 <field name="occurrence" optional="show" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_wizard_obs_line_view_kanban" model="ir.ui.view">
@@ -255,7 +255,7 @@
                 <field name="occurrence" />
                 <field name="selected" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_card p-2">
                             <div class="fw-bold">
                                 <t t-esc="record.observation_type_id.value" />
@@ -310,16 +310,16 @@
         </field>
     </record>
     <record id="ni_careplan_wizard_goal_line_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.wizard.goal.line.view.tree</field>
+        <field name="name">ni.careplan.wizard.goal.line.view.list</field>
         <field name="model">ni.careplan.wizard.goal.line</field>
         <field name="arch" type="xml">
-            <tree decoration-muted="not selected">
+            <list decoration-muted="not selected">
                 <field name="selected" widget="boolean_toggle" nolabel="1" />
                 <field name="goal_code_id" string="Goal" optional="hide" />
                 <field name="name" string="Goal Name" />
                 <field name="observation_type_id" string="Measure" optional="show" />
                 <field name="target_display" string="Target" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_wizard_goal_line_view_kanban" model="ir.ui.view">
@@ -333,7 +333,7 @@
                 <field name="target_display" />
                 <field name="selected" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="fw-bold">
                                 <t
@@ -399,15 +399,15 @@
         </field>
     </record>
     <record id="ni_careplan_wizard_service_line_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.wizard.service.line.view.tree</field>
+        <field name="name">ni.careplan.wizard.service.line.view.list</field>
         <field name="model">ni.careplan.wizard.service.line</field>
         <field name="arch" type="xml">
-            <tree decoration-muted="not selected">
+            <list decoration-muted="not selected">
                 <field name="selected" widget="boolean_toggle" nolabel="1" />
                 <field name="name" string="Service Name" />
                 <field name="service_ids" widget="many2many_tags" optional="hide" />
                 <field name="timing_tmpl_id" string="Timing" optional="show" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_wizard_service_line_view_kanban" model="ir.ui.view">
@@ -420,7 +420,7 @@
                 <field name="timing_tmpl_id" />
                 <field name="selected" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="fw-bold">
                                 <t t-esc="record.name.value" />
@@ -477,15 +477,15 @@
         </field>
     </record>
     <record id="ni_careplan_wizard_medication_line_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.wizard.medication.line.view.tree</field>
+        <field name="name">ni.careplan.wizard.medication.line.view.list</field>
         <field name="model">ni.careplan.wizard.medication.line</field>
         <field name="arch" type="xml">
-            <tree decoration-muted="not selected">
+            <list decoration-muted="not selected">
                 <field name="selected" widget="boolean_toggle" nolabel="1" />
                 <field name="medication_id" />
                 <field name="quantity" />
                 <field name="note" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_wizard_medication_line_view_kanban" model="ir.ui.view">
@@ -498,7 +498,7 @@
                 <field name="note" />
                 <field name="selected" />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="fw-bold">
                                 <t t-esc="record.medication_id.value" />

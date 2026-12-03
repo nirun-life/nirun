@@ -7,7 +7,7 @@
         <field name="name">Careplan</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">ni.careplan</field>
-        <field name="view_mode">kanban,calendar,tree,form</field>
+        <field name="view_mode">kanban,calendar,list,form</field>
         <field name="context">{'create': 1}</field>
     </record>
     <record id="ni_careplan_view_search" model="ir.ui.view">
@@ -44,10 +44,10 @@
         </field>
     </record>
     <record id="ni_careplan_view_tree" model="ir.ui.view">
-        <field name="name">ni.careplan.view.tree</field>
+        <field name="name">ni.careplan.view.list</field>
         <field name="model">ni.careplan</field>
         <field name="arch" type="xml">
-            <tree js_class="ni_careplan_tree" create="0">
+            <list js_class="ni_careplan_tree" create="0">
                 <field name="encounter_id" column_invisible="1" />
                 <field name="patient_id" column_invisible="1" />
                 <field name="category_id" widget="badge" />
@@ -64,7 +64,7 @@
                         string="Add care plan"
                     />
                 </control>
-            </tree>
+            </list>
         </field>
     </record>
     <record id="ni_careplan_view_form" model="ir.ui.view">
@@ -260,7 +260,7 @@
                                             <field name="is_achieved" />
                                             <field name="state_achievable" />
                                             <templates>
-                                                <t t-name="kanban-box">
+                                                <t t-name="card">
                                                     <div t-attf-class="oe_kanban_card">
                                                         <div class="oe_kanban_details">
                                                             <button
@@ -412,7 +412,7 @@
                     colors="{ &quot;active&quot;: &quot;info&quot;, &quot;completed&quot;: &quot;success&quot;, &quot;revoked&quot;: &quot;danger&quot;}"
                 />
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="oe_kanban_card oe_kanban_global_click">
                             <div class="o_kanban_record_top mb-3">
                                 <div class="o_kanban_record_headings">

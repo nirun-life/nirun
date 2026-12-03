@@ -27,7 +27,7 @@ class CareplanCategory(models.Model):
         "configuration.",
     )
     parent_id = fields.Many2one("ni.careplan.category", index=True, ondelete="set null")
-    parent_path = fields.Char(index=True, unaccent=False)
+    parent_path = fields.Char(index=True)
 
     goal_category_id = fields.Many2one("ni.goal.category", help="Default goal category")
     service_category_id = fields.Many2one(
