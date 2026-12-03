@@ -468,9 +468,10 @@ class Encounter(models.Model):
     def onchange_re_admit(self):
         for rec in self:
             if rec.re_admission:
+                # In a form onchange the patient is a new record: use its origin id.
                 last_enc = self.search(
                     [
-                        ("patient_id", "=", rec.patient_id.id),
+                        ("patient_id", "=", rec.patient_id._origin.id),
                         ("state", "=", "finished"),
                     ],
                     order="period_end desc, period_start desc",
@@ -491,12 +492,16 @@ class Encounter(models.Model):
 
     def _get_another_active_encounter(self):
         self.ensure_one()
+        # In a form onchange the patient is a new record: use its origin id.
+        patient_id = self.patient_id._origin.id
+        if not patient_id:
+            return self.env["ni.encounter"]
         return (
             self.env["ni.encounter"]
             .sudo()
             .search(
                 [
-                    ("patient_id", "=", self.patient_id.id),
+                    ("patient_id", "=", patient_id),
                     ("name", "!=", self.name),
                     ("state", "in", ["draft", "planned", "in-progress"]),
                 ],
