@@ -3,7 +3,7 @@
 {
     "name": "Thai Coverage",
     "summary": "Thai localization for insurance coverage and benefits",
-    "version": "16.0.0.1.2",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
