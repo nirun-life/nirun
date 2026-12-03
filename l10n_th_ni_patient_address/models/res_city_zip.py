@@ -33,9 +33,7 @@ class ResCityZip(models.Model):
                     args += [("sub_district_code", operator, code)]
                 return self._search(args, limit=limit, access_rights_uid=name_get_uid)
 
-        return super(ResCityZip, self)._name_search(
-            name, args, operator, limit, name_get_uid
-        )
+        return super()._name_search(name, args, operator, limit, name_get_uid)
 
     def name_get(self):
         """OVERRIDE Get the proper display name formatted as 'ZIP, name, state, country'.
