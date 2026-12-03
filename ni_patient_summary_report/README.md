@@ -44,6 +44,9 @@ also adds encounter-class actions and company options that control how some medi
 
 ## Verification
 
-- Re-check all three printable outputs after report-template or CSS changes.
+- `tests/test_summary_reports.py` renders the summary, medical referral, medical certificate and signature-list reports on an
+  encounter with a problem-list condition, an allergy and procedures (one still running, without an end time). The templates
+  read the language through the record's `env`, so they also render without a web request (mail attachments, tests).
+- Re-check all four printable outputs after report-template or CSS changes.
 - Confirm encounter-class print actions still launch the correct reports.
 - Review company-specific medical certificate settings whenever certificate output changes.
