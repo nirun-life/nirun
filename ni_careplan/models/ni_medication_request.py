@@ -7,7 +7,7 @@ class MedicationRequest(models.Model):
 
     @api.model
     def default_get(self, fields):
-        res = super(MedicationRequest, self).default_get(fields)
+        res = super().default_get(fields)
         if "careplan_id" in res:
             res["intent"] = "plan"
         return res

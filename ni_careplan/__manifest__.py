@@ -3,7 +3,7 @@
 {
     "name": "Care Plan",
     "summary": "Care planning including goals, services, and outcomes tracking",
-    "version": "16.0.0.1.5",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
