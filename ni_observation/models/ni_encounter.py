@@ -124,15 +124,23 @@ class Encounter(models.Model):
     def _compute_observation_latest(self):
         observations = self.env["ni.encounter.observation"]
         for rec in self:
-            vs_lines = observations.search(
-                [
-                    ("encounter_id", "=", rec.id),
-                    ("category_id.code", "=", "vital-signs"),
-                ]
-            )
-            lab_lines = observations.search(
-                [("encounter_id", "=", rec.id), ("category_id.code", "=", "laboratory")]
-            )
+            # A new record (form onchange) has a NewId: search by its origin id,
+            # and find nothing when it has none yet.
+            encounter_id = rec._origin.id
+            vs_lines = lab_lines = observations
+            if encounter_id:
+                vs_lines = observations.search(
+                    [
+                        ("encounter_id", "=", encounter_id),
+                        ("category_id.code", "=", "vital-signs"),
+                    ]
+                )
+                lab_lines = observations.search(
+                    [
+                        ("encounter_id", "=", encounter_id),
+                        ("category_id.code", "=", "laboratory"),
+                    ]
+                )
             rec.observation_latest_count = len(rec.observation_latest_ids)
             rec.observation_latest_vital_sign_ids = vs_lines
             rec.observation_latest_vital_sign_count = len(vs_lines)
