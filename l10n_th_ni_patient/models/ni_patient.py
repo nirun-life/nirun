@@ -66,7 +66,10 @@ class Patient(models.Model):
     def link_smartcard(self):
         for rec in self.filtered("identification_id"):
             card = self.env["ni.patient.smartcard"].search(
-                [("identifier", "=", rec.identification_id)],
+                [
+                    ("identifier", "=", rec.identification_id),
+                    ("company_id", "=", rec.company_id.id),
+                ],
                 order="create_date desc",
                 limit=1,
             )
