@@ -16,11 +16,11 @@
             (
                 "after",
                 "web/static/src/scss/primary_variables.scss",
-                "/web_enterprise_theme/static/src/scss/_assets_primary_variables.scss",
+                "web_enterprise_theme/static/src/scss/_assets_primary_variables.scss",
             ),
         ],
         "web.assets_backend": [
-            "/web_enterprise_theme/static/src/scss/assets_backend.scss",
+            "web_enterprise_theme/static/src/scss/assets_backend.scss",
         ],
     },
     "application": True,

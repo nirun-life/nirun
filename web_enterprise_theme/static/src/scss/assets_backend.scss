@@ -1,7 +1,14 @@
+// Core dropped o-form-sheet-negative-margin in 17.0; the sheet padding is a CSS
+// variable from 17.0, which core's own full-width rows use the same way
+@mixin o-theme-sheet-negative-margin {
+    margin-left: calc(var(--formView-sheet-padding-x) * -1);
+    margin-right: calc(var(--formView-sheet-padding-x) * -1);
+}
+
 @mixin x2many-list-sheet-fill($marginTop: 0px) {
     display: block;
     width: auto;
-    @include o-form-sheet-negative-margin;
+    @include o-theme-sheet-negative-margin;
     margin-top: $marginTop;
     border-top-width: 0;
 
@@ -208,7 +215,7 @@
 
 .o_notebook {
     .o_notebook_headers {
-        @include o-form-sheet-negative-margin;
+        @include o-theme-sheet-negative-margin;
 
         .nav-tabs {
             @include o-form-sheet-inner-left-padding;
