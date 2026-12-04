@@ -2,7 +2,6 @@
 
 from odoo import api, fields, models
 
-
 ADDRESS_FIELDS = ("street2", "city", "zip", "state_id")
 
 
