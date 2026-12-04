@@ -24,43 +24,56 @@ LATIN_REQUIRED = {ord(character) for character in "AZaz09 !?.,-"}
 THAI_REQUIRED = {0x0E01, 0x0E17, 0x0E22, 0x0E32, 0x0E44}
 SOURCE_SHA256 = {
     "NotoSans/NotoSans-Bold.ttf": (
-        "cf382cad35e731fc4f13b1bf068c5085cd17bee2141014cc94919c140529488d"  # pragma: allowlist secret
+        "cf382cad35e731fc4f13b1bf068c5085"  # pragma: allowlist secret
+        "cd17bee2141014cc94919c140529488d"  # pragma: allowlist secret
     ),
     "NotoSans/NotoSans-BoldItalic.ttf": (
-        "8e03bc4b40dac226540463acf0bcab3e2812e04fff522b293b0fa818147d88e5"  # pragma: allowlist secret
+        "8e03bc4b40dac226540463acf0bcab3e"  # pragma: allowlist secret
+        "2812e04fff522b293b0fa818147d88e5"  # pragma: allowlist secret
     ),
     "NotoSans/NotoSans-Italic.ttf": (
-        "380a500e3dda76d955dadc77053227cc61149814737dc9f7d973d09415ad851f"  # pragma: allowlist secret
+        "380a500e3dda76d955dadc77053227cc"  # pragma: allowlist secret
+        "61149814737dc9f7d973d09415ad851f"  # pragma: allowlist secret
     ),
     "NotoSans/NotoSans-Light.ttf": (
-        "66fd7f79509ede9d6c00f5b94d20b3076c66fe065737efa5b7ef1d44d294f435"  # pragma: allowlist secret
+        "66fd7f79509ede9d6c00f5b94d20b307"  # pragma: allowlist secret
+        "6c66fe065737efa5b7ef1d44d294f435"  # pragma: allowlist secret
     ),
     "NotoSans/NotoSans-Medium.ttf": (
-        "9d0511ca54de389e3ef4e8a8accdd94e6fdf73eb144f7bba2017e55924092822"  # pragma: allowlist secret
+        "9d0511ca54de389e3ef4e8a8accdd94e"  # pragma: allowlist secret
+        "6fdf73eb144f7bba2017e55924092822"  # pragma: allowlist secret
     ),
     "NotoSans/NotoSans-MediumItalic.ttf": (
-        "b2f76c30f04b3c9860487cb2e14828e8e79b49788a213ca6ff8319816d06e4f8"  # pragma: allowlist secret
+        "b2f76c30f04b3c9860487cb2e14828e8"  # pragma: allowlist secret
+        "e79b49788a213ca6ff8319816d06e4f8"  # pragma: allowlist secret
     ),
     "NotoSans/NotoSans-Regular.ttf": (
-        "3be6b371cef19ed6add589bd106444ab74c9793bc812d3159298b73d00ee011c"  # pragma: allowlist secret
+        "3be6b371cef19ed6add589bd106444ab"  # pragma: allowlist secret
+        "74c9793bc812d3159298b73d00ee011c"  # pragma: allowlist secret
     ),
     "NotoSans/NotoSans-SemiBold.ttf": (
-        "6a27c11bf011fbe565c4d5be9ab49d8535c7cfefeb3aa44dad5d1339f68aad1b"  # pragma: allowlist secret
+        "6a27c11bf011fbe565c4d5be9ab49d85"  # pragma: allowlist secret
+        "35c7cfefeb3aa44dad5d1339f68aad1b"  # pragma: allowlist secret
     ),
     "NotoSansThai/NotoSansThai-Bold.ttf": (
-        "efdc236dd6612b8d388f6d8e4bafb37a10ee3c3496002a542d1ef654de7f1445"  # pragma: allowlist secret
+        "efdc236dd6612b8d388f6d8e4bafb37a"  # pragma: allowlist secret
+        "10ee3c3496002a542d1ef654de7f1445"  # pragma: allowlist secret
     ),
     "NotoSansThai/NotoSansThai-Light.ttf": (
-        "5e564721b2f52107a60198d2e841113986267455d3b01761d1df91e1b0f6f04f"  # pragma: allowlist secret
+        "5e564721b2f52107a60198d2e8411139"  # pragma: allowlist secret
+        "86267455d3b01761d1df91e1b0f6f04f"  # pragma: allowlist secret
     ),
     "NotoSansThai/NotoSansThai-Medium.ttf": (
-        "17c569caf0baceded683a326f5d15cde89ba3a2c45d20eb914c66734ba4897f6"  # pragma: allowlist secret
+        "17c569caf0baceded683a326f5d15cde"  # pragma: allowlist secret
+        "89ba3a2c45d20eb914c66734ba4897f6"  # pragma: allowlist secret
     ),
     "NotoSansThai/NotoSansThai-Regular.ttf": (
-        "be0f088df9f5118cf3c569fb002359b42238b88236d47e851ac5023d4ab5523f"  # pragma: allowlist secret
+        "be0f088df9f5118cf3c569fb002359b4"  # pragma: allowlist secret
+        "2238b88236d47e851ac5023d4ab5523f"  # pragma: allowlist secret
     ),
     "NotoSansThai/NotoSansThai-SemiBold.ttf": (
-        "85d58cf6d92bca5582b28ccd619cef68754ae7090ffc5298538da80ae56836c9"  # pragma: allowlist secret
+        "85d58cf6d92bca5582b28ccd619cef68"  # pragma: allowlist secret
+        "754ae7090ffc5298538da80ae56836c9"  # pragma: allowlist secret
     ),
 }
 
