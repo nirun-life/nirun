@@ -111,7 +111,8 @@ class TestPatientAddress(TransactionCase):
 
     def test_card_keeps_the_patient_postcode(self):
         patient, card = self._card_patient(
-            "110170000004", **self.env["res.partner"]._th_address_from_city(self.ao_nang_2)
+            "110170000004",
+            **self.env["res.partner"]._th_address_from_city(self.ao_nang_2),
         )
         card.update_to()
         self.assertEqual(patient.city_id, self.ao_nang_2)
@@ -125,7 +126,5 @@ class TestPatientAddress(TransactionCase):
         card.update_to()
         self.assertFalse(patient.city_id)
         self.assertFalse(patient.zip)
-        self.assertEqual(
-            (patient.street2, patient.city), ("ต.อ่าวนาง", "อ.เมืองกระบี่")
-        )
+        self.assertEqual((patient.street2, patient.city), ("ต.อ่าวนาง", "อ.เมืองกระบี่"))
         self.assertEqual(patient.state_id, self.ao_nang_1.state_id)
