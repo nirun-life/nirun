@@ -102,7 +102,6 @@ class TestThaiReception(TransactionCase):
         # the coverage picked on the reception is the patient's coverage too
         self.assertIn(self.ofc, patient.coverage_type_ids)
 
-
     def test_submit_adds_coverage_to_an_existing_patient(self):
         patient = self.env["ni.patient"].create(
             {
