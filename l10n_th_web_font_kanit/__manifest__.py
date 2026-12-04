@@ -12,8 +12,11 @@
     "maintainers": ["piruin"],
     "depends": ["web"],
     "assets": {
-        "web.assets_common": [
-            "/l10n_th_web_font_kanit/static/src/scss/fonts.scss",
+        "web.assets_backend": [
+            "l10n_th_web_font_kanit/static/src/scss/fonts.scss",
+        ],
+        "web.assets_frontend": [
+            "l10n_th_web_font_kanit/static/src/scss/fonts.scss",
         ],
     },
     "application": False,

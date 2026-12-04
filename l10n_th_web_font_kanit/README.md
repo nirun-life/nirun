@@ -9,7 +9,8 @@ font stack.
 
 - Registers Kanit `@font-face` definitions for the bundled Google font files across
   standard weights and italic variants.
-- Loads `static/src/scss/fonts.scss` into `web.assets_common`.
+- Loads `static/src/scss/fonts.scss` into `web.assets_backend` and
+  `web.assets_frontend`.
 - Applies the Kanit-based font family to the root document, body text, and heading
   styles.
 
