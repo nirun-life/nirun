@@ -15,6 +15,4 @@ class ConditionChapter(models.Model):
     @api.depends("chapter", "name")
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = _(
-                "Chapter {} {} ({})".format(rec.chapter, rec.name, rec.code)
-            )
+            rec.display_name = _(f"Chapter {rec.chapter} {rec.name} ({rec.code})")
