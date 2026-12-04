@@ -30,10 +30,11 @@ class PatientSmartcard(models.Model):
         if cities:
             # the card has no postcode: a sub-district with several postcodes
             # gets no city, only its province and country
+            states = cities.state_id
             val.update(
                 {
                     "city_id": cities.id if len(cities) == 1 else False,
-                    "state_id": cities.state_id.id if len(cities.state_id) == 1 else False,
+                    "state_id": states.id if len(states) == 1 else False,
                     "country_id": cities.country_id[:1].id,
                 }
             )
