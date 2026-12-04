@@ -1,5 +1,5 @@
 #  Copyright (c) 2026 NSTDA
-# pylint: disable=missing-manifest-dependency,print-used
+# pylint: disable=print-used
 """Generate the web-only Noto Sans WOFF2 subsets shipped by this addon."""
 
 import argparse
