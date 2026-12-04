@@ -10,7 +10,7 @@ class ProcedureChapter(models.Model):
 
     chapter = fields.Char()
     display_name = fields.Char(compute="_compute_display_name", store=True)
-    code_ids = fields.One2many("ni.procedure.code", "chapter_id")
+    code_ids = fields.One2many("ni.procedure.code", "chapter_id", "Codes")
 
     @api.depends("chapter", "name", "code")
     def _compute_display_name(self):
