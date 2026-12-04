@@ -23,8 +23,8 @@ helpers, and encounter diagnosis-role data aligned to the seeded ICD-10-TM syste
 - Replaces the default encounter diagnosis-role setup by deactivating the base roles and
   creating ICD-10-TM-oriented roles such as `PDx`, `SDx`, `Comorbidity`, `Complication`,
   `Other`, and `External Cause`.
-- Adds standalone menus and form/tree/search views for chapters and blocks.
-- Extends condition-code search, form, and tree views with chapter/block grouping and
+- Adds standalone menus and form/list/search views for chapters and blocks.
+- Extends condition-code search, form, and list views with chapter/block grouping and
   code/header type handling.
 
 ## Dependencies
