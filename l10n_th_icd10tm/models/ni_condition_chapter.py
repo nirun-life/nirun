@@ -9,10 +9,14 @@ class ConditionChapter(models.Model):
     _inherit = "ni.coding"
 
     chapter = fields.Char()
-    display_name = fields.Char(compute="_compute_display_name", store=True)
     block_ids = fields.One2many("ni.condition.block", "chapter_id")
 
-    @api.depends("chapter", "name")
+    @api.depends("chapter", "name", "code")
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = _(f"Chapter {rec.chapter} {rec.name} ({rec.code})")
+            rec.display_name = _(
+                "Chapter %(chapter)s %(name)s (%(code)s)",
+                chapter=rec.chapter,
+                name=rec.name,
+                code=rec.code,
+            )
