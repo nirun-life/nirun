@@ -25,12 +25,16 @@
             ),
         ],
         "web.assets_backend": [
+            "l10n_th_web_buddhist_calendar/static/src/core/l10n/buddhist_dates.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/views/calendar/data_picker/calendar_date_picker.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/core/datepicker/datepicker.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/views/list/list_renderer.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/views/kanban/kanban_record.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/views/field/date/date_field.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/views/field/datetime/datetime_field.esm.js",
+        ],
+        "web.qunit_suite_tests": [
+            "l10n_th_web_buddhist_calendar/static/tests/**/*.esm.js",
         ],
     },
     "application": False,
