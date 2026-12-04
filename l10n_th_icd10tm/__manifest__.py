@@ -2,7 +2,8 @@
 
 {
     "name": "ICD-10-TM",
-    "summary": "International Classification of diseases and Related Health Problems, 10th Revision, Thai Modification",
+    "summary": "International Classification of diseases and Related Health Problems, "
+    "10th Revision, Thai Modification",
     "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
@@ -21,12 +22,9 @@
         "data/ni_condition_block_data.xml",
         "data/ni_encounter_diagnosis_role_data.xml",
     ],
-    # "demo": [
-    #     "demo/ni_condition_code_data_1.xml",
-    #     "demo/ni_condition_code_data_2.xml",
-    #     "demo/ni_condition_code_data_3.xml",
-    #     "demo/ni_condition_code_data_4.xml",
-    # ],
+    "post_init_hook": "post_init_hook",
+    # loaded by the hook, not as a data file
+    "oca_data_manual": ["data/ni_condition_code.csv"],
     "application": False,
     "auto_install": False,
     "installable": True,

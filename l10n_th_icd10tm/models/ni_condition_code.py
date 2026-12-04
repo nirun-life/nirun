@@ -19,16 +19,14 @@ class ConditionCode(models.Model):
     )
 
     @api.model
-    def _name_search(
-        self, name, args=None, operator="ilike", limit=100, name_get_uid=None
-    ):
-        args = list(args or [])
+    def _name_search(self, name, domain=None, operator="ilike", limit=None, order=None):
+        domain = list(domain or [])
         if not (name == "" and operator == "ilike"):
             if len(name.split()) > 1:
                 for n in name.split():
-                    args.append(("name", operator, n))
+                    domain.append(("name", operator, n))
             else:
-                args += [
+                domain += [
                     "|",
                     "|",
                     "|",
@@ -37,7 +35,7 @@ class ConditionCode(models.Model):
                     ("code_simplify", operator, name),
                     ("abbr", operator, name),
                 ]
-        return self._search(args, limit=limit, access_rights_uid=name_get_uid)
+        return self._search(domain, limit=limit, order=order)
 
     @api.depends("code")
     def _compute_code_simplify(self):
