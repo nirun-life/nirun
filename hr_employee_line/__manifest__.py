@@ -3,7 +3,7 @@
 {
     "name": "HR Employee Line ID",
     "summary": "Add line ID field for employee records",
-    "version": "16.0.0.1.0",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Human Resources/Employees",
     "author": "NSTDA, Piruin P.",
