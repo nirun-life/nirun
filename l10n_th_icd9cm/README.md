@@ -18,7 +18,7 @@ ICD-9-CM master data under a dedicated coding system record.
 - Seeds `ni.coding.system` record `ICD-9-CM`.
 - Loads the procedure chapters from XML and the 16,861 ICD-9-CM codes from
   `data/ni_procedure_code.csv` (see Notes).
-- Adds chapter action/menu plus chapter form, tree, and search views.
+- Adds chapter action/menu plus chapter form, list, and search views.
 - Extends procedure-code views with chapter grouping, search-panel filtering, and
   dotless code lookup.
 
