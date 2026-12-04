@@ -24,27 +24,26 @@
                     />
                 </div>
                 <field name="income_currency_id" invisible="True" />
-                <field name="income_uom_categ" invisible="True" />
             </field>
             <xpath
-                expr="//notebook/page[1]/field/form/sheet/group/group[2]/field[@name='email']"
-                position="before"
+                expr="//field[@name='child_ids']/form//field[@name='function']/.."
+                position="after"
             >
-                <label
-                    for="income"
+                <div
+                    class="d-flex align-items-baseline"
                     invisible="type in ['invoice', 'delivery', 'other']"
-                />
-                <div class="o_row" invisible="type in ['invoice', 'delivery', 'other']">
-                    <field name="income" />
-                    <span>/</span>
+                >
+                    <i class="fa fa-fw me-1 fa-money text-primary" title="Income" />
+                    <field name="income" class="oe_inline" placeholder="Income" />
+                    <span class="mx-1">/</span>
                     <field
                         name="income_uom"
+                        class="oe_inline"
                         options="{'no_open': True, 'no_create': True}"
                         required="income &gt;= 1"
                     />
+                    <field name="income_currency_id" invisible="True" />
                 </div>
-                <field name="income_currency_id" invisible="True" />
-                <field name="income_uom_categ" invisible="True" />
             </xpath>
         </field>
     </record>
