@@ -3,7 +3,7 @@
 {
     "name": "Partner Line ID",
     "summary": "Add line ID field for partner records",
-    "version": "17.0.1.0.0",
+    "version": "18.0.1.0.0",
     "development_status": "Alpha",
     "category": "Human Resources/Employees",
     "author": "NSTDA, Piruin P.",
