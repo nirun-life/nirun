@@ -34,13 +34,14 @@ postcode).
   hooks (D13 on nirun-life/nirun#202).
 - A card does not carry the postcode. For a sub-district with several postcodes the card
   finds no city: **Write to Patient** keeps the patient's row when it is one of the
-  sub-district's, and otherwise writes the sub-district, district and province and leaves
-  the postcode for the user to pick.
+  sub-district's, and otherwise writes the sub-district, district and province and
+  leaves the postcode for the user to pick.
 
 ## Verification
 
 - Tests: `tests/test_patient_address.py` covers the display name, word, postcode and
-  code search, the patient address, the card address for a province and for Bangkok, and a card for a sub-district with
-  two postcodes (the patient's postcode kept, or left to pick).
+  code search, the patient address, the card address for a province and for Bangkok, and
+  a card for a sub-district with two postcodes (the patient's postcode kept, or left to
+  pick).
 - Manual: search an address by sub-district, district or postcode on a patient; read a
   test card string and write it to the patient.
