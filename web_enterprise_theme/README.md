@@ -22,3 +22,8 @@ Applies a customized enterprise-style backend theme for Odoo.
 
 - The manifest marks this addon as `application=True`, so it is intended to be selectable as a full backend theme module rather
   than a tiny patch.
+
+## Verification
+
+- Tests: `tests/test_assets.py` covers the backend bundle: it compiles with the theme.
+- Manual: open a form, a list and the search bar and compare the look.
