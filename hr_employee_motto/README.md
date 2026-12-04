@@ -7,7 +7,8 @@ statements.
 
 ## Main Components
 
-- `hr.employee.base` extension Adds `motto = fields.Text(help="Employee's Motto...")`.
+- `hr.employee` and `hr.employee.public` extensions Add
+  `motto = fields.Text(help="Employee's Motto...")`.
 
 ## Views
 
