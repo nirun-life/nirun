@@ -3,7 +3,7 @@
 {
     "name": "ICD-10-TM",
     "summary": "International Classification of diseases and Related Health Problems, 10th Revision, Thai Modification",
-    "version": "16.0.0.1.1",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
