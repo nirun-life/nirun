@@ -15,12 +15,35 @@
             </field>
             <xpath expr="//search" position="inside">
                 <separator />
-                <filter string="Code" name="type_code" domain="[('type', '=', 'code')]" />
-                <filter string="Header" name="type_header" domain="[('type', '=', 'header')]" />
+                <filter
+                    string="Code"
+                    name="type_code"
+                    domain="[('type', '=', 'code')]"
+                />
+                <filter
+                    string="Header"
+                    name="type_header"
+                    domain="[('type', '=', 'header')]"
+                />
                 <group string="Group By">
-                    <filter string="Chapter" name="chapter" domain="[]" context="{'group_by':'chapter_id'}" />
-                    <filter string="Block" name="block" domain="[]" context="{'group_by':'block_id'}" />
-                    <filter string="Parent" name="parent" domain="[]" context="{'group_by':'parent_id'}" />
+                    <filter
+                        string="Chapter"
+                        name="chapter"
+                        domain="[]"
+                        context="{'group_by':'chapter_id'}"
+                    />
+                    <filter
+                        string="Block"
+                        name="block"
+                        domain="[]"
+                        context="{'group_by':'block_id'}"
+                    />
+                    <filter
+                        string="Parent"
+                        name="parent"
+                        domain="[]"
+                        context="{'group_by':'parent_id'}"
+                    />
                 </group>
                 <searchpanel>
                     <field name="chapter_id" string="Chapter" enable_counters="1" />
@@ -35,9 +58,21 @@
         <field name="arch" type="xml">
             <field name="code" position="after">
                 <field name="type" widget="radio" options="{'horizontal':True}" />
-                <field name="parent_id" context="{'show_code':True}" options="{'always_reload': True}" />
-                <field name="block_id" context="{'show_code':True}" options="{'always_reload': True}" />
-                <field name="chapter_id" context="{'show_code':True}" options="{'always_reload': True}" />
+                <field
+                    name="parent_id"
+                    context="{'show_code':True}"
+                    options="{'always_reload': True}"
+                />
+                <field
+                    name="block_id"
+                    context="{'show_code':True}"
+                    options="{'always_reload': True}"
+                />
+                <field
+                    name="chapter_id"
+                    context="{'show_code':True}"
+                    options="{'always_reload': True}"
+                />
             </field>
         </field>
     </record>
