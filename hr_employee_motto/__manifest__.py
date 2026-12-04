@@ -3,7 +3,7 @@
 {
     "name": "HR Employee Motto",
     "summary": "Add motto and personal quote field for employees",
-    "version": "16.0.0.1.0",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Human Resources/Employees",
     "author": "NSTDA, Piruin P.",
