@@ -1,6 +1,6 @@
 #  Copyright (c) 2021-2023 NSTDA
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class ConditionChapter(models.Model):
@@ -14,7 +14,7 @@ class ConditionChapter(models.Model):
     @api.depends("chapter", "name", "code")
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = _(
+            rec.display_name = self.env._(
                 "Chapter %(chapter)s %(name)s (%(code)s)",
                 chapter=rec.chapter,
                 name=rec.name,
