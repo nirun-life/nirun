@@ -7,11 +7,12 @@ Adds religion tracking to employee records by linking employees to the shared
 
 ## Main Components
 
-- `hr.employee.base` extension Adds `religion_id = fields.Many2one("res.religion")`.
+- `hr.employee` and `hr.employee.public` extensions Add
+  `religion_id = fields.Many2one("res.religion")`.
 
 ## Views
 
-- Employee form: inserts `religion_id` before `gender` on `hr.view_employee_form`.
+- Employee form: inserts `religion_id` before `sex` (Gender) on `hr.view_employee_form`.
 
 ## Dependencies
 
