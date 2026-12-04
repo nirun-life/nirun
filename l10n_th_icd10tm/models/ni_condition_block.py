@@ -11,7 +11,7 @@ class ConditionBlock(models.Model):
 
     chapter_id = fields.Many2one("ni.condition.chapter")
     parent_id = fields.Many2one("ni.condition.block", index=True, ondelete="cascade")
-    parent_path = fields.Char(index=True, unaccent=False)
+    parent_path = fields.Char(index=True)
     level = fields.Integer(default=1)
     code_ids = fields.One2many("ni.condition.code", "block_id", "item")
 
