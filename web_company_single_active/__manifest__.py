@@ -13,7 +13,7 @@
     "depends": ["web"],
     "assets": {
         "web.assets_backend": [
-            "/web_company_single_active/static/src/scss/main.scss",
+            "web_company_single_active/static/src/scss/main.scss",
         ],
     },
     "application": False,
