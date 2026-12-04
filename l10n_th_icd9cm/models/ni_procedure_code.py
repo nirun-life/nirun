@@ -12,13 +12,10 @@ class ProcedureCode(models.Model):
     )
     chapter_id = fields.Many2one("ni.procedure.chapter")
 
-    _sql_constraints = [
-        (
-            "system_code_uniq",
-            "unique (system_id, code, name)",
-            "This code-name already exists!",
-        ),
-    ]
+    _system_code_uniq = models.Constraint(
+        "unique (system_id, code, name)",
+        "This code-name already exists!",
+    )
 
     @api.depends("code")
     def _compute_code_simplify(self):
