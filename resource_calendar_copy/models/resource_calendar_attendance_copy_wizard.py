@@ -24,7 +24,8 @@ class AttendanceCopyWizard(models.TransientModel):
         "resource.calendar.attendance",
         "resource_calendar_attendance_copy_wizard_rel",
         required=True,
-        domain="[('calendar_id', '=?', calendar_id), ('dayofweek', '=?', dayofweek_filter)]",
+        domain="[('calendar_id', '=?', calendar_id), "
+        "('dayofweek', '=?', dayofweek_filter)]",
     )
 
     dayofweek = fields.Selection(
