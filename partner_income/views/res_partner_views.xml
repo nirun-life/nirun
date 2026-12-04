@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ~ Copyright (c) 2021-2023 NSTDA
+  -->
+<odoo>
+    <record id="res_partner_view_form_inherit" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="priority" eval="1" />
+        <field name="arch" type="xml">
+            <field name="function" position="after">
+                <label
+                    for="income"
+                    invisible="type in ['invoice', 'delivery', 'other']"
+                />
+                <div class="o_row" invisible="type in ['invoice', 'delivery', 'other']">
+                    <field name="income" />
+                    <span>/</span>
+                    <field
+                        name="income_uom"
+                        options="{'no_open': True, 'no_create': True}"
+                        required="income &gt;= 1"
+                    />
+                </div>
+                <field name="income_currency_id" invisible="True" />
+            </field>
+            <xpath
+                expr="//field[@name='child_ids']/form//field[@name='function']/.."
+                position="after"
+            >
+                <div
+                    class="d-flex align-items-baseline"
+                    invisible="type in ['invoice', 'delivery', 'other']"
+                >
+                    <i class="fa fa-fw me-1 fa-money text-primary" title="Income" />
+                    <field name="income" class="oe_inline" placeholder="Income" />
+                    <span class="mx-1">/</span>
+                    <field
+                        name="income_uom"
+                        class="oe_inline"
+                        options="{'no_open': True, 'no_create': True}"
+                        required="income &gt;= 1"
+                    />
+                    <field name="income_currency_id" invisible="True" />
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

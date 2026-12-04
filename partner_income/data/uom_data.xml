@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ~ Copyright (c) 2023 NSTDA
+  -->
+<odoo noupdate="1">
+    <record id="product_uom_week" model="uom.uom">
+        <field name="name">Weeks</field>
+        <field name="relative_factor" eval="5.0" />
+        <field name="relative_uom_id" ref="uom.product_uom_day" />
+    </record>
+    <record id="product_uom_month" model="uom.uom">
+        <field name="name">Months</field>
+        <field name="relative_factor" eval="20.9" />
+        <field name="relative_uom_id" ref="uom.product_uom_day" />
+    </record>
+    <record id="product_uom_year" model="uom.uom">
+        <field name="name">Years</field>
+        <field name="relative_factor" eval="251" />
+        <field name="relative_uom_id" ref="uom.product_uom_day" />
+        <!-- from https://www.calendar-12.com/working_days/2022 -->
+    </record>
+</odoo>
