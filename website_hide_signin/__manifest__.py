@@ -3,7 +3,7 @@
 {
     "name": "Website - Hide Sign-in button",
     "summary": "Hide Sign-in button on front-end website",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Alpha",
     "category": "Website",
     "author": "NSTDA, piruin",
