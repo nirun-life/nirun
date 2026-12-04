@@ -5,7 +5,7 @@
     "summary": """
     International Classification of diseases, 9th Revision, Clinical Modification
     """,
-    "version": "16.0.0.1.0",
+    "version": "16.0.0.1.1",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, Piruin P.",
