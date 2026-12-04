@@ -11,7 +11,7 @@ selection and applies Noto Sans to the UI.
 - `res.company` extension adds `NotoSans` and `NotoSerif` to the company `font`
   selection.
 - Web assets load WOFF2 font-face declarations and default UI typography styles through
-  `web.assets_common`.
+  `web.assets_backend` and `web.assets_frontend`.
 - Report assets load regular Thai TTF declarations through `web.report_assets_common`
   for wkhtmltopdf compatibility.
 
