@@ -3,14 +3,14 @@
 {
     "name": "Partner Line ID",
     "summary": "Add line ID field for partner records",
-    "version": "16.0.0.1.0",
+    "version": "16.0.0.1.1",
     "development_status": "Alpha",
     "category": "Human Resources/Employees",
     "author": "NSTDA, Piruin P.",
     "website": "https://nirun.life/",
     "license": "LGPL-3",
     "maintainers": ["piruin"],
-    "depends": ["hr"],
+    "depends": ["base"],
     "data": [
         "views/res_partner_views.xml",
     ],
