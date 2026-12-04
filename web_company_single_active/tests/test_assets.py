@@ -17,4 +17,5 @@ class TestAssets(TransactionCase):
         css, errors = compile_css(self.env, "web.assets_backend")
         self.assertFalse(errors)
         # the multi-company checkbox of the company switcher is hidden
-        self.assertIn("toggle_company", css)
+        self.assertIn("o_switch_company_menu_dropdown", css)
+        self.assertIn("menuitemcheckbox", css)

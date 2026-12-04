@@ -8,8 +8,8 @@ company switcher UI.
 ## Assets
 
 - Loads `static/src/scss/main.scss` into `web.assets_backend`.
-- Hides `.toggle_company` inside the switch-company menu and adjusts the adjacent login
-  entry height.
+- Hides the checkboxes (`role="menuitemcheckbox"`, including **Select all**) of the
+  switch-company menu, so a user works in one company at a time.
 
 ## Dependencies
 
