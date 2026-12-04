@@ -7,7 +7,8 @@ Hides the frontend website sign-in entry from the portal navigation.
 ## Views
 
 - Inherits `portal.user_sign_in`.
-- Replaces the `<li>` class expression so the sign-in menu item always includes `invisible`.
+- Replaces the `<li>` class expression so the sign-in menu item always includes
+  `invisible`.
 
 ## Dependencies
 
@@ -15,7 +16,8 @@ Hides the frontend website sign-in entry from the portal navigation.
 
 ## Notes
 
-- This module only affects the website template layer. It does not alter authentication behavior or portal access rules.
+- This module only affects the website template layer. It does not alter authentication
+  behavior or portal access rules.
 
 ## Verification
 
