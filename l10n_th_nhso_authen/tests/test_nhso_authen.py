@@ -4,8 +4,7 @@ import json
 import traceback
 from unittest.mock import MagicMock, patch
 
-from requests.exceptions import ConnectionError as RequestsConnectionError
-from requests.exceptions import HTTPError
+from requests.exceptions import ConnectionError as RequestsConnectionError, HTTPError
 
 from odoo.exceptions import ValidationError
 from odoo.http import serialize_exception
