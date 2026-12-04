@@ -15,8 +15,13 @@ Adds a LINE contact identifier to partner records.
 
 ## Dependencies
 
-- `hr`
+- `base`
 
 ## Notes
 
-- The dependency is `hr`, but the module behavior itself is limited to `res.partner`.
+- Up to 16.0.0.1.0 the module depended on `hr`, which it does not use.
+
+## Verification
+
+- Tests: `tests/test_partner_line.py` covers the uniqueness of the LINE ID.
+- Manual: enter the same LINE ID on two contacts.
