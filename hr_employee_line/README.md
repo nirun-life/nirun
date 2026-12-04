@@ -7,7 +7,7 @@ employee form.
 
 ## Main Components
 
-- `hr.employee.base` extension Adds `line = fields.Char("LINE ID")`.
+- `hr.employee` and `hr.employee.public` extensions Add `line = fields.Char("LINE ID")`.
 
 ## Views
 
@@ -20,8 +20,8 @@ employee form.
 
 ## Notes
 
-- The field is added on `hr.employee.base`, so it is available to both employee records
-  and any related models inheriting that shared base structure.
+- The field is on `hr.employee` and on `hr.employee.public`, so it is available to both
+  employee records and any related models inheriting that shared base structure.
 
 ## Verification
 

@@ -8,9 +8,12 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form" />
         <field name="arch" type="xml">
-            <field name="work_email" position="after">
-                <field name="line" />
-            </field>
+            <xpath expr="//field[@name='mobile_phone']/.." position="after">
+                <h5 class="d-flex align-items-baseline mb-0">
+                    <i class="fa fa-comment fa-fw me-1 text-primary" title="LINE ID" />
+                    <field name="line" placeholder="LINE ID" class="w-100 w-sm-75" />
+                </h5>
+            </xpath>
         </field>
     </record>
 </odoo>
