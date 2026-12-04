@@ -15,4 +15,4 @@ class ProcedureChapter(models.Model):
     @api.depends("chapter", "name", "code")
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = _("{}. {} ({})".format(rec.chapter, rec.name, rec.code))
+            rec.display_name = _(f"{rec.chapter}. {rec.name} ({rec.code})")
