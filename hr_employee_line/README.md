@@ -20,3 +20,8 @@ Adds a LINE contact field to the shared employee base model and exposes it on th
 
 - The field is added on `hr.employee.base`, so it is available to both employee records and any related models inheriting that
   shared base structure.
+
+## Verification
+
+- Tests: `tests/test_employee_line.py` covers the field on the employee and the public employee.
+- Manual: fill in the LINE ID on an employee and open the employee as a user without HR rights.
