@@ -25,3 +25,8 @@ Adds a wizard for copying working-time attendance lines from one day of a resour
 ## Notes
 
 - Copied lines update `name` by replacing any detected weekday label, or by appending `({dow})` when no label is found.
+
+## Verification
+
+- Tests: `tests/test_calendar_copy.py` covers copying lines to another day (names, hours) and the day labels.
+- Manual: on a working schedule, click **Copy Attendance** and copy Monday to Saturday.
