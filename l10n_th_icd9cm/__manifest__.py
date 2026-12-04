@@ -20,9 +20,9 @@
         "data/ni_coding_system_data.xml",
         "data/ni_procedure_chapter_data.xml",
     ],
-    "demo": [
-        "data/ni_procedure_code_data.xml",
-    ],
+    "post_init_hook": "post_init_hook",
+    # loaded by the hook, not as a data file
+    "oca_data_manual": ["data/ni_procedure_code.csv"],
     "application": False,
     "auto_install": False,
     "installable": True,
