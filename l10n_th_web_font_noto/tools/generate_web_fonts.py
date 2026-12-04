@@ -10,14 +10,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 LATIN_UNICODES = (
-    "U+0000-007F,"
-    "U+2000-206F,"
-    "U+20A0-20CF,"
-    "U+2190-21FF,"
-    "U+2212,"
-    "U+25CC,"
-    "U+FEFF,"
-    "U+FFFD"
+    "U+0000-007F,U+2000-206F,U+20A0-20CF,U+2190-21FF,U+2212,U+25CC,U+FEFF,U+FFFD"
 )
 THAI_UNICODES = "U+0E00-0E7F,U+200C-200D,U+25CC"
 LATIN_REQUIRED = {ord(character) for character in "AZaz09 !?.,-"}
