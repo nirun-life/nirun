@@ -3,7 +3,7 @@
 {
     "name": "No Multi-Company Active",
     "summary": "This module prevent user from active more than one company at time",
-    "version": "17.0.1.0.0",
+    "version": "18.0.1.0.0",
     "development_status": "Alpha",
     "category": "Website",
     "author": "Pop Lacto, DADOS, NSTDA",
