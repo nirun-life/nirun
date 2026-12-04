@@ -17,7 +17,7 @@ class AttendanceCopyWizard(models.TransientModel):
             ("5", "Saturday"),
             ("6", "Sunday"),
         ],
-        "Day of Week",
+        "Filter by Day",
         index=True,
     )
     attendance_ids = fields.Many2many(
@@ -37,7 +37,7 @@ class AttendanceCopyWizard(models.TransientModel):
             ("5", "Saturday"),
             ("6", "Sunday"),
         ],
-        "Day of Week",
+        "Copy to",
         required=True,
         default="0",
     )
