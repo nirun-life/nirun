@@ -10,7 +10,7 @@ class TestSignIn(TransactionCase):
     def test_sign_in_item_is_hidden(self):
         view = self.env.ref("portal.placeholder_user_sign_in")
         arch = view._get_combined_arch()
-        if isinstance(arch, (str, bytes)):
+        if isinstance(arch, str | bytes):
             arch = etree.fromstring(arch)
         items = arch.xpath("//li[a[contains(@t-attf-href, '/web/login')]]")
         self.assertTrue(items)
