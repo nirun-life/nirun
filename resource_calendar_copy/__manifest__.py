@@ -3,7 +3,7 @@
 {
     "name": "Resource Calendar Copy",
     "summary": "Bulk copy resource calendars with ease",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Alpha",
     "category": "Tools",
     "author": "NSTDA, Piruin P.",
