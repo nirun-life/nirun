@@ -44,7 +44,10 @@ class Reception(models.Model):
         if data is None:
             # raised outside the except block, so no exception chain
             raise ValidationError(
-                self.env._("Could not get the authentication from NHSO. Please try again later.")
+                self.env._(
+                    "Could not get the authentication from NHSO. "
+                    "Please try again later."
+                )
             )
         if not data.get("statusAuthen"):
             raise ValidationError(
