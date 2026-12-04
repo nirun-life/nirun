@@ -6,6 +6,6 @@ class Partner(models.Model):
 
     line = fields.Char("LINE ID")
 
-    _sql_constraints = {
+    _sql_constraints = [
         ("line_uniq", "UNIQUE(line)", "LINE ID must be unique"),
-    }
+    ]
