@@ -17,3 +17,8 @@ Provides the Kanit typeface as a web asset for Odoo and applies it as the defaul
 ## Notes
 
 - The repository also contains `static/src/scss/backend.scss`, but only `fonts.scss` is declared in the manifest assets.
+
+## Verification
+
+- Tests: `tests/test_assets.py` covers the Kanit faces in the bundle.
+- Manual: check Thai text in the backend.
