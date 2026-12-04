@@ -24,12 +24,13 @@ class ConditionCode(models.Model):
     ):
         args = list(args or [])
         if not (name == "" and operator == "ilike"):
-            if name.split():
+            if len(name.split()) > 1:
                 for n in name.split():
                     args.append(("name", operator, n))
             else:
                 args += [
-                    "|" "|",
+                    "|",
+                    "|",
                     "|",
                     ("name", operator, name),
                     ("code", operator, name),
