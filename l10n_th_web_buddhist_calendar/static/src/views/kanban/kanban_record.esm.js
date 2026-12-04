@@ -3,6 +3,7 @@
 import {KanbanRecord} from "@web/views/kanban/kanban_record";
 import {patch} from "web.utils";
 import {registry} from "@web/core/registry";
+import {buddhistFormatOptions} from "../../core/l10n/buddhist_dates.esm";
 
 const formatters = registry.category("formatters");
 
@@ -43,14 +44,13 @@ function getRawValue(record, fieldName) {
  */
 function getFormattedValue(record, fieldName) {
     const field = record.fields[fieldName];
-    let value = record.data[fieldName];
+    const value = record.data[fieldName];
     const formatter = formatters.get(field.type, String);
+    let options = {field, data: record.data};
     if (field.type === "date" || field.type === "datetime") {
-        if (value.locale === "th-TH") {
-            value = value.plus({years: 543});
-        }
+        options = buddhistFormatOptions(value, field.type, options);
     }
-    return formatter(value, {field, data: record.data});
+    return formatter(value, options);
 }
 
 /**
