@@ -53,3 +53,8 @@ constants synchronized with `fonts.scss` whenever the asset contract changes.
 - The module changes the available company report-font choices but does not add a separate configuration view in this addon; it
   extends an existing `res.company` selection field.
 - Report fonts intentionally remain TTF and separate from browser WOFF2 assets because wkhtmltopdf compatibility is required.
+
+## Verification
+
+- Tests: `tests/test_assets.py` covers the web and report faces in the bundles and the company report fonts.
+- Manual: check Thai text in the backend and print a PDF report with the NotoSans or NotoSerif company font.
