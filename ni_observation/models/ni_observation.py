@@ -163,6 +163,122 @@ class Observation(models.Model):
             self._table,
             ["encounter_id", "type_id", "occurrence DESC", "id"],
         )
+        self._init_latest_flags()
+
+    def _init_latest_flags(self):
+        """Install the trigger that flags the latest valued row of each group."""
+        cr = self._cr
+        cr.execute(
+            """
+            ALTER TABLE ni_observation
+                ADD COLUMN IF NOT EXISTS is_latest_patient boolean DEFAULT false,
+                ADD COLUMN IF NOT EXISTS is_latest_encounter boolean DEFAULT false;
+
+            CREATE OR REPLACE FUNCTION ni_observation_refresh_latest(
+                p_patient integer, p_encounter integer, p_type integer
+            ) RETURNS void LANGUAGE plpgsql AS $$
+            DECLARE
+                best integer;
+            BEGIN
+                IF p_type IS NULL THEN
+                    RETURN;
+                END IF;
+                IF p_patient IS NOT NULL THEN
+                    SELECT id INTO best FROM ni_observation
+                     WHERE patient_id = p_patient AND type_id = p_type
+                       AND value IS NOT NULL AND occurrence IS NOT NULL
+                     ORDER BY occurrence DESC, id DESC LIMIT 1;
+                    UPDATE ni_observation
+                       SET is_latest_patient = id IS NOT DISTINCT FROM best
+                     WHERE patient_id = p_patient AND type_id = p_type
+                       AND (is_latest_patient OR id = best)
+                       AND is_latest_patient
+                           IS DISTINCT FROM (id IS NOT DISTINCT FROM best);
+                END IF;
+                IF p_encounter IS NOT NULL THEN
+                    SELECT id INTO best FROM ni_observation
+                     WHERE encounter_id = p_encounter AND type_id = p_type
+                       AND value IS NOT NULL AND occurrence IS NOT NULL
+                     ORDER BY occurrence DESC, id DESC LIMIT 1;
+                    UPDATE ni_observation
+                       SET is_latest_encounter = id IS NOT DISTINCT FROM best
+                     WHERE encounter_id = p_encounter AND type_id = p_type
+                       AND (is_latest_encounter OR id = best)
+                       AND is_latest_encounter
+                           IS DISTINCT FROM (id IS NOT DISTINCT FROM best);
+                END IF;
+            END $$;
+
+            CREATE OR REPLACE FUNCTION ni_observation_latest_trigger()
+            RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN
+                IF TG_OP = 'UPDATE'
+                   AND (NEW.patient_id, NEW.encounter_id, NEW.type_id)
+                       IS DISTINCT FROM
+                       (OLD.patient_id, OLD.encounter_id, OLD.type_id) THEN
+                    UPDATE ni_observation
+                       SET is_latest_patient = false, is_latest_encounter = false
+                     WHERE id = NEW.id
+                       AND (is_latest_patient OR is_latest_encounter);
+                    PERFORM ni_observation_refresh_latest(
+                        NEW.patient_id, NEW.encounter_id, NEW.type_id
+                    );
+                END IF;
+                IF TG_OP = 'INSERT' THEN
+                    PERFORM ni_observation_refresh_latest(
+                        NEW.patient_id, NEW.encounter_id, NEW.type_id
+                    );
+                ELSE
+                    PERFORM ni_observation_refresh_latest(
+                        OLD.patient_id, OLD.encounter_id, OLD.type_id
+                    );
+                END IF;
+                RETURN NULL;
+            END $$;
+
+            DROP TRIGGER IF EXISTS ni_observation_latest_insert ON ni_observation;
+            CREATE TRIGGER ni_observation_latest_insert
+                AFTER INSERT ON ni_observation
+                FOR EACH ROW
+                WHEN (NEW.value IS NOT NULL)
+                EXECUTE FUNCTION ni_observation_latest_trigger();
+
+            DROP TRIGGER IF EXISTS ni_observation_latest_delete ON ni_observation;
+            CREATE TRIGGER ni_observation_latest_delete
+                AFTER DELETE ON ni_observation
+                FOR EACH ROW
+                WHEN (OLD.is_latest_patient OR OLD.is_latest_encounter)
+                EXECUTE FUNCTION ni_observation_latest_trigger();
+
+            DROP TRIGGER IF EXISTS ni_observation_latest_update ON ni_observation;
+            CREATE TRIGGER ni_observation_latest_update
+                AFTER UPDATE OF value, occurrence, patient_id, encounter_id, type_id
+                ON ni_observation
+                FOR EACH ROW
+                WHEN (
+                    (OLD.value IS NULL) IS DISTINCT FROM (NEW.value IS NULL)
+                    OR OLD.occurrence IS DISTINCT FROM NEW.occurrence
+                    OR OLD.patient_id IS DISTINCT FROM NEW.patient_id
+                    OR OLD.encounter_id IS DISTINCT FROM NEW.encounter_id
+                    OR OLD.type_id IS DISTINCT FROM NEW.type_id
+                )
+                EXECUTE FUNCTION ni_observation_latest_trigger();
+            """
+        )
+        tools.create_index(
+            cr,
+            "ni_observation__latest_patient__idx",
+            self._table,
+            ["patient_id", "type_id"],
+            where="is_latest_patient",
+        )
+        tools.create_index(
+            cr,
+            "ni_observation__latest_encounter__idx",
+            self._table,
+            ["encounter_id", "type_id"],
+            where="is_latest_encounter",
+        )
 
     @api.constrains("sheet_id", "occurrence")
     def _check_occurrence(self):
