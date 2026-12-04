@@ -3,7 +3,7 @@
 {
     "name": "HR Employee Religion",
     "summary": "Add religion field to employee records",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "development_status": "Alpha",
     "category": "Human Resources/Employees",
     "author": "NSTDA, Piruin P.",
