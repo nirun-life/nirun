@@ -4,6 +4,7 @@ import {luxonToMoment, luxonToMomentFormat} from "@web/core/l10n/dates";
 import {DatePicker} from "@web/core/datepicker/datepicker";
 import {patch} from "web.utils";
 import {session} from "@web/session";
+import {buddhistFormatOptions, buddhistToCommonText} from "../l10n/buddhist_dates.esm";
 
 /* eslint-disable */
 const {DateTime} = luxon;
@@ -27,13 +28,15 @@ patch(DatePicker.prototype, "l10n_th_web_buddhist_calendar.datepicker", {
         Will be called when field is not on Read-Only state
         'this.date' was updated by this.props.update() at Date{Time}Field.onDateTimeChanged(date)
         */
-        let date = this.date;
-        if (date.locale === "th-TH") {
-            // FormattedDate will be different from commonDate when it is Thai Locale
-            date = date.plus({year: 543});
-        }
-        const [commonDate] = this.formatValue(this.date, this.getOptions(useStatic));
-        const [formattedDate] = this.formatValue(date, this.getOptions(useStatic));
+        const options = this.getOptions(useStatic);
+        const [commonDate] = this.formatValue(this.date, options);
+        // FormattedDate will be different from commonDate when it is Thai Locale.
+        // Only the printed year changes: shifting the date by 543 years would
+        // turn 29 Feb into 28 Feb (B.E. years of leap years are not leap years).
+        const [formattedDate] = this.formatValue(
+            this.date,
+            buddhistFormatOptions(this.date, this.isLocal ? "datetime" : "date", options)
+        );
 
         if (formattedDate !== null) {
             // Update display format of DatePicker's input (Not on calendar picker)
@@ -43,15 +46,14 @@ patch(DatePicker.prototype, "l10n_th_web_buddhist_calendar.datepicker", {
         }
     },
     onDateChange() {
-        const [value, error] = this.isPickerChanged
-            ? [this.pickerDate, null]
-            : this.parseValue(this.inputRef.el.value, this.getOptions());
         // L10n_th_web_buddhist_calendar FIX START !!
-        // we minus value on input field user's lang is thai
-        let _value = value;
-        if (value && !this.isPickerChanged && session.user_context.lang === "th_TH") {
-            _value = value.minus({year: 543});
+        // Input holds a B.E. year when user's lang is thai: convert the text
+        // to C.E. before parsing, so 29/02/2503 parses as 1960-02-29.
+        let text = this.inputRef.el.value;
+        if (!this.isPickerChanged && session.user_context.lang === "th_TH") {
+            text = buddhistToCommonText(text);
         }
+        const [_value, error] = this.isPickerChanged ? [this.pickerDate, null] : this.parseValue(text, this.getOptions());
         this.state.warning = _value && _value > DateTime.local();
 
         if (error || areEqual(this.date, _value)) {
@@ -83,7 +85,6 @@ patch(DatePicker.prototype, "l10n_th_web_buddhist_calendar.datepicker", {
                 }
             }
             commandOrParams = params;
-            console.log(commandOrParams);
         }
         window.$(this.rootRef.el).datetimepicker(commandOrParams, ...commandArgs);
     },
