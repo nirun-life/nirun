@@ -1,0 +1,41 @@
+// Keep these ranges synchronized with tools/generate_web_fonts.py.
+$noto-basic-latin-range: U+0000-007F, U+2000-206F, U+20A0-20CF, U+2190-21FF, U+2212,
+    U+25CC, U+FEFF, U+FFFD;
+$noto-thai-range: U+0E00-0E7F, U+200C-200D, U+25CC;
+
+@mixin noto-latin-face($type, $weight, $style: normal) {
+    @font-face {
+        font-family: "NotoSans";
+        src: url("../fonts/web/latin/NotoSans-#{$type}-latin.woff2") format("woff2");
+        font-weight: $weight;
+        font-style: $style;
+        font-display: swap;
+        unicode-range: $noto-basic-latin-range;
+    }
+}
+
+@mixin noto-thai-face($type, $weight) {
+    @font-face {
+        font-family: "NotoSans";
+        src: url("../fonts/web/thai/NotoSansThai-#{$type}-thai.woff2") format("woff2");
+        font-weight: $weight;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: $noto-thai-range;
+    }
+}
+
+@mixin noto-upright-pair($type, $weight) {
+    @include noto-latin-face($type, $weight);
+    @include noto-thai-face($type, $weight);
+}
+
+@include noto-upright-pair("Light", 300);
+@include noto-upright-pair("Regular", 400);
+@include noto-upright-pair("Medium", 500);
+@include noto-upright-pair("SemiBold", 600);
+@include noto-upright-pair("Bold", 700);
+
+@include noto-latin-face("Italic", 400, italic);
+@include noto-latin-face("MediumItalic", 500, italic);
+@include noto-latin-face("BoldItalic", 700, italic);
