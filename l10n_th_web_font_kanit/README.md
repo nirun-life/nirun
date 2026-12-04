@@ -2,13 +2,16 @@
 
 ## Purpose
 
-Provides the Kanit typeface as a web asset for Odoo and applies it as the default UI font stack.
+Provides the Kanit typeface as a web asset for Odoo and applies it as the default UI
+font stack.
 
 ## Assets
 
-- Registers Kanit `@font-face` definitions for the bundled Google font files across standard weights and italic variants.
+- Registers Kanit `@font-face` definitions for the bundled Google font files across
+  standard weights and italic variants.
 - Loads `static/src/scss/fonts.scss` into `web.assets_common`.
-- Applies the Kanit-based font family to the root document, body text, and heading styles.
+- Applies the Kanit-based font family to the root document, body text, and heading
+  styles.
 
 ## Dependencies
 
@@ -16,7 +19,8 @@ Provides the Kanit typeface as a web asset for Odoo and applies it as the defaul
 
 ## Notes
 
-- The repository also contains `static/src/scss/backend.scss`, but only `fonts.scss` is declared in the manifest assets.
+- The repository also contains `static/src/scss/backend.scss`, but only `fonts.scss` is
+  declared in the manifest assets.
 
 ## Verification
 
