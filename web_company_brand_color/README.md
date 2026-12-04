@@ -1,5 +1,10 @@
 # Web Company Brand Color (`web_company_brand_color`)
 
+> **Retired (decision D16, nirun-life/nirun#208).** This module is not ported to 17.0, 18.0 or 19.0. Reports keep using the core
+> company colours (`primary_color`, `secondary_color`, edited in the document layout wizard). The brand colour lives in the
+> sparse field `brand_colors`, which the uninstall drops: copy it into the core column first, with the SQL in the P6-1 runbook
+> (nirun-life/nirun#211, step C.4). The dark, light and text colours are not kept.
+
 ## Purpose
 
 Adds editable company brand colors and a helper that derives those colors from the company logo.
