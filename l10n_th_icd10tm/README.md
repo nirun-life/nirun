@@ -26,5 +26,13 @@ Thai diagnosis chapters, blocks, code search helpers, and encounter diagnosis-ro
 
 ## Notes
 
+- Name search: a single word matches the name, the code or the code without dots (`A000` finds `A00.0`); several words must all
+  be in the name.
 - The module provides chapter and block scaffolding plus search behavior. Condition-code master data is not loaded by default;
   the repository keeps sample code data under `demo/`.
+
+## Verification
+
+- Tests: `tests/test_condition_code.py` covers the dotless code, name search by code and by words, the chapter and block links,
+  and the block recursion check.
+- Manual: type a diagnosis code with and without the dot in a condition's code field.
