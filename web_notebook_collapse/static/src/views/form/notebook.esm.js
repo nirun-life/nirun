@@ -1,5 +1,3 @@
-/** @odoo-module */
-
 import {Notebook} from "@web/core/notebook/notebook";
 import {patch} from "@web/core/utils/patch";
 import {onMounted} from "@odoo/owl";
