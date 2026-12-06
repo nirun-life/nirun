@@ -3,7 +3,7 @@
 {
     "name": "Web Speech Dictation",
     "summary": "Dictate into multiline text and HTML fields",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Hidden",
     "author": "NSTDA",
     "website": "https://nirun.life/",
