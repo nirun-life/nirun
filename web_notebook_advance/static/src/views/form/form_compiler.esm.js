@@ -26,12 +26,21 @@ patch(FormCompiler.prototype, "web_notebook_advance.compile_notebook", {
         const noteBookAnchors = {};
 
         if (el.hasAttribute("class")) {
-            noteBook.setAttribute("className", toStringExpression(el.getAttribute("class")));
+            noteBook.setAttribute(
+                "className",
+                toStringExpression(el.getAttribute("class"))
+            );
             el.removeAttribute("class");
         }
 
-        noteBook.setAttribute("defaultPage", `props.record.isNew ? undefined : props.activeNotebookPages[${noteBookId}]`);
-        noteBook.setAttribute("onPageUpdate", `(page) => this.props.onNotebookPageChange(${noteBookId}, page)`);
+        noteBook.setAttribute(
+            "defaultPage",
+            `props.record.isNew ? undefined : props.activeNotebookPages[${noteBookId}]`
+        );
+        noteBook.setAttribute(
+            "onPageUpdate",
+            `(page) => this.props.onNotebookPageChange(${noteBookId}, page)`
+        );
 
         let index = 1;
         for (const child of el.children) {
@@ -47,7 +56,9 @@ patch(FormCompiler.prototype, "web_notebook_advance.compile_notebook", {
             append(noteBook, pageSlot);
 
             const pageId = `page_${this.id++}`;
-            const pageTitle = toStringExpression(child.getAttribute("string") || child.getAttribute("name") || "");
+            const pageTitle = toStringExpression(
+                child.getAttribute("string") || child.getAttribute("name") || ""
+            );
             const pageNodeName = toStringExpression(child.getAttribute("name") || "");
 
             pageSlot.setAttribute("t-set-slot", pageId);
@@ -65,7 +76,9 @@ patch(FormCompiler.prototype, "web_notebook_advance.compile_notebook", {
             }
 
             for (const anchor of child.querySelectorAll("[href^=\\#]")) {
-                const anchorValue = CSS.escape(anchor.getAttribute("href").substring(1));
+                const anchorValue = CSS.escape(
+                    anchor.getAttribute("href").substring(1)
+                );
                 if (!anchorValue.length) {
                     continue;
                 }
@@ -79,12 +92,17 @@ patch(FormCompiler.prototype, "web_notebook_advance.compile_notebook", {
             if (typeof invisible === "boolean") {
                 isVisible = `${!invisible}`;
             } else {
-                isVisible = `!evalDomainFromRecord(props.record,${JSON.stringify(invisible)})`;
+                isVisible = `!evalDomainFromRecord(props.record,${JSON.stringify(
+                    invisible
+                )})`;
             }
             pageSlot.setAttribute("isVisible", isVisible);
 
             for (const contents of child.children) {
-                append(pageSlot, this.compileNode(contents, {...params, currentSlot: pageSlot}));
+                append(
+                    pageSlot,
+                    this.compileNode(contents, {...params, currentSlot: pageSlot})
+                );
             }
 
             // [web_notebook_advance] === start
@@ -102,7 +120,10 @@ patch(FormCompiler.prototype, "web_notebook_advance.compile_notebook", {
             pageSlot.setAttribute("index", index);
             index += 1;
         }
-        noteBook.setAttribute("orientation", toStringExpression(el.getAttribute("orientation") || "horizontal"));
+        noteBook.setAttribute(
+            "orientation",
+            toStringExpression(el.getAttribute("orientation") || "horizontal")
+        );
         // [web_notebook_advance] === end
 
         if (pageAnchors.length) {
@@ -114,7 +135,9 @@ patch(FormCompiler.prototype, "web_notebook_advance.compile_notebook", {
                 for (const child of el.children) {
                     if (child.querySelector(`#${anchor}`)) {
                         noteBookAnchors[anchor].target = `'page_${pageId}'`;
-                        noteBookAnchors[anchor] = objectToString(noteBookAnchors[anchor]);
+                        noteBookAnchors[anchor] = objectToString(
+                            noteBookAnchors[anchor]
+                        );
                         break;
                     }
                     pageId++;
