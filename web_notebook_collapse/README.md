@@ -23,6 +23,13 @@ and collapse/expand controls.
 
 ## Notes
 
-- The vertical orientation loads Masonry from a CDN in the template and uses it to lay out notebook cards.
+- The vertical orientation lays out the notebook cards with the bundled Masonry library (`static/lib/masonry`, MIT). Up to
+  16.0.0.1.0 the template also loaded a second copy from a CDN.
 - Collapse/expand controls are shown only when the notebook has more than three visible pages and the orientation is not
   `original`.
+
+## Verification
+
+- Tests: `tests/test_collapse_ui.py` opens a partner form and checks that every page is an open accordion item with its info
+  text, and that **Collapse** and **Expand** close and open them all.
+- Manual: open a form with more than three notebook pages.
