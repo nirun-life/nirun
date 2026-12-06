@@ -3,7 +3,7 @@
 {
     "name": "Notebook Collapse",
     "summary": "Add collapse to Notebook Module",
-    "version": "16.0.0.1.0",
+    "version": "16.0.0.1.1",
     "development_status": "Alpha",
     "category": "Website",
     "author": "NSTDA, DADOS, Harit, Kawin",
