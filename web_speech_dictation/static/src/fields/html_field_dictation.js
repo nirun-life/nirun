@@ -5,7 +5,11 @@ import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
 import {HtmlField} from "@web_editor/js/backend/html_field";
 import {onWillUnmount, useState} from "@odoo/owl";
-import {DictationController, selectionNeighbours, spaceAround} from "../dictation/dictation_controller";
+import {
+    DictationController,
+    selectionNeighbours,
+    spaceAround,
+} from "../dictation/dictation_controller";
 import {DictationModal} from "../dictation/dictation_modal";
 
 patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
@@ -26,8 +30,11 @@ patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
         });
         this.dictation = new DictationController({
             state: this.dictationState,
-            getTarget: () => this.codeViewRef.el || (this.wysiwyg && this.wysiwyg.$editable && this.wysiwyg.$editable[0]),
-            applyTranscript: (transcript, mode, snapshot) => this.applyDictationTranscript(transcript, mode, snapshot),
+            getTarget: () =>
+                this.codeViewRef.el ||
+                (this.wysiwyg && this.wysiwyg.$editable && this.wysiwyg.$editable[0]),
+            applyTranscript: (transcript, mode, snapshot) =>
+                this.applyDictationTranscript(transcript, mode, snapshot),
         });
         this.dictation.loadLanguages(orm, user.lang);
         onWillUnmount(() => this.dictation.destroy());
@@ -45,7 +52,12 @@ patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
     applyDictationTranscript(transcript, mode, snapshot) {
         if (this.state.showCodeView) {
             if (this.codeViewRef.el) {
-                this.dictation.writeTextarea(this.codeViewRef.el, transcript, mode, snapshot);
+                this.dictation.writeTextarea(
+                    this.codeViewRef.el,
+                    transcript,
+                    mode,
+                    snapshot
+                );
             }
             return;
         }
@@ -64,7 +76,8 @@ patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
             selection.removeAllRanges();
             selection.addRange(range);
         }
-        const [before, after] = mode === "replace" ? ["", ""] : selectionNeighbours(editable);
+        const [before, after] =
+            mode === "replace" ? ["", ""] : selectionNeighbours(editable);
         const text = spaceAround(transcript, before, after);
         this.wysiwyg.odooEditor.execCommand("insert", document.createTextNode(text));
     },
@@ -80,7 +93,9 @@ patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
     },
 
     get dictationReady() {
-        return this.state.showCodeView ? Boolean(this.codeViewRef.el) : this.dictationState.wysiwygReady;
+        return this.state.showCodeView
+            ? Boolean(this.codeViewRef.el)
+            : this.dictationState.wysiwygReady;
     },
 
     get dictationTooltip() {
