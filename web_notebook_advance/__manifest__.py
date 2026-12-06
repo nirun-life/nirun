@@ -2,7 +2,7 @@
 
 {
     "name": "Notebook Advance",
-    "summary": "Add more attribute for notebook such as orientation, page > icon, counter",
+    "summary": "Notebook orientation, page icons, badges and info",
     "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Website",
@@ -13,8 +13,8 @@
     "depends": ["web"],
     "assets": {
         "web.assets_backend": [
-            "/web_notebook_advance/static/src/views/form/form_compiler.esm.js",
-            "/web_notebook_advance/static/src/core/notebook/notebook.xml",
+            "web_notebook_advance/static/src/views/form/form_compiler.esm.js",
+            "web_notebook_advance/static/src/core/notebook/notebook.xml",
         ],
     },
     "application": False,
