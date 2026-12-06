@@ -1,8 +1,15 @@
 #  Copyright (c) 2026 NSTDA
 
 from odoo.tests import Form, TransactionCase, tagged
+from odoo.tools import SQL
 
-from ..hooks import attach_legacy_cities, dataset_keys, repoint_partners
+from ..hooks import (
+    LEGACY_CONSTRAINT,
+    attach_legacy_cities,
+    dataset_keys,
+    drop_legacy_constraint,
+    repoint_partners,
+)
 
 MODULE = "l10n_th_base_address"
 
@@ -169,6 +176,24 @@ class TestThaiAddress(TransactionCase):
             (partners[1].id,),
         )
         self.assertEqual(cr.fetchall(), [(legacy.id, None)])
+
+    def test_legacy_constraint_dropped(self):
+        cr = self.env.cr
+        # a stand-in with the OCA name: the real unique (name, state_id,
+        # country_id) cannot be created on the dataset, whose sub-districts with
+        # two postcodes have two rows with the same name
+        cr.execute(
+            SQL(
+                "ALTER TABLE res_city ADD CONSTRAINT %s UNIQUE (id, name)",
+                SQL.identifier(LEGACY_CONSTRAINT),
+            )
+        )
+        self.assertTrue(drop_legacy_constraint(cr))
+        cr.execute(
+            "SELECT 1 FROM pg_constraint WHERE conname = %s", (LEGACY_CONSTRAINT,)
+        )
+        self.assertFalse(cr.fetchall())
+        self.assertFalse(drop_legacy_constraint(cr))
 
     def test_hooks_without_snapshot(self):
         keys = dataset_keys()
