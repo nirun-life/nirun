@@ -9,12 +9,12 @@ import {
     DictationController,
     selectionNeighbours,
     spaceAround,
-} from "../dictation/dictation_controller";
-import {DictationModal} from "../dictation/dictation_modal";
+} from "../dictation/dictation_controller.esm";
+import {DictationModal} from "../dictation/dictation_modal.esm";
 
-patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
+patch(HtmlField.prototype, {
     setup() {
-        this._super(...arguments);
+        super.setup(...arguments);
         const orm = useService("orm");
         const user = useService("user");
         this.dialog = useService("dialog");
@@ -41,7 +41,7 @@ patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
     },
 
     async startWysiwyg(wysiwyg) {
-        await this._super(wysiwyg);
+        await super.startWysiwyg(wysiwyg);
         // This.wysiwyg is a plain instance property, not reactive state, so
         // without this OWL never re-renders once the editor becomes ready
         // and the mic button (bound to dictationReady) stays stuck disabled

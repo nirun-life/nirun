@@ -5,7 +5,7 @@ import {
     DictationController,
     selectionNeighbours,
     spaceAround,
-} from "@web_speech_dictation/dictation/dictation_controller";
+} from "@web_speech_dictation/dictation/dictation_controller.esm";
 
 class MockSpeechRecognition {
     constructor() {
