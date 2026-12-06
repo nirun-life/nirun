@@ -1,7 +1,11 @@
 /** @odoo-module **/
 /* global QUnit */
 
-import {DictationController, selectionNeighbours, spaceAround} from "@web_speech_dictation/dictation/dictation_controller";
+import {
+    DictationController,
+    selectionNeighbours,
+    spaceAround,
+} from "@web_speech_dictation/dictation/dictation_controller";
 
 class MockSpeechRecognition {
     constructor() {
@@ -85,47 +89,88 @@ QUnit.module("web_speech_dictation", {before: waitForModelDefinitions}, () => {
             window.SpeechRecognition = originalRecognition;
         });
 
-        QUnit.test("buffer accumulates finalized speech across pause/resume cycles", (assert) => {
-            const state = makeState();
-            const controller = new DictationController({state, getTarget: () => null});
+        QUnit.test(
+            "buffer accumulates finalized speech across pause/resume cycles",
+            (assert) => {
+                const state = makeState();
+                const controller = new DictationController({
+                    state,
+                    getTarget: () => null,
+                });
 
-            controller.start();
-            const firstSession = MockSpeechRecognition.instances.at(-1);
-            firstSession.onresult(interimResult("hel"));
-            assert.strictEqual(state.interimTranscript, "hel", "interim speech is shown while listening");
-            firstSession.onresult(finalResult("hello "));
-            assert.strictEqual(state.transcript, "hello ", "final speech lands in the buffer");
+                controller.start();
+                const firstSession = MockSpeechRecognition.instances.at(-1);
+                firstSession.onresult(interimResult("hel"));
+                assert.strictEqual(
+                    state.interimTranscript,
+                    "hel",
+                    "interim speech is shown while listening"
+                );
+                firstSession.onresult(finalResult("hello "));
+                assert.strictEqual(
+                    state.transcript,
+                    "hello ",
+                    "final speech lands in the buffer"
+                );
 
-            // Pause: ends this recognition session.
-            controller.stop();
-            assert.strictEqual(state.listening, false);
-            assert.strictEqual(state.interimTranscript, "", "unfinalized speech is dropped on pause");
-            assert.strictEqual(state.transcript, "hello ", "buffered speech survives the pause");
+                // Pause: ends this recognition session.
+                controller.stop();
+                assert.strictEqual(state.listening, false);
+                assert.strictEqual(
+                    state.interimTranscript,
+                    "",
+                    "unfinalized speech is dropped on pause"
+                );
+                assert.strictEqual(
+                    state.transcript,
+                    "hello ",
+                    "buffered speech survives the pause"
+                );
 
-            // Resume: a new underlying recognition instance.
-            controller.start();
-            const secondSession = MockSpeechRecognition.instances.at(-1);
-            assert.notStrictEqual(secondSession, firstSession);
-            secondSession.onresult(finalResult("world"));
-            assert.strictEqual(state.transcript, "hello world", "buffer keeps accumulating after resume");
-        });
+                // Resume: a new underlying recognition instance.
+                controller.start();
+                const secondSession = MockSpeechRecognition.instances.at(-1);
+                assert.notStrictEqual(secondSession, firstSession);
+                secondSession.onresult(finalResult("world"));
+                assert.strictEqual(
+                    state.transcript,
+                    "hello world",
+                    "buffer keeps accumulating after resume"
+                );
+            }
+        );
 
-        QUnit.test("a resumed session is separated from the buffer by a space", (assert) => {
-            const state = makeState();
-            const controller = new DictationController({state, getTarget: () => null});
+        QUnit.test(
+            "a resumed session is separated from the buffer by a space",
+            (assert) => {
+                const state = makeState();
+                const controller = new DictationController({
+                    state,
+                    getTarget: () => null,
+                });
 
-            controller.start();
-            MockSpeechRecognition.instances.at(-1).onresult(finalResult("this is a test"));
-            controller.stop();
-            controller.start();
-            // The browser starts the first result of a session without a space
-            MockSpeechRecognition.instances.at(-1).onresult(finalResult("second part"));
-            controller.stop();
-            controller.start();
-            MockSpeechRecognition.instances.at(-1).onresult(finalResult(" third part"));
+                controller.start();
+                MockSpeechRecognition.instances
+                    .at(-1)
+                    .onresult(finalResult("this is a test"));
+                controller.stop();
+                controller.start();
+                // The browser starts the first result of a session without a space
+                MockSpeechRecognition.instances
+                    .at(-1)
+                    .onresult(finalResult("second part"));
+                controller.stop();
+                controller.start();
+                MockSpeechRecognition.instances
+                    .at(-1)
+                    .onresult(finalResult(" third part"));
 
-            assert.strictEqual(state.transcript, "this is a test second part third part");
-        });
+                assert.strictEqual(
+                    state.transcript,
+                    "this is a test second part third part"
+                );
+            }
+        );
 
         QUnit.test("spaceAround and selectionNeighbours", (assert) => {
             assert.strictEqual(spaceAround("word", "a", "b"), " word ");
@@ -139,7 +184,11 @@ QUnit.module("web_speech_dictation", {before: waitForModelDefinitions}, () => {
             const range = document.createRange();
             range.setStart(text, 7);
             selection.addRange(range);
-            assert.deepEqual(selectionNeighbours(editable), [" ", "a"], "inside the text");
+            assert.deepEqual(
+                selectionNeighbours(editable),
+                [" ", "a"],
+                "inside the text"
+            );
             range.setStart(text, 0);
             range.collapse(true);
             selection.removeAllRanges();
@@ -152,53 +201,82 @@ QUnit.module("web_speech_dictation", {before: waitForModelDefinitions}, () => {
             editable.remove();
         });
 
-        QUnit.test("applyToField('cursor') inserts at the snapshotted caret", (assert) => {
-            const textarea = document.createElement("textarea");
-            textarea.value = "before after";
-            const state = makeState();
-            state.transcript = "middle ";
-            const controller = new DictationController({state, getTarget: () => textarea});
-            controller.selectionSnapshot = {type: "textarea", start: 7, end: 7};
+        QUnit.test(
+            "applyToField('cursor') inserts at the snapshotted caret",
+            (assert) => {
+                const textarea = document.createElement("textarea");
+                textarea.value = "before after";
+                const state = makeState();
+                state.transcript = "middle ";
+                const controller = new DictationController({
+                    state,
+                    getTarget: () => textarea,
+                });
+                controller.selectionSnapshot = {type: "textarea", start: 7, end: 7};
 
-            controller.applyToField("cursor");
+                controller.applyToField("cursor");
 
-            assert.strictEqual(textarea.value, "before middle after");
-            assert.strictEqual(state.transcript, "", "buffer is cleared after applying");
-        });
+                assert.strictEqual(textarea.value, "before middle after");
+                assert.strictEqual(
+                    state.transcript,
+                    "",
+                    "buffer is cleared after applying"
+                );
+            }
+        );
 
-        QUnit.test("applyToField('tail') appends at the end regardless of the snapshot", (assert) => {
-            const textarea = document.createElement("textarea");
-            textarea.value = "before after";
-            const state = makeState();
-            state.transcript = " more";
-            const controller = new DictationController({state, getTarget: () => textarea});
-            controller.selectionSnapshot = {type: "textarea", start: 0, end: 0};
+        QUnit.test(
+            "applyToField('tail') appends at the end regardless of the snapshot",
+            (assert) => {
+                const textarea = document.createElement("textarea");
+                textarea.value = "before after";
+                const state = makeState();
+                state.transcript = " more";
+                const controller = new DictationController({
+                    state,
+                    getTarget: () => textarea,
+                });
+                controller.selectionSnapshot = {type: "textarea", start: 0, end: 0};
 
-            controller.applyToField("tail");
+                controller.applyToField("tail");
 
-            assert.strictEqual(textarea.value, "before after more");
-        });
+                assert.strictEqual(textarea.value, "before after more");
+            }
+        );
 
-        QUnit.test("applyToField('cursor') adds a space only where the text would touch", (assert) => {
-            const textarea = document.createElement("textarea");
-            textarea.value = "beforeafter";
-            const state = makeState();
-            state.transcript = " middle ";
-            const controller = new DictationController({state, getTarget: () => textarea});
-            controller.selectionSnapshot = {type: "textarea", start: 6, end: 6};
+        QUnit.test(
+            "applyToField('cursor') adds a space only where the text would touch",
+            (assert) => {
+                const textarea = document.createElement("textarea");
+                textarea.value = "beforeafter";
+                const state = makeState();
+                state.transcript = " middle ";
+                const controller = new DictationController({
+                    state,
+                    getTarget: () => textarea,
+                });
+                controller.selectionSnapshot = {type: "textarea", start: 6, end: 6};
 
-            controller.applyToField("cursor");
+                controller.applyToField("cursor");
 
-            assert.strictEqual(textarea.value, "before middle after");
-            assert.strictEqual(textarea.selectionStart, "before middle ".length, "caret after the inserted text");
-        });
+                assert.strictEqual(textarea.value, "before middle after");
+                assert.strictEqual(
+                    textarea.selectionStart,
+                    "before middle ".length,
+                    "caret after the inserted text"
+                );
+            }
+        );
 
         QUnit.test("applyToField('replace') overwrites the whole field", (assert) => {
             const textarea = document.createElement("textarea");
             textarea.value = "old content";
             const state = makeState();
             state.transcript = "new content";
-            const controller = new DictationController({state, getTarget: () => textarea});
+            const controller = new DictationController({
+                state,
+                getTarget: () => textarea,
+            });
 
             controller.applyToField("replace");
 
@@ -210,7 +288,10 @@ QUnit.module("web_speech_dictation", {before: waitForModelDefinitions}, () => {
             textarea.value = "untouched";
             const state = makeState();
             state.transcript = "would have been inserted";
-            const controller = new DictationController({state, getTarget: () => textarea});
+            const controller = new DictationController({
+                state,
+                getTarget: () => textarea,
+            });
 
             controller.discard();
 
@@ -223,7 +304,10 @@ QUnit.module("web_speech_dictation", {before: waitForModelDefinitions}, () => {
             const textarea = document.createElement("textarea");
             textarea.value = "unchanged";
             const state = makeState();
-            const controller = new DictationController({state, getTarget: () => textarea});
+            const controller = new DictationController({
+                state,
+                getTarget: () => textarea,
+            });
 
             controller.applyToField("tail");
 
