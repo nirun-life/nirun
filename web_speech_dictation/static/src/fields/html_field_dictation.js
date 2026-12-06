@@ -5,7 +5,7 @@ import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
 import {HtmlField} from "@web_editor/js/backend/html_field";
 import {onWillUnmount, useState} from "@odoo/owl";
-import {DictationController} from "../dictation/dictation_controller";
+import {DictationController, selectionNeighbours, spaceAround} from "../dictation/dictation_controller";
 import {DictationModal} from "../dictation/dictation_modal";
 
 patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
@@ -64,7 +64,9 @@ patch(HtmlField.prototype, "web_speech_dictation.HtmlField", {
             selection.removeAllRanges();
             selection.addRange(range);
         }
-        this.wysiwyg.odooEditor.execCommand("insert", document.createTextNode(transcript));
+        const [before, after] = mode === "replace" ? ["", ""] : selectionNeighbours(editable);
+        const text = spaceAround(transcript, before, after);
+        this.wysiwyg.odooEditor.execCommand("insert", document.createTextNode(text));
     },
 
     onDictationClick() {
