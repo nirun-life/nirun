@@ -3,7 +3,7 @@
 {
     "name": "Notebook Advance",
     "summary": "Add more attribute for notebook such as orientation, page > icon, counter",
-    "version": "16.0.0.1.0",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Website",
     "author": "NSTDA, DADOS, Harit, Kawin",
