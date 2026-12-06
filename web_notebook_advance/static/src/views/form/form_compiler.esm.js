@@ -1,151 +1,59 @@
 /** @odoo-module */
 
-import {append, createElement, getTag} from "@web/core/utils/xml";
-import {toStringExpression} from "@web/views/utils";
-import {getModifier} from "@web/views/view_compiler";
 import {FormCompiler} from "@web/views/form/form_compiler";
-import {patch} from "web.utils";
+import {getModifier} from "@web/views/view_compiler";
+import {getTag} from "@web/core/utils/xml";
+import {patch} from "@web/core/utils/patch";
+import {toStringExpression} from "@web/views/utils";
 
 /**
- * @param {Record<String, any>} obj
- * @returns {String}
+ * Same rule as core compileNotebook: pages that are always invisible get no slot.
+ * @param {Element} page
+ * @param {Object} params
+ * @returns {Boolean}
  */
-export function objectToString(obj) {
-    return `{${Object.entries(obj)
-        .map((t) => t.join(":"))
-        .join(",")}}`;
+function isCompiled(page, params) {
+    const invisible = getModifier(page, "invisible");
+    return params.compileInvisibleNodes || !(invisible === "True" || invisible === "1");
 }
 
-patch(FormCompiler.prototype, "web_notebook_advance.compile_notebook", {
+patch(FormCompiler.prototype, {
+    /**
+     * Adds the page attributes to the slots of core's notebook:
+     * - icon: a Font Awesome class shown before the title;
+     * - badge, info: a field name, its value is shown as a badge after the title
+     *   (badge) or under it (info, web_notebook_collapse).
+     * The notebook gets the orientation of the arch (default "horizontal").
+     * @override
+     */
     compileNotebook(el, params) {
-        const noteBookId = this.noteBookId++;
-        const noteBook = createElement("Notebook");
-        const pageAnchors = [...document.querySelectorAll("[href^=\\#]")]
-            .map((a) => CSS.escape(a.getAttribute("href").substring(1)))
-            .filter((a) => a.length);
-        const noteBookAnchors = {};
-
-        if (el.hasAttribute("class")) {
-            noteBook.setAttribute(
-                "className",
-                toStringExpression(el.getAttribute("class"))
-            );
-            el.removeAttribute("class");
-        }
-
-        noteBook.setAttribute(
-            "defaultPage",
-            `props.record.isNew ? undefined : props.activeNotebookPages[${noteBookId}]`
+        const pages = [...el.children].filter(
+            (child) => getTag(child, true) === "page" && isCompiled(child, params)
         );
-        noteBook.setAttribute(
-            "onPageUpdate",
-            `(page) => this.props.onNotebookPageChange(${noteBookId}, page)`
+        const orientation = el.getAttribute("orientation") || "horizontal";
+        const noteBook = super.compileNotebook(el, params);
+        const slots = [...noteBook.children].filter((child) =>
+            child.hasAttribute("t-set-slot")
         );
-
-        let index = 1;
-        for (const child of el.children) {
-            if (getTag(child, true) !== "page") {
-                continue;
-            }
-            const invisible = getModifier(child, "invisible");
-            if (this.isAlwaysInvisible(invisible, params)) {
-                continue;
-            }
-
-            const pageSlot = createElement("t");
-            append(noteBook, pageSlot);
-
-            const pageId = `page_${this.id++}`;
-            const pageTitle = toStringExpression(
-                child.getAttribute("string") || child.getAttribute("name") || ""
-            );
-            const pageNodeName = toStringExpression(child.getAttribute("name") || "");
-
-            pageSlot.setAttribute("t-set-slot", pageId);
-            pageSlot.setAttribute("title", pageTitle);
-            pageSlot.setAttribute("name", pageNodeName);
-            if (child.className) {
-                pageSlot.setAttribute("className", `"${child.className}"`);
-            }
-
-            if (child.getAttribute("autofocus") === "autofocus") {
-                noteBook.setAttribute(
-                    "defaultPage",
-                    `props.record.isNew ? "${pageId}" : (props.activeNotebookPages[${noteBookId}] || "${pageId}")`
+        slots.forEach((slot, index) => {
+            const page = pages[index];
+            if (page.getAttribute("icon")) {
+                slot.setAttribute(
+                    "icon",
+                    toStringExpression(page.getAttribute("icon"))
                 );
             }
-
-            for (const anchor of child.querySelectorAll("[href^=\\#]")) {
-                const anchorValue = CSS.escape(
-                    anchor.getAttribute("href").substring(1)
-                );
-                if (!anchorValue.length) {
-                    continue;
-                }
-                pageAnchors.push(anchorValue);
-                noteBookAnchors[anchorValue] = {
-                    origin: `'${pageId}'`,
-                };
-            }
-            // eslint-disable-next-line
-            let isVisible;
-            if (typeof invisible === "boolean") {
-                isVisible = `${!invisible}`;
-            } else {
-                isVisible = `!evalDomainFromRecord(props.record,${JSON.stringify(
-                    invisible
-                )})`;
-            }
-            pageSlot.setAttribute("isVisible", isVisible);
-
-            for (const contents of child.children) {
-                append(
-                    pageSlot,
-                    this.compileNode(contents, {...params, currentSlot: pageSlot})
-                );
-            }
-
-            // [web_notebook_advance] === start
-            if (child.getAttribute("info")) {
-                const info = toStringExpression(child.getAttribute("info"));
-                pageSlot.setAttribute("info", `props.record.data[${info}]`);
-            }
-            if (child.getAttribute("badge")) {
-                const badge = toStringExpression(child.getAttribute("badge"));
-                pageSlot.setAttribute("badge", `props.record.data[${badge}]`);
-            }
-
-            const pageIcon = toStringExpression(child.getAttribute("icon") || "");
-            pageSlot.setAttribute("icon", pageIcon);
-            pageSlot.setAttribute("index", index);
-            index += 1;
-        }
-        noteBook.setAttribute(
-            "orientation",
-            toStringExpression(el.getAttribute("orientation") || "horizontal")
-        );
-        // [web_notebook_advance] === end
-
-        if (pageAnchors.length) {
-            // If anchors from the page are targetting an element
-            // present in the notebook, it must be aware of the
-            // page that contains the corresponding element
-            for (const anchor of pageAnchors) {
-                let pageId = 1;
-                for (const child of el.children) {
-                    if (child.querySelector(`#${anchor}`)) {
-                        noteBookAnchors[anchor].target = `'page_${pageId}'`;
-                        noteBookAnchors[anchor] = objectToString(
-                            noteBookAnchors[anchor]
-                        );
-                        break;
-                    }
-                    pageId++;
+            for (const attribute of ["badge", "info"]) {
+                if (page.getAttribute(attribute)) {
+                    const field = toStringExpression(page.getAttribute(attribute));
+                    slot.setAttribute(
+                        attribute,
+                        `__comp__.props.record.data[${field}]`
+                    );
                 }
             }
-            noteBook.setAttribute("anchors", objectToString(noteBookAnchors));
-        }
-
+        });
+        noteBook.setAttribute("orientation", toStringExpression(orientation));
         return noteBook;
     },
 });
