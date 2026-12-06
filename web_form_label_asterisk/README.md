@@ -18,3 +18,9 @@ Adds a visible asterisk to required field labels in backend forms.
 ## Notes
 
 - This module changes the label component globally for backend forms once installed.
+
+## Verification
+
+- Tests: `tests/test_label_ui.py` opens a partner form in the browser and checks the asterisk on a required label and its
+  absence on an optional one.
+- Manual: open any form with required fields.
