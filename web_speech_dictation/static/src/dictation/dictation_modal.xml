@@ -29,13 +29,24 @@
                         t-att-disabled="toggleDisabled"
                         t-on-click="onToggle"
                     >
-                        <i class="fa fa-2x" t-att-class="toggleIcon" aria-hidden="true" />
+                        <i
+                            class="fa fa-2x"
+                            t-att-class="toggleIcon"
+                            aria-hidden="true"
+                        />
                         <span class="visually-hidden">Start or stop dictation</span>
                     </button>
                     <p class="text-muted mt-4 mb-0" t-esc="statusLabel" />
                 </div>
-                <div class="alert alert-success" role="blockquote" t-if="transcriptPreview">
-                    <p class="text-body text-center mb-0 o_speech_dictation_preview" t-esc="transcriptPreview" />
+                <div
+                    class="alert alert-success"
+                    role="blockquote"
+                    t-if="transcriptPreview"
+                >
+                    <p
+                        class="text-body text-center mb-0 o_speech_dictation_preview"
+                        t-esc="transcriptPreview"
+                    />
                 </div>
             </div>
             <t t-set-slot="footer" owl="1">
@@ -58,15 +69,27 @@
                         <span class="visually-hidden">More insert options</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end">
-                        <a href="#" class="dropdown-item" t-on-click.prevent="() => this.confirm('tail')">
+                        <a
+                            href="#"
+                            class="dropdown-item"
+                            t-on-click.prevent="() => this.confirm('tail')"
+                        >
                             Insert at end
                         </a>
-                        <a href="#" class="dropdown-item" t-on-click.prevent="() => this.confirm('replace')">
+                        <a
+                            href="#"
+                            class="dropdown-item"
+                            t-on-click.prevent="() => this.confirm('replace')"
+                        >
                             Replace field
                         </a>
                     </div>
                 </div>
-                <button type="button" class="btn btn-secondary" t-on-click="discard">Discard</button>
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    t-on-click="discard"
+                >Discard</button>
             </t>
         </Dialog>
     </t>
