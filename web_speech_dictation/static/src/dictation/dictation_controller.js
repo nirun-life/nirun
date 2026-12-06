@@ -5,6 +5,60 @@ import {browser} from "@web/core/browser/browser";
 const LANGUAGE_STORAGE_KEY = "web_speech_dictation.language";
 
 /**
+ * The transcript is trimmed before it is written, so a space is added where it
+ * would otherwise touch the text next to it ("before |after" + "middle").
+ * @param {String} [neighbour] the character next to the inserted text
+ * @returns {Boolean}
+ */
+function needsSpace(neighbour) {
+    return Boolean(neighbour) && !/\s/.test(neighbour);
+}
+
+/**
+ * The text with a space added on each side where it would otherwise touch its
+ * neighbour.
+ * @param {String} text
+ * @param {String} [before] the character before the text
+ * @param {String} [after] the character after the text
+ * @returns {String}
+ */
+export function spaceAround(text, before, after) {
+    return `${needsSpace(before) ? " " : ""}${text}${needsSpace(after) ? " " : ""}`;
+}
+
+const BLOCKS = "p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, pre, div";
+
+/**
+ * The characters just before and after the current selection, within its block
+ * of the given editable element (text in other blocks never touches it).
+ * @param {HTMLElement} editable
+ * @param {Object} [selectionRange] start/end container and offset; default: the
+ *     document selection (an editor may keep its own selection apart from it)
+ * @returns {Array<String>} [before, after]
+ */
+export function selectionNeighbours(editable, selectionRange) {
+    let range = selectionRange;
+    if (!range) {
+        const selection = editable.ownerDocument.getSelection();
+        if (!selection.rangeCount) {
+            return ["", ""];
+        }
+        range = selection.getRangeAt(0);
+    }
+    const start = range.startContainer;
+    const startElement = start.nodeType === Node.ELEMENT_NODE ? start : start.parentElement;
+    const block = (startElement && startElement.closest(BLOCKS)) || editable;
+    const scope = editable.contains(block) ? block : editable;
+    const before = document.createRange();
+    before.selectNodeContents(scope);
+    before.setEnd(range.startContainer, range.startOffset);
+    const after = document.createRange();
+    after.selectNodeContents(scope);
+    after.setStart(range.endContainer, range.endOffset);
+    return [before.toString().slice(-1), after.toString().charAt(0)];
+}
+
+/**
  * Small, UI-framework-independent wrapper around the browser recognition API.
  * Recognized speech accumulates in `state.transcript` across as many
  * pause/resume cycles as the caller runs; nothing reaches the target field
@@ -146,7 +200,10 @@ export class DictationController {
         for (let index = event.resultIndex; index < event.results.length; index++) {
             const result = event.results[index];
             if (result.isFinal) {
-                this.state.transcript += result[0].transcript;
+                // A new recognition session starts its first result without a space
+                const final = result[0].transcript;
+                const joint = needsSpace(this.state.transcript.slice(-1)) && needsSpace(final[0]);
+                this.state.transcript += joint ? ` ${final}` : final;
             } else {
                 interimTranscript += result[0].transcript;
             }
@@ -211,8 +268,11 @@ export class DictationController {
             start = snapshot.start;
             end = snapshot.end;
         }
-        target.value = `${value.slice(0, start)}${transcript}${value.slice(end)}`;
-        const caret = start + transcript.length;
+        const before = value.slice(0, start);
+        const after = value.slice(end);
+        const text = spaceAround(transcript, before.slice(-1), after[0]);
+        target.value = `${before}${text}${after}`;
+        const caret = start + text.length;
         target.setSelectionRange(caret, caret);
         target.dispatchEvent(new Event("input", {bubbles: true}));
         target.focus();
