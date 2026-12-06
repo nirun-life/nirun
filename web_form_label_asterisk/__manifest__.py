@@ -13,9 +13,9 @@
     "depends": ["web"],
     "assets": {
         "web.assets_backend": [
-            "/web_form_label_asterisk/static/src/views/form/form_label.xml",
-            "/web_form_label_asterisk/static/src/views/form/form_label.esm.js",
-            "/web_form_label_asterisk/static/src/views/form/form_label.scss",
+            "web_form_label_asterisk/static/src/views/form/form_label.xml",
+            "web_form_label_asterisk/static/src/views/form/form_label.esm.js",
+            "web_form_label_asterisk/static/src/views/form/form_label.scss",
         ],
     },
     "application": False,
