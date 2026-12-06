@@ -1,9 +1,8 @@
-/** @odoo-module **/
-
 import {patch} from "@web/core/utils/patch";
 import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
-import {HtmlField} from "@web_editor/js/backend/html_field";
+import {user} from "@web/core/user";
+import {HtmlField} from "@html_editor/fields/html_field";
 import {onWillUnmount, useState} from "@odoo/owl";
 import {
     DictationController,
@@ -16,7 +15,6 @@ patch(HtmlField.prototype, {
     setup() {
         super.setup(...arguments);
         const orm = useService("orm");
-        const user = useService("user");
         this.dialog = useService("dialog");
         this.dictationState = useState({
             error: false,
@@ -26,13 +24,12 @@ patch(HtmlField.prototype, {
             listening: false,
             selectedLanguage: "",
             transcript: "",
-            wysiwygReady: false,
+            editorReady: false,
         });
         this.dictation = new DictationController({
             state: this.dictationState,
             getTarget: () =>
-                this.codeViewRef.el ||
-                (this.wysiwyg && this.wysiwyg.$editable && this.wysiwyg.$editable[0]),
+                this.codeViewRef.el || (this.editor && this.editor.editable),
             applyTranscript: (transcript, mode, snapshot) =>
                 this.applyDictationTranscript(transcript, mode, snapshot),
         });
@@ -40,15 +37,20 @@ patch(HtmlField.prototype, {
         onWillUnmount(() => this.dictation.destroy());
     },
 
-    async startWysiwyg(wysiwyg) {
-        await super.startWysiwyg(wysiwyg);
-        // This.wysiwyg is a plain instance property, not reactive state, so
-        // without this OWL never re-renders once the editor becomes ready
-        // and the mic button (bound to dictationReady) stays stuck disabled
-        // from whatever it evaluated to on the last reactive render.
-        this.dictationState.wysiwygReady = true;
+    onEditorLoad(editor) {
+        super.onEditorLoad(editor);
+        // This.editor is a plain instance property, not reactive state: tell the
+        // mic button (bound to dictationReady) that the editor is there.
+        this.dictationState.editorReady = true;
     },
 
+    /**
+     * Writes the transcript through the editor, so that undo and the dirty state
+     * work: select where it goes, then insert it as text.
+     * @param {String} transcript
+     * @param {String} mode "cursor", "tail" or "replace"
+     * @param {Object} [snapshot] the selection when the dictation started
+     */
     applyDictationTranscript(transcript, mode, snapshot) {
         if (this.state.showCodeView) {
             if (this.codeViewRef.el) {
@@ -61,25 +63,45 @@ patch(HtmlField.prototype, {
             }
             return;
         }
-        if (!this.wysiwyg || !this.wysiwyg.odooEditor) {
+        if (!this.editor) {
             return;
         }
-        const editable = this.wysiwyg.$editable[0];
-        this.wysiwyg.focus();
-        if (mode !== "cursor") {
-            const range = document.createRange();
-            range.selectNodeContents(editable);
-            if (mode === "tail") {
-                range.collapse(false);
+        const editable = this.editor.editable;
+        const selection = this.editor.shared.selection;
+        const range = snapshot && snapshot.type === "range" && snapshot.range;
+        // A range on the editable itself is the fallback for "no caret in the field"
+        const atCaret =
+            range &&
+            range.startContainer !== editable &&
+            editable.contains(range.startContainer);
+        if (mode === "cursor" && atCaret) {
+            selection.setSelection({
+                anchorNode: range.startContainer,
+                anchorOffset: range.startOffset,
+                focusNode: range.endContainer,
+                focusOffset: range.endOffset,
+            });
+        } else if (mode === "replace") {
+            selection.setSelection({
+                anchorNode: editable,
+                anchorOffset: 0,
+                focusNode: editable,
+                focusOffset: editable.childNodes.length,
+            });
+        } else {
+            // At the end of the last block, as the 17.0 editor did, not in a new one
+            let last = editable;
+            while (last.lastElementChild && last.lastChild === last.lastElementChild) {
+                last = last.lastElementChild;
             }
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
+            selection.setCursorEnd(last);
         }
         const [before, after] =
-            mode === "replace" ? ["", ""] : selectionNeighbours(editable);
-        const text = spaceAround(transcript, before, after);
-        this.wysiwyg.odooEditor.execCommand("insert", document.createTextNode(text));
+            mode === "replace"
+                ? ["", ""]
+                : selectionNeighbours(editable, selection.getEditableSelection());
+        this.editor.shared.dom.insert(spaceAround(transcript, before, after));
+        this.editor.shared.history.addStep();
     },
 
     onDictationClick() {
@@ -95,7 +117,7 @@ patch(HtmlField.prototype, {
     get dictationReady() {
         return this.state.showCodeView
             ? Boolean(this.codeViewRef.el)
-            : this.dictationState.wysiwygReady;
+            : this.dictationState.editorReady;
     },
 
     get dictationTooltip() {
