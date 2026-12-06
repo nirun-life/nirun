@@ -1,5 +1,3 @@
-/** @odoo-module */
-
 import {FormLabel} from "@web/views/form/form_label";
 import {fieldVisualFeedback} from "@web/views/fields/field";
 import {patch} from "@web/core/utils/patch";
