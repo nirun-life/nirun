@@ -17,6 +17,8 @@ Adds a browser-native speech-to-text dictation modal to editable backend HTML an
   the field, or replacing the field's entire content. For `HtmlField`, "at cursor" and "at end" use Odoo Editor's own insert
   command to preserve undo/dirty-state handling; "replace" clears the editable and inserts the transcript as plain text
   (dictation output is never HTML). The code-view textarea only supports "at cursor".
+- The transcript is trimmed and a space is added on either side where it would otherwise touch the neighbouring text (in an HTML
+  field, within the same paragraph). The first words of a resumed session are separated from the buffer by a space too.
 - Any way of leaving the modal other than Confirm (header close, backdrop, Escape) discards the buffer — there is no secondary
   confirmation step.
 - Uses the browser `SpeechRecognition` API only; no server endpoint or credential is introduced. Lists the instance's active
@@ -35,8 +37,11 @@ Adds a browser-native speech-to-text dictation modal to editable backend HTML an
 - The `TextField` and `HtmlField` widget patches only render the mic trigger and open the modal; `HtmlField` additionally
   supplies the wysiwyg/code-view-specific write logic to the controller via its `applyTranscript` callback.
 - `static/tests/dictation_controller_tests.js` is a QUnit unit suite covering buffer accumulation across pause/resume, the three
-  insert modes, and discard — run via Odoo's browser-based QUnit test runner (`/web/tests`). It is not exercised by this repo's
-  `oca_run_tests`/`--test-enable` toolchain (that runs Python `TransactionCase` tests only), so check it manually after touching
-  the controller.
+  insert modes, the spacing around inserted text, and discard. `tests/test_js.py` runs it in the browser
+  (`/web/tests?module=web_speech_dictation`), so `--test-enable` and CI run it too.
 - End-to-end dictation (actual recognized speech landing in a field) still requires manual verification in Chrome or Edge, since
   CI cannot exercise a real microphone.
+
+## Dependencies
+
+- `web_editor` (the backend HTML field). Up to 16.0.1.0.0 the manifest listed only `web`.
