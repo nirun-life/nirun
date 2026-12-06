@@ -3,12 +3,12 @@
 {
     "name": "Web Speech Dictation",
     "summary": "Dictate into multiline text and HTML fields",
-    "version": "16.0.1.0.0",
+    "version": "16.0.1.0.1",
     "category": "Hidden",
     "author": "NSTDA",
     "website": "https://nirun.life/",
     "license": "LGPL-3",
-    "depends": ["web"],
+    "depends": ["web_editor"],
     "assets": {
         "web.assets_backend": [
             "/web_speech_dictation/static/src/dictation/dictation_controller.js",
