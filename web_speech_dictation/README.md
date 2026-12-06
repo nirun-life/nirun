@@ -19,7 +19,7 @@ multiline text fields.
   buffered.
 - Confirming applies the buffered transcript using one of three insert modes: at the
   snapshotted cursor (default), at the end of the field, or replacing the field's entire
-  content. For `HtmlField`, "at cursor" and "at end" use Odoo Editor's own insert
+  content. For `HtmlField`, "at cursor" and "at end" use the HTML editor's own insert
   command to preserve undo/dirty-state handling; "replace" clears the editable and
   inserts the transcript as plain text (dictation output is never HTML). The code-view
   textarea only supports "at cursor".
@@ -47,14 +47,13 @@ multiline text fields.
 - The `TextField` and `HtmlField` widget patches only render the mic trigger and open
   the modal; `HtmlField` additionally supplies the wysiwyg/code-view-specific write
   logic to the controller via its `applyTranscript` callback.
-- `static/tests/dictation_controller_tests.esm.js` is a QUnit unit suite covering buffer
+- `static/tests/dictation_controller.test.js` is a Hoot unit suite covering buffer
   accumulation across pause/resume, the three insert modes, the spacing around inserted
   text, and discard. `tests/test_js.py` runs it in the browser
-  (`/web/tests?module=web_speech_dictation`), so `--test-enable` and CI run it too.
+  (`/web/tests?filter=web_speech_dictation`), so `--test-enable` and CI run it too.
 - End-to-end dictation (actual recognized speech landing in a field) still requires
   manual verification in Chrome or Edge, since CI cannot exercise a real microphone.
 
 ## Dependencies
 
-- `web_editor` (the backend HTML field). Up to 16.0.1.0.0 the manifest listed only
-  `web`.
+- `html_editor` (the backend HTML field from 18.0; `web_editor` up to 17.0).

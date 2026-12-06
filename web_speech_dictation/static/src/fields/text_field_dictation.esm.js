@@ -1,8 +1,7 @@
-/** @odoo-module **/
-
 import {patch} from "@web/core/utils/patch";
 import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
+import {user} from "@web/core/user";
 import {TextField} from "@web/views/fields/text/text_field";
 import {onWillUnmount, useState} from "@odoo/owl";
 import {DictationController} from "../dictation/dictation_controller.esm";
@@ -12,7 +11,6 @@ patch(TextField.prototype, {
     setup() {
         super.setup(...arguments);
         const orm = useService("orm");
-        const user = useService("user");
         this.dialog = useService("dialog");
         this.dictationState = useState({
             error: false,

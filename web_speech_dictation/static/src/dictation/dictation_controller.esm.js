@@ -1,5 +1,3 @@
-/** @odoo-module **/
-
 import {browser} from "@web/core/browser/browser";
 
 const LANGUAGE_STORAGE_KEY = "web_speech_dictation.language";
@@ -111,7 +109,7 @@ export class DictationController {
             this.state.selectedLanguage =
                 (selectedLanguage || userLanguage || this.state.languages[0] || {})
                     .code || "";
-        } catch (_error) {
+        } catch {
             this.state.languageError = true;
         }
     }
@@ -204,7 +202,7 @@ export class DictationController {
         this.state.listening = true;
         try {
             recognition.start();
-        } catch (_error) {
+        } catch {
             this.clearRecognition(recognition);
             this.state.error = true;
         }
