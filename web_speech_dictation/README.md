@@ -39,15 +39,15 @@ multiline text fields.
 
 ## Extension points and verification
 
-- `static/src/dictation/dictation_controller.js` is the shared seam: recognition
+- `static/src/dictation/dictation_controller.esm.js` is the shared seam: recognition
   lifecycle, transcript buffering, cursor/selection snapshot-and-restore, and per-mode
   field writing. It has no OWL dependency and is unit-testable on its own.
-- `static/src/dictation/dictation_modal.js`/`.xml` is the `DictationModal` dialog — pure
-  UI wiring around the controller, no independent logic.
+- `static/src/dictation/dictation_modal.esm.js`/`.xml` is the `DictationModal` dialog —
+  pure UI wiring around the controller, no independent logic.
 - The `TextField` and `HtmlField` widget patches only render the mic trigger and open
   the modal; `HtmlField` additionally supplies the wysiwyg/code-view-specific write
   logic to the controller via its `applyTranscript` callback.
-- `static/tests/dictation_controller_tests.js` is a QUnit unit suite covering buffer
+- `static/tests/dictation_controller_tests.esm.js` is a QUnit unit suite covering buffer
   accumulation across pause/resume, the three insert modes, the spacing around inserted
   text, and discard. `tests/test_js.py` runs it in the browser
   (`/web/tests?module=web_speech_dictation`), so `--test-enable` and CI run it too.

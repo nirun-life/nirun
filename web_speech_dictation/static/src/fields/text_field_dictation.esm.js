@@ -5,12 +5,12 @@ import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
 import {TextField} from "@web/views/fields/text/text_field";
 import {onWillUnmount, useState} from "@odoo/owl";
-import {DictationController} from "../dictation/dictation_controller";
-import {DictationModal} from "../dictation/dictation_modal";
+import {DictationController} from "../dictation/dictation_controller.esm";
+import {DictationModal} from "../dictation/dictation_modal.esm";
 
-patch(TextField.prototype, "web_speech_dictation.TextField", {
+patch(TextField.prototype, {
     setup() {
-        this._super(...arguments);
+        super.setup(...arguments);
         const orm = useService("orm");
         const user = useService("user");
         this.dialog = useService("dialog");
