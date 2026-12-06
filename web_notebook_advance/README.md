@@ -22,3 +22,10 @@ Extends the backend notebook compiler and notebook component so XML notebook pag
 
 - Supported notebook orientations include the original horizontal behavior plus the extra orientations consumed by companion
   modules such as `web_notebook_collapse`.
+
+## Verification
+
+- Tests: `tests/test_notebook_ui.py` opens a partner form whose notebook has a page with `icon` and `badge`, and checks the icon
+  and the badge value (and no badge when the value is empty). `tests/common.py` holds the test form, shared with
+  `web_notebook_collapse`.
+- Manual: open an encounter or a care plan and check the page counters.
