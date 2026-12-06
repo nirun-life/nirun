@@ -20,6 +20,11 @@ matched, and OCA cities with the same sub-district and postcode as another, are
 listed in ``nirun_mig_address_review``; unmatched partners are left as they are. The
 addresses as they were before the move are kept in ``nirun_mig_partner_address``.
 
+OCA ``base_location`` puts a unique (name, state, country) constraint on
+``res_city``. It stays in the database when the OCA modules are left for the
+upgrade, which ``l10n_th_ni_patient_address`` 16.0 needs (it depends on them), and
+it rejects the second postcode row of a sub-district, so it is dropped first.
+
 Without the snapshot tables (a new database) the hooks do nothing.
 """
 
@@ -27,9 +32,12 @@ import csv
 import logging
 from os import path
 
+from odoo.tools import SQL
+
 _logger = logging.getLogger(__name__)
 
 MODULE = "l10n_th_base_address"
+LEGACY_CONSTRAINT = "res_city_name_state_country_uniq"
 
 
 def _table_exists(cr, name):
@@ -151,7 +159,26 @@ def repoint_partners(env, keys):
     return moved
 
 
+def drop_legacy_constraint(cr):
+    """Drop OCA ``base_location``'s unique city name, if it is still there."""
+    cr.execute(
+        "SELECT 1 FROM pg_constraint WHERE conrelid = 'res_city'::regclass"
+        " AND conname = %s",
+        (LEGACY_CONSTRAINT,),
+    )
+    if not cr.fetchone():
+        return False
+    cr.execute(
+        SQL(
+            "ALTER TABLE res_city DROP CONSTRAINT %s", SQL.identifier(LEGACY_CONSTRAINT)
+        )
+    )
+    _logger.info("OCA constraint %s dropped", LEGACY_CONSTRAINT)
+    return True
+
+
 def pre_init_hook(env):
+    drop_legacy_constraint(env.cr)
     attach_legacy_cities(env.cr, dataset_keys())
 
 
