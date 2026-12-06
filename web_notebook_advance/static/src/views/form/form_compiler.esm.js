@@ -1,5 +1,3 @@
-/** @odoo-module */
-
 import {FormCompiler} from "@web/views/form/form_compiler";
 import {getModifier} from "@web/views/view_compiler";
 import {getTag} from "@web/core/utils/xml";
