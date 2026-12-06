@@ -1,7 +1,7 @@
 /** @odoo-module **/
 /* global QUnit */
 
-import {DictationController} from "@web_speech_dictation/dictation/dictation_controller";
+import {DictationController, selectionNeighbours, spaceAround} from "@web_speech_dictation/dictation/dictation_controller";
 
 class MockSpeechRecognition {
     constructor() {
@@ -53,7 +53,26 @@ function makeState() {
     };
 }
 
-QUnit.module("web_speech_dictation", () => {
+/**
+ * The bus test helpers fetch the model definitions when QUnit begins. When only
+ * this short module runs, it can finish before that request returns, and the
+ * test runner then closes the page mid-request, which QUnit reports as a global
+ * failure. Wait for the request (a finished request is a resource timing entry).
+ */
+async function waitForModelDefinitions() {
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+        const done = performance
+            .getEntriesByType("resource")
+            .some((entry) => entry.name.includes("/bus/get_model_definitions"));
+        if (done) {
+            return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+}
+
+QUnit.module("web_speech_dictation", {before: waitForModelDefinitions}, () => {
     QUnit.module("DictationController", (hooks) => {
         let originalRecognition = window.SpeechRecognition;
 
@@ -91,6 +110,48 @@ QUnit.module("web_speech_dictation", () => {
             assert.strictEqual(state.transcript, "hello world", "buffer keeps accumulating after resume");
         });
 
+        QUnit.test("a resumed session is separated from the buffer by a space", (assert) => {
+            const state = makeState();
+            const controller = new DictationController({state, getTarget: () => null});
+
+            controller.start();
+            MockSpeechRecognition.instances.at(-1).onresult(finalResult("this is a test"));
+            controller.stop();
+            controller.start();
+            // The browser starts the first result of a session without a space
+            MockSpeechRecognition.instances.at(-1).onresult(finalResult("second part"));
+            controller.stop();
+            controller.start();
+            MockSpeechRecognition.instances.at(-1).onresult(finalResult(" third part"));
+
+            assert.strictEqual(state.transcript, "this is a test second part third part");
+        });
+
+        QUnit.test("spaceAround and selectionNeighbours", (assert) => {
+            assert.strictEqual(spaceAround("word", "a", "b"), " word ");
+            assert.strictEqual(spaceAround("word", " ", ""), "word");
+            const editable = document.createElement("div");
+            editable.innerHTML = "<p>first</p><p>before after</p>";
+            document.body.appendChild(editable);
+            const text = editable.lastChild.firstChild;
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            const range = document.createRange();
+            range.setStart(text, 7);
+            selection.addRange(range);
+            assert.deepEqual(selectionNeighbours(editable), [" ", "a"], "inside the text");
+            range.setStart(text, 0);
+            range.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            assert.deepEqual(
+                selectionNeighbours(editable),
+                ["", "b"],
+                "nothing before: the previous paragraph is another block"
+            );
+            editable.remove();
+        });
+
         QUnit.test("applyToField('cursor') inserts at the snapshotted caret", (assert) => {
             const textarea = document.createElement("textarea");
             textarea.value = "before after";
@@ -116,6 +177,20 @@ QUnit.module("web_speech_dictation", () => {
             controller.applyToField("tail");
 
             assert.strictEqual(textarea.value, "before after more");
+        });
+
+        QUnit.test("applyToField('cursor') adds a space only where the text would touch", (assert) => {
+            const textarea = document.createElement("textarea");
+            textarea.value = "beforeafter";
+            const state = makeState();
+            state.transcript = " middle ";
+            const controller = new DictationController({state, getTarget: () => textarea});
+            controller.selectionSnapshot = {type: "textarea", start: 6, end: 6};
+
+            controller.applyToField("cursor");
+
+            assert.strictEqual(textarea.value, "before middle after");
+            assert.strictEqual(textarea.selectionStart, "before middle ".length, "caret after the inserted text");
         });
 
         QUnit.test("applyToField('replace') overwrites the whole field", (assert) => {
