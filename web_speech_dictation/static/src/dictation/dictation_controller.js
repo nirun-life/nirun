@@ -46,7 +46,8 @@ export function selectionNeighbours(editable, selectionRange) {
         range = selection.getRangeAt(0);
     }
     const start = range.startContainer;
-    const startElement = start.nodeType === Node.ELEMENT_NODE ? start : start.parentElement;
+    const startElement =
+        start.nodeType === Node.ELEMENT_NODE ? start : start.parentElement;
     const block = (startElement && startElement.closest(BLOCKS)) || editable;
     const scope = editable.contains(block) ? block : editable;
     const before = document.createRange();
@@ -86,7 +87,11 @@ export class DictationController {
 
     async loadLanguages(orm, defaultLanguage) {
         try {
-            const languages = await orm.searchRead("res.lang", [["active", "=", true]], ["name", "code"]);
+            const languages = await orm.searchRead(
+                "res.lang",
+                [["active", "=", true]],
+                ["name", "code"]
+            );
             this.state.languages = languages
                 .map((language) => ({
                     code: language.code,
@@ -95,10 +100,17 @@ export class DictationController {
                 }))
                 .sort((left, right) => left.name.localeCompare(right.name));
 
-            const rememberedLanguage = browser.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-            const selectedLanguage = this.state.languages.find((language) => language.code === rememberedLanguage);
-            const userLanguage = this.state.languages.find((language) => language.code === defaultLanguage);
-            this.state.selectedLanguage = (selectedLanguage || userLanguage || this.state.languages[0] || {}).code || "";
+            const rememberedLanguage =
+                browser.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+            const selectedLanguage = this.state.languages.find(
+                (language) => language.code === rememberedLanguage
+            );
+            const userLanguage = this.state.languages.find(
+                (language) => language.code === defaultLanguage
+            );
+            this.state.selectedLanguage =
+                (selectedLanguage || userLanguage || this.state.languages[0] || {})
+                    .code || "";
         } catch (_error) {
             this.state.languageError = true;
         }
@@ -115,7 +127,9 @@ export class DictationController {
      */
     syncSelectedLanguage() {
         const rememberedLanguage = browser.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-        const selectedLanguage = this.state.languages.find((language) => language.code === rememberedLanguage);
+        const selectedLanguage = this.state.languages.find(
+            (language) => language.code === rememberedLanguage
+        );
         if (selectedLanguage) {
             this.state.selectedLanguage = selectedLanguage.code;
         }
@@ -132,16 +146,29 @@ export class DictationController {
         } else if (target.isContentEditable) {
             const selection = window.getSelection();
             const range = document.createRange();
-            if (selection.rangeCount && target.contains(selection.getRangeAt(0).commonAncestorContainer)) {
-                range.setStart(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
-                range.setEnd(selection.getRangeAt(0).endContainer, selection.getRangeAt(0).endOffset);
+            if (
+                selection.rangeCount &&
+                target.contains(selection.getRangeAt(0).commonAncestorContainer)
+            ) {
+                range.setStart(
+                    selection.getRangeAt(0).startContainer,
+                    selection.getRangeAt(0).startOffset
+                );
+                range.setEnd(
+                    selection.getRangeAt(0).endContainer,
+                    selection.getRangeAt(0).endOffset
+                );
             } else {
                 range.selectNodeContents(target);
                 range.collapse(false);
             }
             this.selectionSnapshot = {type: "range", range};
         } else {
-            this.selectionSnapshot = {type: "textarea", start: target.selectionStart, end: target.selectionEnd};
+            this.selectionSnapshot = {
+                type: "textarea",
+                start: target.selectionStart,
+                end: target.selectionEnd,
+            };
         }
     }
 
@@ -158,7 +185,9 @@ export class DictationController {
             return;
         }
         const recognition = new this.Recognition();
-        const language = this.state.languages.find((candidate) => candidate.code === this.state.selectedLanguage);
+        const language = this.state.languages.find(
+            (candidate) => candidate.code === this.state.selectedLanguage
+        );
         recognition.lang = language.recognitionCode;
         // Keep the session alive through short pauses; the user can still end
         // dictation at any time with the pause button.
@@ -202,7 +231,8 @@ export class DictationController {
             if (result.isFinal) {
                 // A new recognition session starts its first result without a space
                 const final = result[0].transcript;
-                const joint = needsSpace(this.state.transcript.slice(-1)) && needsSpace(final[0]);
+                const joint =
+                    needsSpace(this.state.transcript.slice(-1)) && needsSpace(final[0]);
                 this.state.transcript += joint ? ` ${final}` : final;
             } else {
                 interimTranscript += result[0].transcript;
