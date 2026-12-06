@@ -7,7 +7,9 @@
         <xpath expr="//div" position="replace">
             <t t-set="notebook_id" t-value="Math.floor(Math.random() * 1000)" />
             <t t-if="pages.length > 3 &amp;&amp; props.orientation !== 'original'">
-                <div t-attf-class="o_notebook_collapse_control btn-group {{ props.className }}">
+                <div
+                    t-attf-class="o_notebook_collapse_control btn-group {{ props.className }}"
+                >
                     <button
                         type="button"
                         id="btnCollapse"
@@ -50,7 +52,10 @@
                                 t-attf-aria-controls="panelsStayOpen-collapseOne-{{ pageItem[1].name }}_{{notebook_id}}"
                                 aria-controls="panelsStayOpen-collapseThree"
                             >
-                                <i t-if="pageItem[1].icon" t-attf-class="fa {{pageItem[1].icon}} me-3" />
+                                <i
+                                    t-if="pageItem[1].icon"
+                                    t-attf-class="fa {{pageItem[1].icon}} me-3"
+                                />
                                 <div>
                                     <div>
                                         <t t-out="pageItem[1].title" />
@@ -61,7 +66,10 @@
                                         />
                                     </div>
                                     <t t-if="pageItem[1].info">
-                                        <div class="o_notebook_header_info small" t-esc="pageItem[1].info" />
+                                        <div
+                                            class="o_notebook_header_info small"
+                                            t-esc="pageItem[1].info"
+                                        />
                                     </t>
                                 </div>
                                 <a class="nav-link" href="#" />
@@ -72,7 +80,12 @@
                             class="accordion-collapse collapse show "
                         >
                             <div class="accordion-body o_notebook_content">
-                                <t t-if="page" t-component="page.Component" t-key="pageItem[0]" t-props="page.props" />
+                                <t
+                                    t-if="page"
+                                    t-component="page.Component"
+                                    t-key="pageItem[0]"
+                                    t-props="page.props"
+                                />
                                 <t t-else="" t-slot="{{ pageItem[0] }}" />
                             </div>
                         </div>
@@ -103,7 +116,10 @@
                                     t-attf-aria-controls="panelsStayOpen-collapseOne-{{ pageItem[1].name }}_{{notebook_id}}"
                                     aria-controls="panelsStayOpen-collapseThree"
                                 >
-                                    <i t-if="pageItem[1].icon" t-attf-class="fa {{pageItem[1].icon}} me-3" />
+                                    <i
+                                        t-if="pageItem[1].icon"
+                                        t-attf-class="fa {{pageItem[1].icon}} me-3"
+                                    />
                                     <div>
                                         <div>
                                             <t t-out="pageItem[1].title" />
@@ -114,7 +130,10 @@
                                             />
                                         </div>
                                         <t t-if="pageItem[1].info">
-                                            <div class="o_notebook_header_info small" t-esc="pageItem[1].info" />
+                                            <div
+                                                class="o_notebook_header_info small"
+                                                t-esc="pageItem[1].info"
+                                            />
                                         </t>
                                     </div>
                                     <a class="nav-link" href="#" />
@@ -143,7 +162,10 @@
                     t-attf-class="o_notebook d-flex w-100 horizontal flex-column {{ props.className }}"
                     t-if="state.currentPage"
                 >
-                    <div class="o_notebook_headers" t-att-class="{ 'm-0': props.orientation === 'vertical' }">
+                    <div
+                        class="o_notebook_headers"
+                        t-att-class="{ 'm-0': props.orientation === 'vertical' }"
+                    >
                         <ul t-attf-class="nav nav-tabs flex-row flex-nowrap }}">
                             <li
                                 t-foreach="navItems"
@@ -161,7 +183,10 @@
                                     role="tab"
                                     tabindex="0"
                                 >
-                                    <i t-if="navItem[1].icon" t-attf-class="fa {{navItem[1].icon}} me-3" />
+                                    <i
+                                        t-if="navItem[1].icon"
+                                        t-attf-class="fa {{navItem[1].icon}} me-3"
+                                    />
                                     <t t-out="navItem[1].title" />
                                     <span
                                         t-if="navItem[1].badge"
