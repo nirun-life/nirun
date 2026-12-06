@@ -1,16 +1,8 @@
 /** @odoo-module */
 
 import {Notebook} from "@web/core/notebook/notebook";
-import {patch} from "web.utils";
-import {scrollTo} from "@web/core/utils/scrolling";
-import {
-    onMounted,
-    onWillDestroy,
-    onWillUpdateProps,
-    useEffect,
-    useRef,
-    useState,
-} from "@odoo/owl";
+import {patch} from "@web/core/utils/patch";
+import {onMounted} from "@odoo/owl";
 
 function masonryLayout() {
     var $grid = document.querySelector(".o_notebook_collapse.row");
@@ -32,47 +24,10 @@ function AddListener() {
     return elems;
 }
 
-patch(Notebook.prototype, "web_notebook_collapse.collapXpand", {
+patch(Notebook.prototype, {
     setup() {
-        this.activePane = useRef("activePane");
-        this.anchorTarget = null;
-        this.pages = this.computePages(this.props);
-        this.state = useState({currentPage: null});
-        this.state.currentPage = this.computeActivePage(this.props.defaultPage, true);
-        const onAnchorClicked = this.onAnchorClicked.bind(this);
-        this.env.bus.addEventListener("SCROLLER:ANCHOR_LINK_CLICKED", onAnchorClicked);
-        useEffect(
-            () => {
-                this.props.onPageUpdate(this.state.currentPage);
-                if (this.anchorTarget) {
-                    const matchingEl = this.activePane.el.querySelector(
-                        `#${this.anchorTarget}`
-                    );
-                    scrollTo(matchingEl, {isAnchor: true});
-                    this.anchorTarget = null;
-                }
-            },
-            () => [this.state.currentPage]
-        );
-        onWillUpdateProps((nextProps) => {
-            const activateDefault =
-                this.props.defaultPage !== nextProps.defaultPage ||
-                !this.defaultVisible;
-            this.pages = this.computePages(nextProps);
-            this.state.currentPage = this.computeActivePage(
-                nextProps.defaultPage,
-                activateDefault
-            );
-        });
-        onWillDestroy(() => {
-            this.env.bus.removeEventListener(
-                "SCROLLER:ANCHOR_LINK_CLICKED",
-                onAnchorClicked
-            );
-        });
-        onMounted(async () => {
-            AddListener();
-        });
+        super.setup();
+        onMounted(() => AddListener());
     },
     collapXpand(collapseState) {
         var elems = document.querySelectorAll(".o_notebook_collapse .collapse");
