@@ -3,7 +3,14 @@
 import {Notebook} from "@web/core/notebook/notebook";
 import {patch} from "web.utils";
 import {scrollTo} from "@web/core/utils/scrolling";
-import {onMounted, onWillDestroy, onWillUpdateProps, useEffect, useRef, useState} from "@odoo/owl";
+import {
+    onMounted,
+    onWillDestroy,
+    onWillUpdateProps,
+    useEffect,
+    useRef,
+    useState,
+} from "@odoo/owl";
 
 function masonryLayout() {
     var $grid = document.querySelector(".o_notebook_collapse.row");
@@ -38,7 +45,9 @@ patch(Notebook.prototype, "web_notebook_collapse.collapXpand", {
             () => {
                 this.props.onPageUpdate(this.state.currentPage);
                 if (this.anchorTarget) {
-                    const matchingEl = this.activePane.el.querySelector(`#${this.anchorTarget}`);
+                    const matchingEl = this.activePane.el.querySelector(
+                        `#${this.anchorTarget}`
+                    );
                     scrollTo(matchingEl, {isAnchor: true});
                     this.anchorTarget = null;
                 }
@@ -46,12 +55,20 @@ patch(Notebook.prototype, "web_notebook_collapse.collapXpand", {
             () => [this.state.currentPage]
         );
         onWillUpdateProps((nextProps) => {
-            const activateDefault = this.props.defaultPage !== nextProps.defaultPage || !this.defaultVisible;
+            const activateDefault =
+                this.props.defaultPage !== nextProps.defaultPage ||
+                !this.defaultVisible;
             this.pages = this.computePages(nextProps);
-            this.state.currentPage = this.computeActivePage(nextProps.defaultPage, activateDefault);
+            this.state.currentPage = this.computeActivePage(
+                nextProps.defaultPage,
+                activateDefault
+            );
         });
         onWillDestroy(() => {
-            this.env.bus.removeEventListener("SCROLLER:ANCHOR_LINK_CLICKED", onAnchorClicked);
+            this.env.bus.removeEventListener(
+                "SCROLLER:ANCHOR_LINK_CLICKED",
+                onAnchorClicked
+            );
         });
         onMounted(async () => {
             AddListener();
@@ -59,7 +76,9 @@ patch(Notebook.prototype, "web_notebook_collapse.collapXpand", {
     },
     collapXpand(collapseState) {
         var elems = document.querySelectorAll(".o_notebook_collapse .collapse");
-        var btns = document.querySelectorAll(".accordion-button.o_notebook_header_button");
+        var btns = document.querySelectorAll(
+            ".accordion-button.o_notebook_header_button"
+        );
         if (collapseState) {
             [].forEach.call(elems, function (el) {
                 el.classList.remove("show");
