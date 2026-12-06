@@ -8,7 +8,7 @@
     "author": "NSTDA",
     "website": "https://nirun.life/",
     "license": "LGPL-3",
-    "depends": ["web_editor"],
+    "depends": ["html_editor"],
     "assets": {
         "web.assets_backend": [
             "web_speech_dictation/static/src/dictation/dictation_controller.esm.js",
@@ -17,16 +17,12 @@
             "web_speech_dictation/static/src/dictation/dictation_modal.scss",
             "web_speech_dictation/static/src/fields/text_field_dictation.esm.js",
             "web_speech_dictation/static/src/fields/text_field_dictation.xml",
-            (
-                "after",
-                "web_editor/static/src/js/backend/html_field.js",
-                "web_speech_dictation/static/src/fields/html_field_dictation.esm.js",
-            ),
+            "web_speech_dictation/static/src/fields/html_field_dictation.esm.js",
             "web_speech_dictation/static/src/fields/html_field_dictation.xml",
             "web_speech_dictation/static/src/fields/text_field_dictation.scss",
         ],
-        "web.qunit_suite_tests": [
-            "web_speech_dictation/static/tests/**/*.js",
+        "web.assets_unit_tests": [
+            "web_speech_dictation/static/tests/**/*.test.js",
         ],
     },
     "installable": True,
