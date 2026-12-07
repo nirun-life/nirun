@@ -31,7 +31,11 @@ export function toBuddhistFormat(format, ceYear) {
         .split(/('[^']*')/)
         .map((part, i) =>
             // Odd parts are already quoted literals
-            i % 2 ? part : part.replace(/y+/g, (token) => (token.length === 2 ? `'${beYear.slice(-2)}'` : `'${beYear}'`))
+            i % 2
+                ? part
+                : part.replace(/y+/g, (token) =>
+                      token.length === 2 ? `'${beYear.slice(-2)}'` : `'${beYear}'`
+                  )
         )
         .join("");
 }
@@ -49,7 +53,9 @@ export function buddhistFormatOptions(value, type, options = {}) {
         return options;
     }
     const isDateTime = type === "datetime";
-    const format = options.format || (isDateTime ? localization.dateTimeFormat : localization.dateFormat);
+    const format =
+        options.format ||
+        (isDateTime ? localization.dateTimeFormat : localization.dateFormat);
     // FormatDateTime prints in the user's zone, so take the year from there
     const ceYear = isDateTime ? value.setZone("default").year : value.year;
     return {...options, format: toBuddhistFormat(format, ceYear)};

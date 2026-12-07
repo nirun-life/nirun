@@ -3,7 +3,7 @@
 {
     "name": "Buddhist Calendar",
     "summary": "Change display years to B.E.",
-    "version": "16.0.0.2.0",
+    "version": "17.0.1.0.0",
     "development_status": "Alpha",
     "category": "Website",
     "author": "NSTDA, Piruin P.",
