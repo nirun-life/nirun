@@ -24,6 +24,10 @@ not in copies of core methods.
   - Input seam: `DateTime.fromFormat` turns the typed B.E. year back into C.E. before
     parsing when the format is tagged, and for the digits-only formats the web client
     derives when the user types no separator (`ddMMyyyy`).
+- On 19.0 the date fields show dates in a locale format (`toLocaleString`, for example
+  `29 ก.พ. 2503`) unless `numeric` is set. That path goes through `Intl`, whose Thai
+  locale already uses the Buddhist calendar, so it needs no conversion. The numeric
+  format, the date input and the picker still use the seams above.
 - `static/src/core/datetime/datetime_picker.esm.js`: the date picker prints years with
   `DateTime#year`, not with a user format: B.E. years in its titles and in the year and
   decade views. Items keep their C.E. ranges.
@@ -36,8 +40,8 @@ not in copies of core methods.
     reports);
   - `mail.render.mixin._render_eval_context`: `format_date` and `format_datetime` of
     mail templates (inline and QWeb), honouring their `lang_code` argument;
-  - `base._read_group_format_result`: labels of date and datetime groups (`__range` and
-    domains stay C.E.).
+  - `base._web_read_group_groupby_formatter`: labels of date and datetime groups of
+    `formatted_read_group` (range starts and domains stay C.E.).
 
 No menu, model, view or security rule is added.
 

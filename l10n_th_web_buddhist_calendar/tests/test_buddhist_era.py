@@ -47,8 +47,11 @@ class TestBuddhistEra(TransactionCase):
         self.assertEqual(
             self.th_env[converter].value_to_html(value, {}), "01/01/2569 03:00:00"
         )
-        self.assertEqual(
-            self.en_env[converter].value_to_html(value, {}), "01/01/2026 03:00:00"
+        # en_US prints the time with AM/PM on 19.0
+        self.assertTrue(
+            self.en_env[converter]
+            .value_to_html(value, {})
+            .startswith("01/01/2026 03:00:00")
         )
 
     def test_mail_render(self):
@@ -75,16 +78,18 @@ class TestBuddhistEra(TransactionCase):
     def test_read_group_labels(self):
         domain = [("id", "=", self.rate.id)]
         Rate = self.th_env["res.currency.rate"]
-        [group] = Rate.read_group(domain, ["rate:sum"], ["name:year"])
-        self.assertEqual(group["name:year"], "2503")
-        self.assertEqual(group["__range"]["name:year"]["from"], "1960-01-01")
-        [group] = Rate.read_group(domain, ["rate:sum"], ["name:day"])
-        self.assertIn("2503", group["name:day"])
-        self.assertIn("29", group["name:day"])
-        [group] = self.en_env["res.currency.rate"].read_group(
-            domain, ["rate:sum"], ["name:year"]
+        [group] = Rate.formatted_read_group(domain, ["name:year"], ["rate:sum"])
+        self.assertEqual(group["name:year"], ("1960-01-01", "2503"))
+        [group] = Rate.formatted_read_group(domain, ["name:day"], ["rate:sum"])
+        self.assertEqual(group["name:day"][0], "1960-02-29")
+        self.assertIn("2503", group["name:day"][1])
+        self.assertIn("29", group["name:day"][1])
+        [group] = Rate.formatted_read_group(domain, ["name:year_number"], ["rate:sum"])
+        self.assertEqual(group["name:year_number"], 1960)
+        [group] = self.en_env["res.currency.rate"].formatted_read_group(
+            domain, ["name:year"], ["rate:sum"]
         )
-        self.assertEqual(group["name:year"], "1960")
+        self.assertEqual(group["name:year"], ("1960-01-01", "1960"))
 
     def test_stored_dates_unchanged(self):
         self.assertEqual(
