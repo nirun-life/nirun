@@ -15,8 +15,8 @@
         "web.assets_backend": [
             "l10n_th_web_buddhist_calendar/static/src/**/*.js",
         ],
-        "web.qunit_suite_tests": [
-            "l10n_th_web_buddhist_calendar/static/tests/**/*.js",
+        "web.assets_unit_tests": [
+            "l10n_th_web_buddhist_calendar/static/tests/**/*.test.js",
         ],
     },
     "application": False,

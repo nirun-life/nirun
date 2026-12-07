@@ -1,5 +1,3 @@
-/** @odoo-module **/
-
 import {buddhistCalendar, toBuddhistYears} from "../l10n/buddhist_calendar.esm";
 import {DateTimePicker} from "@web/core/datetime/datetime_picker";
 import {patch} from "@web/core/utils/patch";

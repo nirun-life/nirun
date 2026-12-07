@@ -1,5 +1,3 @@
-/** @odoo-module **/
-
 import {buddhistCalendar, toBuddhistYears} from "../../core/l10n/buddhist_calendar.esm";
 import {CalendarController} from "@web/views/calendar/calendar_controller";
 import {patch} from "@web/core/utils/patch";
