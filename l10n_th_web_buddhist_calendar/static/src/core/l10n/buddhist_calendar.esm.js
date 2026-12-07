@@ -1,5 +1,3 @@
-/** @odoo-module **/
-
 /*
  * Buddhist Era (B.E.) years for Thai users, at one seam per direction.
  *
