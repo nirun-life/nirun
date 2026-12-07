@@ -2,29 +2,68 @@
 
 ## Purpose
 
-Converts Thai date and datetime presentation from Gregorian years to Buddhist Era (B.E.)
-across web widgets, grouped list labels, QWeb formatting, mail rendering, and mail
-tracking output.
+Shows and accepts Buddhist Era (B.E.) years for users whose language is Thai (`th_TH`):
+date and datetime fields in form, list and kanban views, the date picker, calendar
+headers, grouped date labels, mail tracking values, QWeb (PDF reports) and mail
+templates. Stored dates stay Gregorian (C.E.); users of any other language keep C.E.
+years.
 
 ## Main Components
 
-- Backend assets Replaces Odoo's bundled `jquery-ui.js` and `tempusdominus.js`, and
-  loads custom date/calendar widget patches for calendar, list, kanban, date, and
-  datetime views.
-- QWeb converters Extends `ir.qweb.field.date` and `ir.qweb.field.datetime` to add 543
-  years for `th_TH`.
-- Mail rendering and tracking patches Overrides mail template date formatting helpers
-  and mail-tracking display values for Thai locale output.
-- Read-group patch Replaces `BaseModel._read_group_format_result` globally so grouped
-  date labels show B.E. years for `th_TH`.
+The conversion happens at one seam per direction (decision D17 on nirun-life/nirun#210),
+not in copies of core methods.
+
+- `static/src/core/l10n/buddhist_calendar.esm.js`
+  - Service `l10n_th_web_buddhist_calendar` (after `localization`): for a Thai user,
+    tags `localization.dateFormat` and `localization.dateTimeFormat` with an empty
+    quoted literal `''`. Luxon prints and parses nothing for it, so a tagged format
+    behaves exactly like the original one but can be recognised.
+  - Output seam: `DateTime#toFormat` prints the B.E. year when the format is tagged.
+    Every user-facing date goes through it (`formatDate`/`formatDateTime`, the field
+    formatters, the date input, mail tracking values).
+  - Input seam: `DateTime.fromFormat` turns the typed B.E. year back into C.E. before
+    parsing when the format is tagged, and for the digits-only formats the web client
+    derives when the user types no separator (`ddMMyyyy`).
+- `static/src/core/datetime/datetime_picker.esm.js`: the date picker prints years with
+  `DateTime#year`, not with a user format: B.E. years in its titles and in the year and
+  decade views. Items keep their C.E. ranges.
+- `static/src/views/calendar/calendar_controller.esm.js`: B.E. years in the calendar
+  view headers (same reason).
+- `models/buddhist_era.py`: `to_buddhist_years()` adds 543 to the four-digit years of an
+  already formatted text.
+- `super()` overrides that apply it for `th_TH`:
+  - `ir.qweb.field.date` / `ir.qweb.field.datetime` `value_to_html` (QWeb `t-field`, PDF
+    reports);
+  - `mail.render.mixin._render_eval_context`: `format_date` and `format_datetime` of
+    mail templates (inline and QWeb), honouring their `lang_code` argument;
+  - `base._read_group_format_result`: labels of date and datetime groups (`__range` and
+    domains stay C.E.).
+
+No menu, model, view or security rule is added.
 
 ## Dependencies
 
 - `web`
 - `mail`
 
-## Notes
+## Invariants and Hazards
 
-- This module uses global monkey patches on core Odoo classes and mail helpers, so its
-  behavior applies repo-wide once installed.
-- The year conversion is presentation-focused. Stored dates remain Gregorian.
+- Never shift a date by 543 years (`plus({years: 543})`, `relativedelta(years=543)`):
+  543 is not a multiple of 4, so 29 Feb of a leap year would become 28 Feb. Only the
+  printed or typed year text changes.
+- Values exchanged with the server (`serializeDate`, `serializeDateTime`, `toISO`, fixed
+  formats like `yyyy-MM-dd`) are never tagged, so they stay C.E.
+- A Thai user types B.E. years: `15/06/2568` is stored as 2025-06-15, and a typed `2025`
+  means B.E. 2025 (C.E. 1482). ISO input (`2025-06-15`) and relative input (`+1d`) are
+  not converted.
+- Code that formats dates with its own fixed format (for example
+  `toFormat("MMMM yyyy")`) still prints C.E. years.
+- The luxon hooks are installed when the backend assets load; they do nothing until the
+  service turned the conversion on.
+
+## Verification
+
+- `tests/test_buddhist_era.py`: QWeb date and datetime converters, mail template
+  rendering (both engines), grouped labels and stored values, for `th_TH` and `en_US`.
+- `tests/test_js.py` runs the QUnit suite `static/tests/buddhist_calendar_tests.esm.js`
+  (display, typing, picker, list, kanban, mail tracking, serialization, `en_US` user).
