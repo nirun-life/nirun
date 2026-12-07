@@ -65,5 +65,5 @@ No menu, model, view or security rule is added.
 
 - `tests/test_buddhist_era.py`: QWeb date and datetime converters, mail template
   rendering (both engines), grouped labels and stored values, for `th_TH` and `en_US`.
-- `tests/test_js.py` runs the QUnit suite `static/tests/buddhist_calendar_tests.esm.js`
+- `tests/test_js.py` runs the Hoot suite `static/tests/buddhist_calendar.test.js`
   (display, typing, picker, list, kanban, mail tracking, serialization, `en_US` user).
