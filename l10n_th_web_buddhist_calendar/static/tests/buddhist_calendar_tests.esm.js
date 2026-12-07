@@ -229,7 +229,7 @@ QUnit.module("l10n_th_web_buddhist_calendar", (hooks) => {
                 type: "list",
                 resModel: "patient",
                 serverData,
-                arch: `<tree><field name="birthdate"/><field name="visit"/></tree>`,
+                arch: `<list><field name="birthdate"/><field name="visit"/></list>`,
             });
             assert.strictEqual(
                 target.querySelector(".o_data_cell[name=birthdate]").textContent,
@@ -246,7 +246,7 @@ QUnit.module("l10n_th_web_buddhist_calendar", (hooks) => {
                 type: "kanban",
                 resModel: "patient",
                 serverData,
-                arch: `<kanban><field name="birthdate"/><templates><t t-name="kanban-box">
+                arch: `<kanban><field name="birthdate"/><templates><t t-name="card">
                     <div><span class="o_bd" t-esc="record.birthdate.value"/><field name="visit"/></div>
                 </t></templates></kanban>`,
             });
