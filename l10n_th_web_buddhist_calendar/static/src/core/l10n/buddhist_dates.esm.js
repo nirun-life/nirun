@@ -1,8 +1,29 @@
 /** @odoo-module **/
 
 import {localization} from "@web/core/l10n/localization";
+import {session} from "@web/session";
 
 export const BE_OFFSET = 543;
+export const BUDDHIST_LANG = "th_TH";
+
+/**
+ * Whether the user's language shows years in the Buddhist Era.
+ *
+ * @returns {Boolean}
+ */
+export function isBuddhistLang() {
+    return session.user_context.lang === BUDDHIST_LANG;
+}
+
+/**
+ * Move every four-digit (C.E.) year of an already formatted text to B.E.
+ *
+ * @param {String} text e.g. "29/02/1960 10:30:00"
+ * @returns {String} e.g. "29/02/2503 10:30:00"
+ */
+export function toBuddhistYears(text) {
+    return text.replace(/(?<!\d)\d{4}(?!\d)/g, (year) => String(Number(year) + BE_OFFSET));
+}
 
 /**
  * Whether the date should be displayed in the Buddhist Era.

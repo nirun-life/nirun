@@ -7,8 +7,6 @@
 import copy
 
 import babel
-from dateutil.relativedelta import relativedelta
-
 from odoo import api, tools
 from odoo.tools import get_lang, is_html_empty
 
@@ -18,6 +16,8 @@ from odoo.addons.mail.models.mail_render_mixin import (
     template_env_globals,
 )
 
+from .buddhist_era import is_buddhist_lang, to_buddhist_years
+
 
 def format_date(env, date, pattern=False, lang_code=False):
     try:
@@ -25,10 +25,10 @@ def format_date(env, date, pattern=False, lang_code=False):
         locale = babel.Locale.parse(
             lang.code or lang_code
         )  # lang can be inactive, so `lang`is empty
-        _date = date
-        if str(locale) == "th_TH":
-            _date = date + relativedelta(years=543)
-        return tools.format_date(env, _date, date_format=pattern, lang_code=lang_code)
+        result = tools.format_date(env, date, date_format=pattern, lang_code=lang_code)
+        if is_buddhist_lang(str(locale)):
+            result = to_buddhist_years(result)
+        return result
     except babel.core.UnknownLocaleError:
         return date
 
@@ -39,12 +39,12 @@ def format_datetime(env, dt, tz=False, dt_format="medium", lang_code=False):
         locale = babel.Locale.parse(
             lang.code or lang_code
         )  # lang can be inactive, so `lang`is empty
-        _dt = dt
-        if str(locale) == "th_TH":
-            _dt = dt + relativedelta(years=543)
-        return tools.format_datetime(
-            env, _dt, tz=tz, dt_format=dt_format, lang_code=lang_code
+        result = tools.format_datetime(
+            env, dt, tz=tz, dt_format=dt_format, lang_code=lang_code
         )
+        if is_buddhist_lang(str(locale)):
+            result = to_buddhist_years(result)
+        return result
     except babel.core.UnknownLocaleError:
         return dt
 

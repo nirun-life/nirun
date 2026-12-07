@@ -3,7 +3,7 @@
 {
     "name": "Buddhist Calendar",
     "summary": "Change display years to B.E.",
-    "version": "16.0.0.2.0",
+    "version": "16.0.0.2.1",
     "development_status": "Alpha",
     "category": "Website",
     "author": "NSTDA, Piruin P.",
@@ -32,6 +32,7 @@
             "l10n_th_web_buddhist_calendar/static/src/views/kanban/kanban_record.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/views/field/date/date_field.esm.js",
             "l10n_th_web_buddhist_calendar/static/src/views/field/datetime/datetime_field.esm.js",
+            "l10n_th_web_buddhist_calendar/static/src/models/tracking_value_item.esm.js",
         ],
         "web.qunit_suite_tests": [
             "l10n_th_web_buddhist_calendar/static/tests/**/*.esm.js",
