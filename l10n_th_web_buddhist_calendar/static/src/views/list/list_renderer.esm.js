@@ -16,7 +16,9 @@ patch(ListRenderer.prototype, "l10n_th_web_buddhist_calendar.list_renderer", {
             escape: false,
             data: record.data,
             isPassword: "password" in column.rawAttrs,
-            digits: column.rawAttrs.digits ? JSON.parse(column.rawAttrs.digits) : field.digits,
+            digits: column.rawAttrs.digits
+                ? JSON.parse(column.rawAttrs.digits)
+                : field.digits,
             field: record.fields[fieldName],
         };
         const data = record.data[fieldName];
