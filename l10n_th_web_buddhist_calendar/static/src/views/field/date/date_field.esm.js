@@ -11,7 +11,12 @@ patch(DateField.prototype, "l10n_th_web_buddhist_calendar.date_field", {
         /** This method will only be called when field state is Read-Only . otherwise this have no affect **/
         const date = this.props.value;
         return this.isDateTime
-            ? formatDateTime(date, buddhistFormatOptions(date, "datetime", {format: localization.dateFormat}))
+            ? formatDateTime(
+                  date,
+                  buddhistFormatOptions(date, "datetime", {
+                      format: localization.dateFormat,
+                  })
+              )
             : formatDate(date, buddhistFormatOptions(date, "date"));
     },
 });
