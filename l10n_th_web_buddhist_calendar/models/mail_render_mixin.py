@@ -58,12 +58,14 @@ def _render_eval_context(self):
         "format_date": lambda date, date_format=False, lang_code=False: format_date(
             self.env, date, date_format, lang_code
         ),
-        "format_datetime": lambda dt, tz=False, dt_format=False, lang_code=False: format_datetime(
-            self.env, dt, tz, dt_format, lang_code
-        ),
-        "format_time": lambda time, tz=False, time_format=False, lang_code=False: format_time(
-            self.env, time, tz, time_format, lang_code
-        ),
+        "format_datetime": lambda dt,
+        tz=False,
+        dt_format=False,
+        lang_code=False: format_datetime(self.env, dt, tz, dt_format, lang_code),
+        "format_time": lambda time,
+        tz=False,
+        time_format=False,
+        lang_code=False: format_time(self.env, time, tz, time_format, lang_code),
         "format_amount": lambda amount, currency, lang_code=False: tools.format_amount(
             self.env, amount, currency, lang_code
         ),

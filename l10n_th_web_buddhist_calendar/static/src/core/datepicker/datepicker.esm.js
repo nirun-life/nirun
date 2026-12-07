@@ -35,7 +35,11 @@ patch(DatePicker.prototype, "l10n_th_web_buddhist_calendar.datepicker", {
         // turn 29 Feb into 28 Feb (B.E. years of leap years are not leap years).
         const [formattedDate] = this.formatValue(
             this.date,
-            buddhistFormatOptions(this.date, this.isLocal ? "datetime" : "date", options)
+            buddhistFormatOptions(
+                this.date,
+                this.isLocal ? "datetime" : "date",
+                options
+            )
         );
 
         if (formattedDate !== null) {
@@ -53,7 +57,9 @@ patch(DatePicker.prototype, "l10n_th_web_buddhist_calendar.datepicker", {
         if (!this.isPickerChanged && session.user_context.lang === "th_TH") {
             text = buddhistToCommonText(text);
         }
-        const [_value, error] = this.isPickerChanged ? [this.pickerDate, null] : this.parseValue(text, this.getOptions());
+        const [_value, error] = this.isPickerChanged
+            ? [this.pickerDate, null]
+            : this.parseValue(text, this.getOptions());
         this.state.warning = _value && _value > DateTime.local();
 
         if (error || areEqual(this.date, _value)) {
@@ -76,7 +82,9 @@ patch(DatePicker.prototype, "l10n_th_web_buddhist_calendar.datepicker", {
                 format: luxonToMomentFormat(this.staticFormat),
                 // L10n_th_web_buddhist_calendar FIX START !!
                 // set user's lang as default locale for DateTimePicker
-                locale: commandOrParams.locale || session.user_context.lang.replace("_", "-"),
+                locale:
+                    commandOrParams.locale ||
+                    session.user_context.lang.replace("_", "-"),
                 // L10n_th_web_buddhist_calendar FIX END !!
             };
             for (const prop in params) {

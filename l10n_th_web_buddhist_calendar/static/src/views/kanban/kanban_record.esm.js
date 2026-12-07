@@ -89,7 +89,8 @@ patch(KanbanRecord.prototype, "l10n_th_web_buddhist_calendar.kanban_record", {
         }
 
         // Widget
-        const deletable = activeActions.delete && (!list.groupedBy || !list.groupedBy("m2m"));
+        const deletable =
+            activeActions.delete && (!list.groupedBy || !list.groupedBy("m2m"));
         const editable = activeActions.edit;
         this.widget = {
             deletable,
