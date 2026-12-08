@@ -1,0 +1,116 @@
+name: deploy-system
+on:
+  push:
+    tags:
+      # 19.0 tags only: a 16.0 tag never deploys 19.0
+      - "v19.0*"
+env:
+  # folder สำหรับเก็บไฟล์ของระบบ (แยกจาก 16.0: opd-16-temp)
+  TEMP_BUILD: opd-19-temp
+  # ชื่อ docker ที่จะทำงาน ในที่นี้จะใช้ docker stack deploy (แยกจาก 16.0: opd-16)
+  CONTAINER_NAME: opd-19
+  # ชื่อ image เมื่อ build เสร็จ เช็คได้โดย docker image ls (16.0 ใช้ nirun:latest บนเครื่องเดียวกัน)
+  CONTAINER_IMAGE: nirun:19.0
+  # ชื่อ image เมื่อตอน deploy โดยจะทำการคัดลอกตัว image CONTAINER_IMAGE มาสร้าง เป็นชื่อใหม่
+  CONTAINER_IMAGE_DEPLOY: nirun-deploy:${{ github.ref_name }}
+  # ในส่วนของ docker ให้ใช้ข้อมูลจาก branch ที่กำหนดในการ build
+  NIRUN_DOCKER_BRANCH: "19.0"
+jobs:
+  build-image:
+    runs-on: self-hosted
+    # environment secrets-nirun-19: ค่าของระบบ 19.0 (staging) แยกจาก secrets-nirun ของ 16.0
+    # กำหนดค่าได้ที่ตัวแปร secret github โดยเจ้าของโปรเจค
+    environment: secrets-nirun-19
+    steps:
+      - name: Build docker
+        uses: appleboy/ssh-action@v1.0.0
+        env:
+          GH_USER: ${{ secrets.GH_USER }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.PRIVATE_SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: GH_USER,GH_TOKEN
+          script: |
+            echo ${{ env.TEMP_BUILD }}
+            mkdir -p ${{ env.TEMP_BUILD }}
+            cd ${{ env.TEMP_BUILD }}
+            # token ส่งเป็น header ต่อคำสั่ง ไม่เก็บไว้ใน remote URL หรือ .git/config บนเครื่อง
+            GIT_AUTH="Authorization: Basic $(printf '%s:%s' "$GH_USER" "$GH_TOKEN" | base64 | tr -d '\n')"
+            echo "ทำการ git clone ตัว docker ของ nirun"
+            if [ -d docker/.git ]; then
+              git -C docker -c http.https://github.com/.extraheader="$GIT_AUTH" pull
+            else
+              git -c http.https://github.com/.extraheader="$GIT_AUTH" clone --branch ${{ env.NIRUN_DOCKER_BRANCH }} https://github.com/nirun-life/docker.git
+            fi
+            cd docker
+            ls -al
+            export DOCKER_BUILDKIT=1
+            docker image ls |grep '<none>' |awk '{ print "docker image rm "$3 }' | sh
+            echo "ทำการ build docker"
+            docker build --secret id=GH_USER,env=GH_USER --secret id=GH_TOKEN,env=GH_TOKEN --no-cache --tag ${{ env.CONTAINER_IMAGE }} --file Dockerfile .
+  deploy:
+    runs-on: self-hosted
+    environment: secrets-nirun-19
+    needs: build-image
+    steps:
+      - name: Deploy staging
+        uses: appleboy/ssh-action@v1.0.0
+        env:
+          GH_USER: ${{ secrets.GH_USER }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+          POSTGRES_PORT: ${{ secrets.POSTGRES_PORT }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.PRIVATE_SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: GH_USER,GH_TOKEN,POSTGRES_HOST,POSTGRES_PORT,POSTGRES_DB,POSTGRES_USER,POSTGRES_PASSWORD
+          script: |
+            cd ${{ env.TEMP_BUILD }}/docker
+            GIT_AUTH="Authorization: Basic $(printf '%s:%s' "$GH_USER" "$GH_TOKEN" | base64 | tr -d '\n')"
+            git -c http.https://github.com/.extraheader="$GIT_AUTH" pull
+            pwd
+            mkdir -p odoo
+            mkdir -p addons
+            ls -alh
+            echo "หยุดการทำงานของระบบ ${{ env.CONTAINER_NAME }}"
+            docker stack rm ${{ env.CONTAINER_NAME }} || true
+            echo "รอ 8 วิ"
+            sleep 8
+            mkdir -p config-run
+            echo "คัดลอก config ไปยัง config-run"
+            rsync -av --delete odoo.conf config-run/odoo.conf
+            echo "ปรับแก้ไขค่า config-run ให้เป็นค่าที่ถูกกำหนดโดย nirun-secret"
+            sed -i "s/db_host = .*/db_host = ${POSTGRES_HOST}/g" ./config-run/odoo.conf
+            sed -i "s/db_port = .*/db_port = ${POSTGRES_PORT}/g" ./config-run/odoo.conf
+            sed -i "s/db_name = .*/db_name = ${POSTGRES_DB}/g" ./config-run/odoo.conf
+            sed -i "s/db_user = .*/db_user = ${POSTGRES_USER}/g" ./config-run/odoo.conf
+            sed -i "s/db_password = .*/db_password = ${POSTGRES_PASSWORD}/g" ./config-run/odoo.conf
+            # admin_passwd: same pattern as 16.0, which does not match "admin_passwd = ..." (see the PR)
+            sed -i "s/admin_passwd= .*/admin_passwd = ${POSTGRES_PASSWORD}/g" ./config-run/odoo.conf
+            echo "ลบ image:tag เก่าที่ซ้ำกับอันใหม่"
+            docker image rm "${{ env.CONTAINER_IMAGE_DEPLOY }}" || true
+            echo "เพิ่มชื่ออ้างอิง ${{ env.CONTAINER_IMAGE_DEPLOY }} เข้ากับ ${{ env.CONTAINER_IMAGE }}"
+            docker tag "${{ env.CONTAINER_IMAGE }}" "${{ env.CONTAINER_IMAGE_DEPLOY }}"
+            echo "ตรวจเช็คความแตกต่างของ config stack.yml"
+            diff stack.yml stack-run.yml || true
+            echo "คัดลอก stack.yml ไปยัง stack-run.yml"
+            rsync -av stack.yml stack-run.yml
+            echo "ปรับชื่อ image ที่ใช้ทำงานใน stack-run.yml ให้เป็น ${{ env.CONTAINER_IMAGE_DEPLOY }}"
+            sed -i 's/image: .*/image: "${{ env.CONTAINER_IMAGE_DEPLOY }}"/g' ./stack-run.yml
+            echo "ทำการ Deploy ระบบใหม่"
+            docker stack deploy -c ./stack-run.yml ${{ env.CONTAINER_NAME }}
+            sleep 8
+            docker image ls | grep nirun
+            echo "สถานะการทำงาน stack"
+            docker stack ps ${{ env.CONTAINER_NAME }} |grep nirun
+            echo "สถานะการทำงาน service"
+            docker service ls |grep nirun
+            echo "Done"
