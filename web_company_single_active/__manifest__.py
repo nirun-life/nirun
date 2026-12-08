@@ -14,6 +14,10 @@
     "assets": {
         "web.assets_backend": [
             "web_company_single_active/static/src/scss/main.scss",
+            "web_company_single_active/static/src/js/company_selector.esm.js",
+        ],
+        "web.assets_unit_tests": [
+            "web_company_single_active/static/tests/**/*.test.js",
         ],
     },
     "application": False,
