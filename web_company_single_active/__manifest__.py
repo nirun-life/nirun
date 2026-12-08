@@ -14,6 +14,10 @@
     "assets": {
         "web.assets_backend": [
             "web_company_single_active/static/src/scss/main.scss",
+            "web_company_single_active/static/src/js/company_selector.esm.js",
+        ],
+        "web.qunit_suite_tests": [
+            "web_company_single_active/static/tests/**/*.js",
         ],
     },
     "application": False,
