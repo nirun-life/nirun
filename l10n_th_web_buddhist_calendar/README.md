@@ -29,9 +29,12 @@ not in copies of core methods.
   decade views. Items keep their C.E. ranges.
 - `static/src/views/calendar/calendar_controller.esm.js`: B.E. years in the calendar
   view headers (same reason).
-- `models/buddhist_era.py`: `to_buddhist_years()` adds 543 to the four-digit years of an
-  already formatted text.
-- `super()` overrides that apply it for `th_TH`:
+- `models/buddhist_era.py`: `buddhist_era()` turns the year fields (`y`, `Y`, `u`) of
+  the babel pattern into B.E. literals, and the era (`G`) into พ.ศ., before babel
+  formats the value: other fields, such as the time zone offset `Z`, are printed as the
+  core prints them.
+- `super()` overrides that open it around the core formatting (Thai only, from the
+  locale):
   - `ir.qweb.field.date` / `ir.qweb.field.datetime` `value_to_html` (QWeb `t-field`, PDF
     reports);
   - `mail.render.mixin._render_eval_context`: `format_date` and `format_datetime` of
