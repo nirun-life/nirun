@@ -35,7 +35,7 @@ structured measurements with units, interpretation, categories, and reusable obs
   `(patient_id, type_id)` and per `(encounter_id, type_id)`: highest `occurrence`, ties broken by highest `id`. Rows without
   `type_id` or `occurrence` are left out, and the encounter view leaves out observations without an encounter. The views read
   the `ni_observation` columns `is_latest_patient` and `is_latest_encounter`, which a PostgreSQL trigger keeps up to date (see
-  Pitfalls). Both view models order by `type_id`, i.e. the observation type's `sequence`.
+  Pitfalls). Both view models order by `type_id, id`, i.e. the observation type's `sequence`, then the observation.
 - `static/src/component/list_renderer/*` and `static/src/scss/observation.scss` customize the backend list presentation.
 
 ## Security and Dependencies
@@ -57,8 +57,13 @@ structured measurements with units, interpretation, categories, and reusable obs
   `ni_observation__latest_patient__idx` and `ni_observation__latest_encounter__idx` on `(<key>, type_id) WHERE is_latest_*`. All
   are declared in `ni.observation.init()`. `tools.create_index()` skips a name that already exists, so a database with an older
   definition under the same name needs a manual rebuild.
-- Under REPEATABLE READ, two transactions that each add the first valued observation of the same group can both flag their row.
-  The next write to that group clears the extra flag.
+- Before it picks the latest row, the refresh function upserts the group's row in `ni_observation_latest_lock` (`kind` `p`/`e`,
+  `key_id`, `type_id`). Two REPEATABLE READ transactions that refresh the same group then conflict on that row, and the later
+  one fails with a serialization error that Odoo retries with a fresh snapshot. Without it, each picks the winner from its own
+  snapshot and both commit with a wrong or doubled flag. Do not delete rows from that table while observations can still be
+  written: a deleted group row no longer conflicts. Rows of deleted patients and encounters stay behind. A sheet that refreshes
+  several groups can deadlock with another one; Odoo retries that too. `TestLatestObservationConcurrency` (`post_install`)
+  covers this with two committed sessions.
 - `ni.observation.parent_id` links a computed observation (BP, BMI, cholesterol) to its inputs, one level deep, and is written
   on every sheet save by `_eval_compute_types()`. Do not set `_parent_store` on `ni.observation`: Odoo's `parent_path` update
   matches descendants with a `LIKE` whose prefix comes from another row, which no index serves, so each link scans the whole

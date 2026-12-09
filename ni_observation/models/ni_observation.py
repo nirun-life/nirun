@@ -174,6 +174,13 @@ class Observation(models.Model):
                 ADD COLUMN IF NOT EXISTS is_latest_patient boolean DEFAULT false,
                 ADD COLUMN IF NOT EXISTS is_latest_encounter boolean DEFAULT false;
 
+            CREATE TABLE IF NOT EXISTS ni_observation_latest_lock (
+                kind char(1) NOT NULL,
+                key_id integer NOT NULL,
+                type_id integer NOT NULL,
+                PRIMARY KEY (kind, key_id, type_id)
+            );
+
             CREATE OR REPLACE FUNCTION ni_observation_refresh_latest(
                 p_patient integer, p_encounter integer, p_type integer
             ) RETURNS void LANGUAGE plpgsql AS $$
@@ -184,6 +191,9 @@ class Observation(models.Model):
                     RETURN;
                 END IF;
                 IF p_patient IS NOT NULL THEN
+                    INSERT INTO ni_observation_latest_lock VALUES ('p', p_patient, p_type)
+                    ON CONFLICT (kind, key_id, type_id)
+                    DO UPDATE SET key_id = EXCLUDED.key_id;
                     SELECT id INTO best FROM ni_observation
                      WHERE patient_id = p_patient AND type_id = p_type
                        AND value IS NOT NULL AND occurrence IS NOT NULL
@@ -196,6 +206,9 @@ class Observation(models.Model):
                            IS DISTINCT FROM (id IS NOT DISTINCT FROM best);
                 END IF;
                 IF p_encounter IS NOT NULL THEN
+                    INSERT INTO ni_observation_latest_lock VALUES ('e', p_encounter, p_type)
+                    ON CONFLICT (kind, key_id, type_id)
+                    DO UPDATE SET key_id = EXCLUDED.key_id;
                     SELECT id INTO best FROM ni_observation
                      WHERE encounter_id = p_encounter AND type_id = p_type
                        AND value IS NOT NULL AND occurrence IS NOT NULL

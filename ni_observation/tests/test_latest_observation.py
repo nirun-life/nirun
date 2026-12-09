@@ -1,8 +1,10 @@
 #  Copyright (c) 2026 NSTDA
 """The latest-observation views pick one row per type, the same on every query."""
 
-from odoo import fields
-from odoo.tests import common
+import psycopg2
+
+from odoo import SUPERUSER_ID, api, fields, sql_db
+from odoo.tests import common, tagged
 
 
 class TestLatestObservation(common.TransactionCase):
@@ -310,3 +312,113 @@ class TestLatestObservation(common.TransactionCase):
         computed = sheet.observation_ids.filtered(lambda o: o.type_id == type_sum)
         self.assertEqual(computed.value_int, 5)
         self._assert_latest(computed, ob_type=type_sum)
+
+
+@tagged("post_install", "-at_install")
+class TestLatestObservationConcurrency(common.TransactionCase):
+    """Two committed REPEATABLE READ sessions write the same group."""
+
+    def _cursor(self):
+        cr = sql_db.db_connect(self.env.cr.dbname).cursor()
+        self.addCleanup(cr.close)
+        cr.execute("SET lock_timeout = '10s'")
+        cr.commit()  # pylint: disable=invalid-commit
+        return cr
+
+    def setUp(self):
+        super().setUp()
+        cr = self._cursor()
+        env = api.Environment(cr, SUPERUSER_ID, {})
+        partner = env["res.partner"].create({"name": "Latest Race Patient"})
+        patient = env["ni.patient"].create({"partner_id": partner.id})
+        encounter = env["ni.encounter"].create(
+            {
+                "patient_id": patient.id,
+                "class_id": env.ref("ni_patient.class_IMP").id,
+                "period_start": fields.Datetime.now(),
+            }
+        )
+        ob_type = env["ni.observation.type"].create(
+            {"name": "Latest Race", "code": "test-latest-race", "value_type": "int"}
+        )
+        cr.commit()  # pylint: disable=invalid-commit
+        self.addCleanup(self._cleanup, cr, encounter, patient, partner, ob_type)
+        self.seed_cr = cr
+        self.key = (patient.id, encounter.id, ob_type.id)
+
+    def _cleanup(self, cr, encounter, patient, partner, ob_type):
+        cr.rollback()
+        cr.execute("DELETE FROM ni_observation WHERE type_id = %s", [ob_type.id])
+        cr.execute(
+            "DELETE FROM ni_observation_latest_lock WHERE type_id = %s", [ob_type.id]
+        )
+        encounter.env.invalidate_all()
+        encounter.unlink()
+        patient.unlink()
+        partner.unlink()
+        ob_type.unlink()
+        cr.commit()  # pylint: disable=invalid-commit
+
+    def _insert(self, cr, occurrence, value):
+        cr.execute(
+            """
+            INSERT INTO ni_observation
+                (patient_id, encounter_id, type_id, occurrence, value, value_int)
+            VALUES (%s, %s, %s, %s, %s, %s) RETURNING id
+            """,
+            [*self.key, occurrence, str(value), value],
+            log_exceptions=False,
+        )
+        return cr.fetchone()[0]
+
+    def _delete(self, cr, ob_id):
+        cr.execute("DELETE FROM ni_observation WHERE id = %s", [ob_id])
+
+    def _race(self, write_a, write_b):
+        """A commits after B took its snapshot; B must fail, then retry."""
+        a, b = self._cursor(), self._cursor()
+        b.execute("SELECT 1 FROM ni_observation LIMIT 1")
+        write_a(a)
+        a.commit()  # pylint: disable=invalid-commit
+        with self.assertRaises(psycopg2.errors.SerializationFailure):
+            write_b(b)
+        b.rollback()
+        result = write_b(b)
+        b.commit()  # pylint: disable=invalid-commit
+        return result
+
+    def _assert_flagged(self, expected_id):
+        cr = self.seed_cr
+        cr.rollback()
+        patient_id, encounter_id, type_id = self.key
+        for view, field, key in (
+            ("ni_patient_observation", "patient_id", patient_id),
+            ("ni_encounter_observation", "encounter_id", encounter_id),
+        ):
+            cr.execute(
+                "SELECT id FROM %s WHERE %s = %%s AND type_id = %%s" % (view, field),
+                [key, type_id],
+            )
+            self.assertEqual([r[0] for r in cr.fetchall()], [expected_id], view)
+
+    def test_delete_and_insert_in_the_same_group(self):
+        cr = self.seed_cr
+        self._insert(cr, "2025-01-01 08:00:00", 1)
+        third = self._insert(cr, "2025-01-03 08:00:00", 3)
+        cr.commit()  # pylint: disable=invalid-commit
+        second = self._race(
+            lambda a: self._delete(a, third),
+            lambda b: self._insert(b, "2025-01-02 08:00:00", 2),
+        )
+        self._assert_flagged(second)
+
+    def test_two_first_readings(self):
+        self._race(
+            lambda a: self._insert(a, "2025-01-01 08:00:00", 1),
+            lambda b: self._insert(b, "2025-01-01 07:00:00", 2),
+        )
+        self.seed_cr.execute(
+            "SELECT id FROM ni_observation WHERE type_id = %s AND value_int = 1",
+            [self.key[2]],
+        )
+        self._assert_flagged(self.seed_cr.fetchone()[0])

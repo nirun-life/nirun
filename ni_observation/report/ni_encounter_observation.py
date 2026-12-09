@@ -8,7 +8,7 @@ class EncounterObservationLatest(models.Model):
     _description = "Encounter Latest Observation"
     _auto = False
     _inherit = ["ni.observation.report"]
-    _order = "type_id"
+    _order = "type_id, id"
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
