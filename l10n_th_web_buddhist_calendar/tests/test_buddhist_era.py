@@ -4,7 +4,7 @@ from datetime import date, datetime
 
 from odoo.tests import TransactionCase, tagged
 
-from ..models.buddhist_era import to_buddhist_years
+from ..models.buddhist_era import to_buddhist_pattern, to_buddhist_week_label
 
 
 @tagged("post_install", "-at_install")
@@ -28,11 +28,26 @@ class TestBuddhistEra(TransactionCase):
             context=dict(cls.env.context, lang="en_US", tz="Asia/Bangkok")
         )
 
-    def test_to_buddhist_years(self):
-        self.assertEqual(to_buddhist_years("29/02/1960"), "29/02/2503")
-        self.assertEqual(to_buddhist_years("W1 2025"), "W1 2568")
-        self.assertEqual(to_buddhist_years("10:00 29 Feb"), "10:00 29 Feb")
-        self.assertEqual(to_buddhist_years(False), False)
+    def test_to_buddhist_pattern(self):
+        # Only the year fields change; quoted literals and other fields stay
+        self.assertEqual(to_buddhist_pattern("dd/MM/yyyy", 1960), "dd/MM/'2503'")
+        self.assertEqual(to_buddhist_pattern("dd/MM/yy", 2025), "dd/MM/'68'")
+        self.assertEqual(to_buddhist_pattern("d MMM y", 1960), "d MMM '2503'")
+        self.assertEqual(
+            to_buddhist_pattern("dd/MM/yyyy HH:mm Z", 2025),
+            "dd/MM/'2568' HH:mm Z",
+        )
+        self.assertEqual(
+            to_buddhist_pattern("'W'w YYYY", 2025, week_year=2026), "'W'w '2569'"
+        )
+        self.assertEqual(
+            to_buddhist_pattern("'yyyy 2025' yyyy", 2025), "'yyyy 2025' '2568'"
+        )
+        self.assertEqual(
+            to_buddhist_pattern("d MMMM G y", 2025), "d MMMM 'พ.ศ.' '2568'"
+        )
+        self.assertEqual(to_buddhist_week_label("W1 2026"), "W1 2569")
+        self.assertEqual(to_buddhist_week_label("1 2026"), "1 2026")
 
     def test_qweb_date(self):
         value = date(1960, 2, 29)
@@ -52,6 +67,37 @@ class TestBuddhistEra(TransactionCase):
             self.en_env[converter]
             .value_to_html(value, {})
             .startswith("01/01/2026 03:00:00")
+        )
+
+    def test_qweb_patterns(self):
+        # A time zone offset or another four-digit number is not a year
+        value = datetime(2025, 6, 15, 3, 30)
+        converter = "ir.qweb.field.datetime"
+        options = {"format": "dd/MM/yyyy HH:mm Z", "tz_name": "Asia/Bangkok"}
+        self.assertEqual(
+            self.th_env[converter].value_to_html(value, options),
+            "15/06/2568 10:30 +0700",
+        )
+        self.assertEqual(
+            self.en_env[converter].value_to_html(value, options),
+            "15/06/2025 10:30 +0700",
+        )
+        converter = "ir.qweb.field.date"
+        for value, pattern, expected in (
+            (date(2025, 6, 15), "dd/MM/yy", "15/06/68"),
+            (date(1960, 2, 29), "dd/MM/yy", "29/02/03"),
+            (date(1960, 2, 29), "d MMMM G y", "29 กุมภาพันธ์ พ.ศ. 2503"),
+        ):
+            with self.subTest(pattern=pattern, value=value):
+                self.assertEqual(
+                    self.th_env[converter].value_to_html(value, {"format": pattern}),
+                    expected,
+                )
+        self.assertEqual(
+            self.en_env[converter].value_to_html(
+                date(2025, 6, 15), {"format": "dd/MM/yy"}
+            ),
+            "15/06/25",
         )
 
     def test_mail_render(self):
@@ -74,6 +120,25 @@ class TestBuddhistEra(TransactionCase):
             templates["inline_template"], self.rate._name, self.rate.ids
         )
         self.assertEqual(result[self.rate.id], "02/29/1960 | 02/29/1960")
+        result = self.th_env["mail.render.mixin"]._render_template(
+            "{{ format_date(object.name, 'dd/MM/yy') }}", self.rate._name, self.rate.ids
+        )
+        self.assertEqual(result[self.rate.id], "29/02/03")
+
+    def test_mail_format_datetime(self):
+        # The template functions of mail.render.mixin, as a template calls them
+        value = datetime(2025, 6, 15, 3, 30)
+        pattern = "dd/MM/yyyy HH:mm Z"
+        for env, expected in (
+            (self.th_env, "15/06/2568 10:30 +0700"),
+            (self.en_env, "15/06/2025 10:30 +0700"),
+        ):
+            format_datetime = env["mail.render.mixin"]._render_eval_context()[
+                "format_datetime"
+            ]
+            self.assertEqual(
+                format_datetime(value, tz="Asia/Bangkok", dt_format=pattern), expected
+            )
 
     def test_read_group_labels(self):
         domain = [("id", "=", self.rate.id)]
@@ -84,6 +149,8 @@ class TestBuddhistEra(TransactionCase):
         self.assertEqual(group["name:day"][0], "1960-02-29")
         self.assertIn("2503", group["name:day"][1])
         self.assertIn("29", group["name:day"][1])
+        [group] = Rate.formatted_read_group(domain, ["name:week"], ["rate:sum"])
+        self.assertTrue(group["name:week"][1].endswith(" 2503"), group["name:week"])
         [group] = Rate.formatted_read_group(domain, ["name:year_number"], ["rate:sum"])
         self.assertEqual(group["name:year_number"], 1960)
         [group] = self.en_env["res.currency.rate"].formatted_read_group(
