@@ -30,22 +30,22 @@ class TestBuddhistEra(TransactionCase):
 
     def test_to_buddhist_pattern(self):
         # Only the year fields change; quoted literals and other fields stay
-        self.assertEqual(to_buddhist_pattern("dd/MM/yyyy", 1960), "dd/MM/'2503'")
-        self.assertEqual(to_buddhist_pattern("dd/MM/yy", 2025), "dd/MM/'68'")
-        self.assertEqual(to_buddhist_pattern("d MMM y", 1960), "d MMM '2503'")
+        self.assertEqual(to_buddhist_pattern("dd/MM/yyyy", 1960), "dd/MM/2503")
+        self.assertEqual(to_buddhist_pattern("dd/MM/yy", 2025), "dd/MM/68")
+        self.assertEqual(to_buddhist_pattern("d MMM y", 1960), "d MMM 2503")
         self.assertEqual(
-            to_buddhist_pattern("dd/MM/yyyy HH:mm Z", 2025),
-            "dd/MM/'2568' HH:mm Z",
+            to_buddhist_pattern("dd/MM/yyyy HH:mm Z", 2025), "dd/MM/2568 HH:mm Z"
         )
         self.assertEqual(
-            to_buddhist_pattern("'W'w YYYY", 2025, week_year=2026), "'W'w '2569'"
+            to_buddhist_pattern("'W'w YYYY", 2025, week_year=2026), "'W'w 2569"
         )
         self.assertEqual(
-            to_buddhist_pattern("'yyyy 2025' yyyy", 2025), "'yyyy 2025' '2568'"
+            to_buddhist_pattern("'yyyy 2025' yyyy", 2025), "'yyyy 2025' 2568"
         )
-        self.assertEqual(
-            to_buddhist_pattern("d MMMM G y", 2025), "d MMMM 'พ.ศ.' '2568'"
-        )
+        self.assertEqual(to_buddhist_pattern("d MMMM G y", 2025), "d MMMM พ.ศ. 2568")
+        # A quoted literal next to the year keeps its quotes apart
+        self.assertEqual(to_buddhist_pattern("'FY 'yyyy", 2025), "'FY '2568")
+        self.assertEqual(to_buddhist_pattern("yyyy'-Q'", 2025), "2568'-Q'")
         self.assertEqual(to_buddhist_week_label("W1 2026"), "W1 2569")
         self.assertEqual(to_buddhist_week_label("1 2026"), "1 2026")
 
@@ -84,6 +84,10 @@ class TestBuddhistEra(TransactionCase):
             (date(2025, 6, 15), "dd/MM/yy", "15/06/68"),
             (date(1960, 2, 29), "dd/MM/yy", "29/02/03"),
             (date(1960, 2, 29), "d MMMM G y", "29 กุมภาพันธ์ พ.ศ. 2503"),
+            # Quoted text right next to the year, or an apostrophe ('')
+            (date(2025, 6, 15), "'FY 'yyyy", "FY 2568"),
+            (date(2025, 6, 15), "yyyy'-Q'", "2568-Q"),
+            (date(2025, 6, 15), "'FY 'yy''", "FY 68'"),
         ):
             with self.subTest(pattern=pattern, value=value):
                 self.assertEqual(
@@ -121,6 +125,12 @@ class TestBuddhistEra(TransactionCase):
             "{{ format_date(object.name, 'dd/MM/yy') }}", self.rate._name, self.rate.ids
         )
         self.assertEqual(result[self.rate.id], "29/02/03")
+        result = self.th_env["mail.render.mixin"]._render_template(
+            "{{ format_date(object.name, \"'FY 'yyyy\") }}",
+            self.rate._name,
+            self.rate.ids,
+        )
+        self.assertEqual(result[self.rate.id], "FY 2503")
 
     def test_mail_format_datetime(self):
         # The template functions of mail.render.mixin, as a template calls them
