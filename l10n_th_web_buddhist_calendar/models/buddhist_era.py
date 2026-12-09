@@ -2,9 +2,14 @@
 """Buddhist Era (B.E.) years for Thai users, on the server side.
 
 Only the year fields of the babel (LDML) pattern are converted: before babel
-formats the value, they are replaced by the B.E. year as a quoted literal, so
-the other fields (time zone offset ``Z``, time, day, any number in a literal)
-are printed as the core prints them.
+formats the value, they are replaced by the B.E. year as literal text, so the
+other fields (time zone offset ``Z``, time, day, any number in a literal) are
+printed as the core prints them.
+
+The year is written without quotes: digits and Thai letters are not pattern
+letters, so babel prints them as they are. A quoted year would join a quoted
+literal next to it (``'FY 'yyyy`` → ``'FY ''2568'``) into ``''``, which babel
+prints as an apostrophe.
 
 Never shift the date itself (``date + relativedelta(years=543)``): 543 is not
 a multiple of 4, so 29 Feb of a leap year would become 28 Feb.
@@ -60,7 +65,7 @@ def _year_text(year, width):
 
 
 def to_buddhist_pattern(pattern, year, week_year=None):
-    """Return the LDML ``pattern`` with its year fields as B.E. literals.
+    """Return the LDML ``pattern`` with its year fields as B.E. text.
 
     :param str pattern: babel (LDML) pattern, e.g. ``dd/MM/yyyy HH:mm Z``
     :param int year: C.E. calendar year of the value, in its time zone
@@ -71,11 +76,11 @@ def to_buddhist_pattern(pattern, year, week_year=None):
         token = match.group()
         letter = match.group(1)
         if letter in ("y", "u"):
-            return f"'{_year_text(year + BE_OFFSET, len(token))}'"
+            return _year_text(year + BE_OFFSET, len(token))
         if letter == "Y" and week_year is not None:
-            return f"'{_year_text(week_year + BE_OFFSET, len(token))}'"
+            return _year_text(week_year + BE_OFFSET, len(token))
         if letter == "G":
-            return f"'{ERA_WIDE if len(token) == 4 else ERA_ABBREVIATED}'"
+            return ERA_WIDE if len(token) == 4 else ERA_ABBREVIATED
         return token
 
     return _PATTERN_TOKEN.sub(replace, pattern)
