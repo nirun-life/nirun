@@ -2,7 +2,7 @@
 
 from odoo import api, models
 
-from .buddhist_era import is_buddhist_lang, to_buddhist_years
+from .buddhist_era import buddhist_era
 
 
 class DateConverter(models.AbstractModel):
@@ -10,10 +10,8 @@ class DateConverter(models.AbstractModel):
 
     @api.model
     def value_to_html(self, value, options):
-        result = super().value_to_html(value, options)
-        if is_buddhist_lang(self.user_lang().code):
-            result = to_buddhist_years(result)
-        return result
+        with buddhist_era():
+            return super().value_to_html(value, options)
 
 
 class DateTimeConverter(models.AbstractModel):
@@ -21,7 +19,5 @@ class DateTimeConverter(models.AbstractModel):
 
     @api.model
     def value_to_html(self, value, options):
-        result = super().value_to_html(value, options)
-        if is_buddhist_lang(self.user_lang().code):
-            result = to_buddhist_years(result)
-        return result
+        with buddhist_era():
+            return super().value_to_html(value, options)

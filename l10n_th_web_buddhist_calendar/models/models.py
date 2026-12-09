@@ -9,7 +9,7 @@ from odoo.osv import expression
 from odoo.tools import get_lang
 from odoo.tools.misc import DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT
 
-from .buddhist_era import is_buddhist_lang, to_buddhist_years
+from .buddhist_era import buddhist_era
 
 
 @api.model
@@ -61,20 +61,19 @@ def _read_group_format_result(self, data, annotated_groupbys, groupby, domain):
 
                 # =============================================================
                 # Override start
-                if ftype == "datetime":
-                    label = babel.dates.format_datetime(
-                        value,
-                        format=gb["display_format"],
-                        tzinfo=tzinfo,
-                        locale=locale,
-                    )
-                else:
-                    label = babel.dates.format_date(
-                        value, format=gb["display_format"], locale=locale
-                    )
-                # Never shift the date by 543 years: 29 Feb would become 28 Feb
-                if is_buddhist_lang(locale):
-                    label = to_buddhist_years(label)
+                # B.E. years for Thai, from the year fields of the pattern
+                with buddhist_era():
+                    if ftype == "datetime":
+                        label = babel.dates.format_datetime(
+                            value,
+                            format=gb["display_format"],
+                            tzinfo=tzinfo,
+                            locale=locale,
+                        )
+                    else:
+                        label = babel.dates.format_date(
+                            value, format=gb["display_format"], locale=locale
+                        )
                 # Override end
                 # =============================================================
 

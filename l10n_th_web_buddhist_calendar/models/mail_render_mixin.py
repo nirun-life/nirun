@@ -16,19 +16,18 @@ from odoo.addons.mail.models.mail_render_mixin import (
     template_env_globals,
 )
 
-from .buddhist_era import is_buddhist_lang, to_buddhist_years
+from .buddhist_era import buddhist_era
 
 
 def format_date(env, date, pattern=False, lang_code=False):
     try:
         lang = get_lang(env, lang_code)
-        locale = babel.Locale.parse(
-            lang.code or lang_code
-        )  # lang can be inactive, so `lang`is empty
-        result = tools.format_date(env, date, date_format=pattern, lang_code=lang_code)
-        if is_buddhist_lang(str(locale)):
-            result = to_buddhist_years(result)
-        return result
+        # lang can be inactive, so `lang` is empty: raises for an unknown locale
+        babel.Locale.parse(lang.code or lang_code)
+        with buddhist_era():
+            return tools.format_date(
+                env, date, date_format=pattern, lang_code=lang_code
+            )
     except babel.core.UnknownLocaleError:
         return date
 
@@ -36,15 +35,12 @@ def format_date(env, date, pattern=False, lang_code=False):
 def format_datetime(env, dt, tz=False, dt_format="medium", lang_code=False):
     try:
         lang = get_lang(env, lang_code)
-        locale = babel.Locale.parse(
-            lang.code or lang_code
-        )  # lang can be inactive, so `lang`is empty
-        result = tools.format_datetime(
-            env, dt, tz=tz, dt_format=dt_format, lang_code=lang_code
-        )
-        if is_buddhist_lang(str(locale)):
-            result = to_buddhist_years(result)
-        return result
+        # lang can be inactive, so `lang` is empty: raises for an unknown locale
+        babel.Locale.parse(lang.code or lang_code)
+        with buddhist_era():
+            return tools.format_datetime(
+                env, dt, tz=tz, dt_format=dt_format, lang_code=lang_code
+            )
     except babel.core.UnknownLocaleError:
         return dt
 
