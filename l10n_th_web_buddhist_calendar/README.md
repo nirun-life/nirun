@@ -30,9 +30,9 @@ not in copies of core methods.
 - `static/src/views/calendar/calendar_controller.esm.js`: B.E. years in the calendar
   view headers (same reason).
 - `models/buddhist_era.py`: `buddhist_era()` turns the year fields (`y`, `Y`, `u`) of
-  the babel pattern into B.E. literals, and the era (`G`) into พ.ศ., before babel
-  formats the value: other fields, such as the time zone offset `Z`, are printed as the
-  core prints them.
+  the babel pattern into the B.E. year (unquoted), and the era (`G`) into พ.ศ., before
+  babel formats the value: other fields, such as the time zone offset `Z`, are printed
+  as the core prints them.
 - `super()` overrides that open it around the core formatting (Thai only, from the
   locale):
   - `ir.qweb.field.date` / `ir.qweb.field.datetime` `value_to_html` (QWeb `t-field`, PDF
