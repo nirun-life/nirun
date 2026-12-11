@@ -40,7 +40,11 @@ fields.
   the latest valued observation per `(patient_id, type_id)` and per
   `(encounter_id, type_id)`: highest `occurrence`, ties broken by highest `id`. Rows
   without `type_id` or `occurrence` are left out, and the encounter view leaves out
-  observations without an encounter.
+  observations without an encounter. The views read the `ni_observation` columns
+  `is_latest_patient` and `is_latest_encounter`, which a PostgreSQL trigger keeps up to
+  date (see Pitfalls). Both view models order by `type_id, id`, i.e. the observation
+  type's `sequence`, then the observation; their list views set
+  `default_order="sequence,type_id,id"`, which overrides the model order.
 - `static/src/component/list_renderer/*` and `static/src/scss/observation.scss`
   customize the backend list presentation.
 
@@ -99,15 +103,36 @@ patching it.
 
 ## Pitfalls
 
-- The latest-observation views use `NOT EXISTS` instead of `DISTINCT ON`, so PostgreSQL
-  can apply the ORM's filter on `id` or `survey_response_id` before it picks the latest
-  row. Do not switch back to `DISTINCT ON`: every read then rebuilds the view from the
-  whole table.
-- The anti-joins need the indexes `ni_observation__patient__ob_type__idx` and
-  `ni_observation__encounter__ob_type__idx` on `(<key>, type_id, occurrence DESC, id)`,
-  declared in `ni.observation.init()`. `tools.create_index()` skips a name that already
-  exists, so a database with an older definition under the same name needs a manual
-  rebuild.
+- `is_latest_patient` and `is_latest_encounter` are plain columns, not ORM fields.
+  `ni.observation._init_latest_flags()` creates them, the function
+  `ni_observation_refresh_latest()`, and the row triggers `ni_observation_latest_insert`
+  (rows with a value), `ni_observation_latest_delete` (flagged rows) and
+  `ni_observation_latest_update`
+  (`AFTER UPDATE OF value, occurrence, patient_id, encounter_id, type_id`). The triggers
+  also cover raw SQL and FK cascades (deleting a sheet, encounter or patient). Never
+  write the flags from Python. When the definition of "latest" changes, change the
+  refresh function and the backfill in `migrations/19.0.1.1.0/post-migration.py`
+  together.
+- The refresh function finds the latest row with the indexes
+  `ni_observation__patient__ob_type__idx` and `ni_observation__encounter__ob_type__idx`
+  on `(<key>, type_id, occurrence DESC, id)`. The views use the partial indexes
+  `ni_observation__latest_patient__idx` and `ni_observation__latest_encounter__idx` on
+  `(<key>, type_id) WHERE is_latest_*`. All are declared in `ni.observation.init()`.
+  `tools.create_index()` skips a name that already exists, so a database with an older
+  definition under the same name needs a manual rebuild.
+- Before it picks the latest row, the refresh function upserts the group's row in
+  `ni_observation_latest_lock` (`kind` `p`/`e`, `key_id`, `type_id`). Two REPEATABLE
+  READ transactions that refresh the same group then conflict on that row, and the later
+  one fails with a serialization error that Odoo retries with a fresh snapshot. Without
+  it, each picks the winner from its own snapshot and both commit with a wrong or
+  doubled flag. Do not delete rows from that table while observations can still be
+  written: a deleted group row no longer conflicts. Rows of deleted patients and
+  encounters stay behind. A sheet that refreshes several groups can deadlock with
+  another one; Odoo retries that too. `TestLatestObservationConcurrency`
+  (`post_install`) covers this with two committed sessions.
+- An upgrade from 16.0 keeps the columns, the lock table and the triggers of 16.0.0.7.0:
+  `init()` replaces them with the same definition, and the 19.0.1.1.0 post-migration
+  flags the rows of a database that did not have them.
 - `ni.observation.parent_id` links a computed observation (BP, BMI, cholesterol) to its
   inputs, one level deep, and is written on every sheet save by `_eval_compute_types()`.
   Do not set `_parent_store` on `ni.observation`: Odoo's `parent_path` update matches
@@ -120,6 +145,6 @@ patching it.
   `ni_observation/tests/test_inverse_value.py` after changing computed fields, inverse
   methods, or unit logic.
 - Run `ni_observation/tests/test_latest_observation.py` after changing the
-  latest-observation views.
+  latest-observation views or the trigger.
 - Re-check observation entry, sheet views, and patient or encounter reports after
   changes to reference data or UI components.
