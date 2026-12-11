@@ -35,7 +35,8 @@ structured measurements with units, interpretation, categories, and reusable obs
   `(patient_id, type_id)` and per `(encounter_id, type_id)`: highest `occurrence`, ties broken by highest `id`. Rows without
   `type_id` or `occurrence` are left out, and the encounter view leaves out observations without an encounter. The views read
   the `ni_observation` columns `is_latest_patient` and `is_latest_encounter`, which a PostgreSQL trigger keeps up to date (see
-  Pitfalls). Both view models order by `type_id, id`, i.e. the observation type's `sequence`, then the observation.
+  Pitfalls). Both view models order by `type_id, id`, i.e. the observation type's `sequence`, then the observation; their list
+  views set `default_order="sequence,type_id,id"`, which overrides the model order.
 - `static/src/component/list_renderer/*` and `static/src/scss/observation.scss` customize the backend list presentation.
 
 ## Security and Dependencies
