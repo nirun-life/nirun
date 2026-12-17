@@ -45,23 +45,43 @@ jobs:
           docker run --rm --entrypoint python3 nirun:test --version
       - name: Install the modules and run their tests
         run: |
-          modules=$(python3 - <<'PY'
-          import ast, glob, os
+          cat > select.py <<'PY'
+          import ast, glob, os, sys
           exclude = set(os.environ["EXCLUDE"].split(","))
-          names = []
-          for path in glob.glob("*/__manifest__.py"):
+          modules, tags, tested = [], [], []
+          for path in sorted(glob.glob("*/__manifest__.py")):
               name = os.path.dirname(path)
               with open(path, encoding="utf-8") as manifest:
-                  if name not in exclude and ast.literal_eval(manifest.read()).get("installable", True):
-                      names.append(name)
-          print(",".join(sorted(names)))
+                  if name in exclude or not ast.literal_eval(manifest.read()).get("installable", True):
+                      continue
+              modules.append(name)
+              files = sorted(glob.glob(f"{name}/tests/test_*.py"))
+              if files:
+                  tested.append(name)
+              # Odoo reads "/<name>" as a file path when the name ends in "py"
+              # (tag_selector.py has an unescaped dot in ".py"), and then selects
+              # nothing: name the test files of such a module instead.
+              if name.endswith("py"):
+                  tags += [f"/{file}" for file in files]
+              else:
+                  tags.append(f"/{name}")
+          print(",".join({"modules": modules, "tags": tags, "tested": tested}[sys.argv[1]]))
           PY
-          )
+          modules=$(python3 select.py modules)
+          tags=$(python3 select.py tags)
+          python3 select.py tested | tr ',' '\n' > tested.txt
           echo "Modules: $modules"
           set -o pipefail
           docker run --rm --network host -e HOST=localhost -e USER=odoo nirun:test \
             odoo -d test -i "$modules" --with-demo --test-enable \
-            --test-tags "/${modules//,/,/}" --stop-after-init 2>&1 | tee odoo.log
+            --test-tags "$tags" --stop-after-init 2>&1 | tee odoo.log
+      - name: Check that every module with tests ran them
+        run: |
+          missing=0
+          while read -r module; do
+            grep -qE "odoo\.tests\.stats: $module: " odoo.log || { echo "No test ran for $module"; missing=1; }
+          done < tested.txt
+          exit $missing
       - name: Check the log for errors
         run: |
           ! grep -E ' (ERROR|CRITICAL) ' odoo.log
