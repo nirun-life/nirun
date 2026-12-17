@@ -10,6 +10,16 @@ LABEL org.opencontainers.image.title="nirun" \
 
 USER root
 
+# Thai runtime (#212 part B): th_TH locale, Bangkok time for OS tools, and the Laksaman font
+# (TH Sarabun New compatible) for wkhtmltopdf. LANG stays as the base image sets it.
+ENV TZ=Asia/Bangkok
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends locales tzdata fonts-tlwg-laksaman \
+  && locale-gen en_US.UTF-8 th_TH.UTF-8 \
+  && ln -snf "/usr/share/zoneinfo/$TZ" /etc/localtime \
+  && echo "$TZ" > /etc/timezone \
+  && rm -rf /var/lib/apt/lists/*
+
 # Nirun addons into extra-addons, and their Python dependencies.
 # The 19.0 image's Python is managed by the OS (PEP 668), hence --break-system-packages.
 COPY . /mnt/extra-addons
