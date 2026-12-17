@@ -10,11 +10,18 @@ LABEL org.opencontainers.image.title="nirun" \
 
 USER root
 
-# Thai runtime (#212 part B): th_TH locale, Bangkok time for OS tools, and the Laksaman font
-# (TH Sarabun New compatible) for wkhtmltopdf. LANG stays as the base image sets it.
+# Thai runtime (#212 part B): th_TH locale, Bangkok time for OS tools, and Thai fonts.
+# LANG stays as the base image sets it. Noto Sans Thai is the fallback for Thai text in PDF
+# reports: wkhtmltopdf misplaces the upper vowels of the TLWG fonts at report sizes.
+# Laksaman (TH Sarabun New compatible) stays for documents that ask for it by name.
 ENV TZ=Asia/Bangkok
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends locales tzdata fonts-tlwg-laksaman \
+  && apt-get install -y --no-install-recommends locales tzdata fonts-noto-core fonts-tlwg-laksaman \
+  && printf '%s\n' '<?xml version="1.0"?>' '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">' '<fontconfig>' \
+    '  <match target="pattern">' \
+    '    <edit name="family" mode="append" binding="strong"><string>Noto Sans Thai</string></edit>' \
+    '  </match>' '</fontconfig>' > /etc/fonts/conf.d/99-nirun-thai.conf \
+  && fc-cache -f \
   && locale-gen en_US.UTF-8 th_TH.UTF-8 \
   && ln -snf "/usr/share/zoneinfo/$TZ" /etc/localtime \
   && echo "$TZ" > /etc/timezone \
