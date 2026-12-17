@@ -1,0 +1,68 @@
+# Run the tests inside the image built from this repository's Dockerfile.
+# test.yml uses the OCA CI images, which only exist with Python 3.10 for 19.0;
+# the deployed image (odoo:19.0) runs Python 3.12.
+name: tests on the runtime image
+
+on:
+  pull_request:
+    branches:
+      - "19.0*"
+  push:
+    branches:
+      - "19.0"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test with the runtime image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+    env:
+      EXCLUDE: l10n_th_icd9cm,l10n_th_icd10tm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the runtime image
+        run: docker build -t nirun:runtime .
+      - name: Add the test dependencies
+        run: |
+          docker build -t nirun:test -f - . <<'DOCKERFILE'
+          FROM nirun:runtime
+          USER root
+          RUN pip3 install --no-cache-dir --break-system-packages --no-deps \
+              -r /mnt/extra-addons/test-requirements.txt
+          USER odoo
+          DOCKERFILE
+          docker run --rm --entrypoint python3 nirun:test --version
+      - name: Install the modules and run their tests
+        run: |
+          modules=$(python3 - <<'PY'
+          import ast, glob, os
+          exclude = set(os.environ["EXCLUDE"].split(","))
+          names = []
+          for path in glob.glob("*/__manifest__.py"):
+              name = os.path.dirname(path)
+              with open(path, encoding="utf-8") as manifest:
+                  if name not in exclude and ast.literal_eval(manifest.read()).get("installable", True):
+                      names.append(name)
+          print(",".join(sorted(names)))
+          PY
+          )
+          echo "Modules: $modules"
+          set -o pipefail
+          docker run --rm --network host -e HOST=localhost -e USER=odoo nirun:test \
+            odoo -d test -i "$modules" --with-demo --test-enable \
+            --test-tags "/${modules//,/,/}" --stop-after-init 2>&1 | tee odoo.log
+      - name: Check the log for errors
+        run: |
+          ! grep -E ' (ERROR|CRITICAL) ' odoo.log
+          grep -E 'odoo\.tests\.(stats|result)' odoo.log | tail -80
