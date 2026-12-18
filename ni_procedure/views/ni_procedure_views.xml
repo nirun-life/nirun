@@ -21,6 +21,12 @@
             <search>
                 <field name="patient_id" />
                 <filter
+                    name="self_performed"
+                    string="Self-performed"
+                    domain="[('performer_ref', '=like', 'ni.patient,%')]"
+                />
+                <separator />
+                <filter
                     name="occurrence_today"
                     string="Today"
                     domain="[
@@ -48,7 +54,6 @@
                 <searchpanel>
                     <field name="company_id" groups="base.group_multi_company" icon="fa-building" />
                     <field name="category_id" enable_counters="1" />
-                    <field name="performer_id" enable_counters="1" icon="fa-user" />
                     <field name="outcome_id" enable_counters="1" icon="fa-bullseye" />
                 </searchpanel>
             </search>
@@ -95,7 +100,7 @@
                 <field name="period_end" optional="hide" />
                 <field name="duration_hours" widget="float_time" optional="hide" />
                 <field name="location_id" optional="hide" />
-                <field name="performer_id" widget="many2one_avatar_employee" optional="hide" />
+                <field name="performer_ref" optional="hide" />
                 <field
                     name="outcome_id"
                     widget="badge"
@@ -190,7 +195,7 @@
                         </group>
                         <group>
                             <field name="company_id" invisible="1" options="{'no_open': True}" />
-                            <field name="performer_id" widget="many2one_avatar_employee" />
+                            <field name="performer_ref" options="{'no_create': True}" />
                             <field name="location_id" options="{'no_open': True}" />
                             <field name="outcome_id" widget="radio" options="{'no_open': True}" />
                         </group>
@@ -211,7 +216,6 @@
             <kanban>
                 <field name="name" />
                 <field name="code" />
-                <field name="performer_id" />
                 <field name="period_start" />
                 <field name="state" />
                 <templates>
@@ -235,7 +239,7 @@
                                     </div>
                                 </div>
                                 <div class="oe_kanban_bottom_right mr4">
-                                    <field name="performer_id" widget="many2one_avatar_employee" />
+                                    <field name="performer_ref" widget="reference" />
                                 </div>
                             </div>
                         </div>

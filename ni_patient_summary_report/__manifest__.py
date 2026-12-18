@@ -3,7 +3,7 @@
 {
     "name": "Patients - Summary Report",
     "summary": "Comprehensive patient summary and medical certificate reports",
-    "version": "16.0.0.1.1",
+    "version": "16.0.0.2.0",
     "development_status": "Alpha",
     "category": "Medical",
     "author": "NSTDA, DADOS, Harit, Kawin",

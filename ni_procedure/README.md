@@ -17,6 +17,23 @@ foundation so performed procedures can be recorded with consistent coding, outco
 | `ni.procedure.category` | Procedure category vocabulary    |
 | `ni.procedure.outcome`  | Procedure outcome vocabulary     |
 
+## Performer API
+
+- `performer_ref` is a required, stored, indexed reference. Ordinary procedures default to the current user's employee. Users
+  without an employee must select a performer. For self-performance, explicitly reference the procedure's own patient.
+
+```python
+values = {"patient_id": patient.id, "code_id": procedure_code.id}
+values["performer_ref"] = f"ni.patient,{patient.id}"
+procedure = env["ni.procedure"].create(values)
+```
+
+- Pass a string such as `hr.employee,42` or `ni.patient,17` to `create` and `write`. Creation rejects recordsets because Odoo 16
+  can store their Python representation, which breaks reference searches. Changing the patient alone on a self-performed
+  procedure is rejected. Integrations own any additional eligibility rules.
+- Search by reference string, for example `[("performer_ref", "=", f"hr.employee,{employee.id}")]`. The form selects the
+  performer type and record. The Self-performed filter replaces the employee-only search panel entry.
+
 ## Data and Views
 
 - `data/ir_sequence_data.xml` provides procedure sequencing support.
@@ -29,8 +46,13 @@ foundation so performed procedures can be recorded with consistent coding, outco
 
 - `security/ni_procedure_group.xml` defines procedure access groups.
 - `security/ni_procedure_security.xml` and `security/ir.model.access.csv` control permissions and record visibility.
-- The module depends on `ni_patient` and `mail`.
+- Viewers can read, users can create and edit, and managers can delete within allowed companies. Self-performance grants no
+  patient login or additional access rights.
+- `hr.employee` blocks deletion of referenced employees. The check uses elevated read access across companies, including
+  archived records, because references have no foreign key. Archive these employees instead.
+- The module depends on `ni_patient`, `hr` and `mail`.
 
 ## Verification
 
+- `tests/test_ni_procedure.py` covers employee defaults, self-performance, reference searches, form edits and access.
 - Re-check encounter procedure flows and terminology views after changing coded fields, permissions, or sequence behavior.

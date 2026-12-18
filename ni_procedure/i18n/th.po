@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-08-15 03:31+0000\n"
-"PO-Revision-Date: 2023-08-15 03:31+0000\n"
+"POT-Creation-Date: 2026-12-18 10:40+0000\n"
+"PO-Revision-Date: 2026-12-18 10:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -54,6 +54,14 @@ msgstr "เปิดใช้งาน"
 #: model_terms:ir.ui.view,arch_db:ni_procedure.ni_procedure_view_tree
 msgid "Add procedure"
 msgstr "เพิ่มหัตถการ"
+
+#. module: ni_procedure
+#. odoo-python
+#: code:addons/ni_procedure/models/hr_employee.py:0
+#, python-format
+msgid ""
+"Archive employees who have performed procedures instead of deleting them."
+msgstr "ให้เก็บถาวรพนักงานที่มีประวัติทำหัตถการแทนการลบ"
 
 #. module: ni_procedure
 #: model_terms:ir.ui.view,arch_db:ni_procedure.ni_procedure_category_view_form
@@ -211,6 +219,11 @@ msgid "Education"
 msgstr "การศึกษา"
 
 #. module: ni_procedure
+#: model:ir.model,name:ni_procedure.model_hr_employee
+msgid "Employee"
+msgstr "พนักงาน"
+
+#. module: ni_procedure
 #: model:ir.model,name:ni_procedure.model_ni_encounter
 #: model_terms:ir.ui.view,arch_db:ni_procedure.ni_procedure_view_search
 msgid "Encounter"
@@ -220,6 +233,11 @@ msgstr "ข้อมูลรับบริการ"
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__encounter_id
 msgid "Encounter No."
 msgstr "เลขรับบริการ"
+
+#. module: ni_procedure
+#: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__enforce_specialty
+msgid "Enforce Specialty"
+msgstr "บังคับระบุสาขาเฉพาะทาง"
 
 #. module: ni_procedure
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__event_id
@@ -286,6 +304,13 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ni_procedure.selection__ni_procedure_outcome__display_class__info
 msgid "Info"
 msgstr ""
+
+#. module: ni_procedure
+#. odoo-python
+#: code:addons/ni_procedure/models/ni_procedure.py:0
+#, python-format
+msgid "Invalid procedure performer."
+msgstr "ผู้ดำเนินการไม่ถูกต้อง"
 
 #. module: ni_procedure
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__message_is_follower
@@ -411,6 +436,13 @@ msgid "Occurrence Date"
 msgstr "วันที่"
 
 #. module: ni_procedure
+#. odoo-python
+#: code:addons/ni_procedure/models/ni_procedure.py:0
+#, python-format
+msgid "Only the procedure's own patient can perform it."
+msgstr "ผู้รับบริการที่ดำเนินการเองต้องเป็นผู้รับบริการของรายการนี้"
+
+#. module: ni_procedure
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__outcome_id
 #: model_terms:ir.ui.view,arch_db:ni_procedure.ni_procedure_view_search
 msgid "Outcome"
@@ -434,14 +466,15 @@ msgstr ""
 #. module: ni_procedure
 #: model:ir.model,name:ni_procedure.model_ni_patient
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__patient_id
+#: model:ir.model.fields.selection,name:ni_procedure.selection__ni_procedure__performer_ref__ni_patient
 #: model_terms:ir.ui.view,arch_db:ni_procedure.ni_procedure_view_search
 msgid "Patient"
 msgstr "ผู้รับบริการ"
 
 #. module: ni_procedure
-#: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__performer_id
+#: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__performer_ref
 msgid "Performer"
-msgstr "ผู้ทำหัตถการ"
+msgstr "ผู้ดำเนินการ"
 
 #. module: ni_procedure
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__period_mode
@@ -541,6 +574,30 @@ msgid "See More"
 msgstr "ดูเพิ่มเติม"
 
 #. module: ni_procedure
+#. odoo-python
+#: code:addons/ni_procedure/models/ni_procedure.py:0
+#: code:addons/ni_procedure/models/ni_procedure.py:0
+#, python-format
+msgid "Select an employee or the procedure's own patient."
+msgstr "เลือกพนักงานหรือผู้รับบริการของรายการนี้"
+
+#. module: ni_procedure
+#: model:ir.model.fields,help:ni_procedure.field_ni_procedure__performer_ref
+msgid ""
+"Select the staff member who performed the procedure. Your employee record is"
+" selected by default if available. For a self-performed procedure, select "
+"the patient on this record."
+msgstr ""
+"เลือกเจ้าหน้าที่ที่ทำหัตถการ หากบัญชีของคุณเชื่อมกับข้อมูลพนักงาน "
+"ระบบจะเลือกคุณไว้ล่วงหน้า หากผู้รับบริการทำหัตถการเอง "
+"ให้เลือกผู้รับบริการของรายการนี้"
+
+#. module: ni_procedure
+#: model_terms:ir.ui.view,arch_db:ni_procedure.ni_procedure_view_search
+msgid "Self-performed"
+msgstr "ผู้รับบริการดำเนินการเอง"
+
+#. module: ni_procedure
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure_category__sequence
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure_code__sequence
 #: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure_outcome__sequence
@@ -561,6 +618,11 @@ msgstr "ตั้งแต่วันที่"
 #: model:ni.procedure.category,name:ni_procedure.categ_social_service
 msgid "Social service procedure (procedure)"
 msgstr "บริการทางสังคม"
+
+#. module: ni_procedure
+#: model:ir.model.fields.selection,name:ni_procedure.selection__ni_procedure__performer_ref__hr_employee
+msgid "Staff"
+msgstr "เจ้าหน้าที่"
 
 #. module: ni_procedure
 #: model_terms:ir.ui.view,arch_db:ni_procedure.ni_procedure_view_form
@@ -640,6 +702,11 @@ msgstr ""
 #: model:res.groups,name:ni_procedure.group_user
 msgid "User"
 msgstr "ผู้ใช้งาน"
+
+#. module: ni_procedure
+#: model:ir.model.fields,field_description:ni_procedure.field_ni_procedure__user_specialty
+msgid "User Specialty"
+msgstr "สาขาเฉพาะทางของผู้ใช้"
 
 #. module: ni_procedure
 #: model:res.groups,name:ni_procedure.group_viewer

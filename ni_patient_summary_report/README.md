@@ -17,7 +17,7 @@ also adds encounter-class actions and company options that control how some medi
 
 ## Reports and Data
 
-- `reports/summary_report*.xml` defines the patient summary report.
+- `reports/summary_report*.xml` shows each procedure's employee or self-performing patient through `ni.procedure.performer_ref`.
 - `reports/medical_certificate_*.xml` defines the medical certificate report and template set.
 - `reports/patient_signature_list_report*.xml` defines the signature list report.
 - `data/ni_encounter_class_data.xml` seeds encounter classes used by the reporting workflow.

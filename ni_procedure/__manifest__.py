@@ -3,14 +3,14 @@
 {
     "name": "Procedure",
     "summary": "Medical procedures and surgical interventions tracking",
-    "version": "16.0.0.1.1",
+    "version": "16.0.0.2.0",
     "development_status": "Alpha",
     "category": "Medical/Summary",
     "author": "NSTDA, Piruin P.",
     "website": "https://nirun.life/",
     "license": "LGPL-3",
     "maintainers": ["piruin"],
-    "depends": ["ni_patient", "mail"],
+    "depends": ["ni_patient", "hr", "mail"],
     "data": [
         "security/ni_procedure_group.xml",
         "security/ni_procedure_security.xml",
