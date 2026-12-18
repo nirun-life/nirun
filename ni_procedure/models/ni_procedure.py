@@ -1,5 +1,8 @@
 #  Copyright (c) 2022-2023. NSTDA
-from odoo import api, fields, models
+import re
+
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class Procedure(models.Model):
@@ -31,9 +34,49 @@ class Procedure(models.Model):
     )
     outcome_display_class = fields.Selection(related="outcome_id.display_class")
     note = fields.Text(help="Further Information")
-    performer_id = fields.Many2one(
-        "hr.employee", required=True, default=lambda self: self.env.user.employee_id
+    performer_ref = fields.Reference(
+        [("ni.patient", "Patient"), ("hr.employee", "Staff")],
+        string="Performer",
+        help=(
+            "Select the staff member who performed the procedure. "
+            "Your employee record is selected by default if available. "
+            "For a self-performed procedure, select the patient on this record."
+        ),
+        required=True,
+        index=True,
+        default=lambda self: (
+            f"hr.employee,{self.env.user.employee_id.id}"
+            if self.env.user.employee_id
+            else False
+        ),
     )
+
+    def _prepare_create_values(self, vals_list):
+        prepared = super()._prepare_create_values(vals_list)
+        for vals in prepared:
+            reference = vals.get("performer_ref")
+            if not reference:
+                raise ValidationError(
+                    _("Select an employee or the procedure's own patient.")
+                )
+            if not isinstance(reference, str) or not re.fullmatch(
+                r"(hr\.employee|ni\.patient),[1-9][0-9]*", reference
+            ):
+                raise ValidationError(_("Invalid procedure performer."))
+        return prepared
+
+    @api.constrains("patient_id", "performer_ref")
+    def _check_performer_patient(self):
+        for procedure in self:
+            performer = procedure.performer_ref
+            if not performer:
+                raise ValidationError(
+                    _("Select an employee or the procedure's own patient.")
+                )
+            if performer._name == "ni.patient" and performer != procedure.patient_id:
+                raise ValidationError(
+                    _("Only the procedure's own patient can perform it.")
+                )
 
     def _name_search(
         self, name="", args=None, operator="ilike", limit=100, name_get_uid=None

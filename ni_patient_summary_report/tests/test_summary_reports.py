@@ -1,5 +1,7 @@
 #  Copyright (c) 2026 NSTDA
 
+from lxml import html as lxml_html
+
 from odoo.tests import TransactionCase, tagged
 
 
@@ -49,7 +51,7 @@ class TestSummaryReports(TransactionCase):
             {
                 "patient_id": cls.patient.id,
                 "encounter_id": cls.encounter.id,
-                "performer_id": cls.performer.id,
+                "performer_ref": f"hr.employee,{cls.performer.id}",
                 "code_id": env["ni.procedure.code"]
                 .create({"name": "Summary Dressing", "code": "SUM-DR"})
                 .id,
@@ -61,7 +63,7 @@ class TestSummaryReports(TransactionCase):
             {
                 "patient_id": cls.patient.id,
                 "encounter_id": cls.encounter.id,
-                "performer_id": cls.performer.id,
+                "performer_ref": f"hr.employee,{cls.performer.id}",
                 "code_id": env["ni.procedure.code"]
                 .create({"name": "Summary Injection", "code": "SUM-IJ"})
                 .id,
@@ -89,6 +91,28 @@ class TestSummaryReports(TransactionCase):
             b"Dr. Summary",
         ):
             self.assertIn(text, html)
+
+    def test_summary_shows_performer_in_each_procedure_cell(self):
+        self.env["ni.procedure"].create(
+            {
+                "patient_id": self.patient.id,
+                "encounter_id": self.encounter.id,
+                "performer_ref": f"ni.patient,{self.patient.id}",
+                "code_id": self.env["ni.procedure.code"]
+                .create({"name": "Self exercise", "code": "SUM-EX"})
+                .id,
+            }
+        )
+        report = lxml_html.fromstring(
+            self._render("ni_patient_summary_report.action_report_summary")
+        )
+        for name, performer in [
+            ("Self exercise", "Summary P."),
+            ("Summary Dressing", "Dr. Summary"),
+        ]:
+            cells = report.xpath("//td[span[normalize-space(.)=$name]]", name=name)
+            self.assertEqual(len(cells), 1)
+            self.assertIn(performer, cells[0].text_content())
 
     def test_referral_report(self):
         html = self._render("ni_patient_summary_report.action_report_referral")
