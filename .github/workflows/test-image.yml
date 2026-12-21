@@ -84,5 +84,7 @@ jobs:
           exit $missing
       - name: Check the log for errors
         run: |
-          ! grep -E ' (ERROR|CRITICAL) ' odoo.log
+          if grep -E ' (ERROR|CRITICAL) ' odoo.log; then
+            exit 1
+          fi
           grep -E 'odoo\.tests\.(stats|result)' odoo.log | tail -80
