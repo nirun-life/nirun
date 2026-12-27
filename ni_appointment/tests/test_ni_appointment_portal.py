@@ -1,7 +1,7 @@
 #  Copyright (c) 2026 NSTDA
 
 from odoo import http
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from .common import create_appointment_data
@@ -39,7 +39,7 @@ class TestAppointmentPortal(HttpCase):
         response = self.url_open(f"/my/appointment/{self.other.id}")
         self.assertNotIn("Other Check-up", response.text)
 
-    def _cancel(self, appointment):
+    def _cancel(self, appointment, **data):
         reason = self.env["ni.appointment.cancel.reason"].search([], limit=1)
         return self.url_open(
             "/appointment/cancel",
@@ -48,8 +48,14 @@ class TestAppointmentPortal(HttpCase):
                 "reason_id": reason.id,
                 "reason_detail": "Cannot come",
                 "csrf_token": http.Request.csrf_token(self),
+                **data,
             },
         )
+
+    def _login_as(self, group):
+        user = new_test_user(self.env, login="ni_appointment_staff", groups=group)
+        self.authenticate(user.login, user.login)
+        return user
 
     def test_cancel_own_appointment(self):
         self._cancel(self.mine)
@@ -59,6 +65,27 @@ class TestAppointmentPortal(HttpCase):
     def test_cannot_cancel_another_patient_appointment(self):
         self._cancel(self.other)
         self.assertEqual(self.other.state, "active")
+
+    def test_viewer_cancels_only_when_attending(self):
+        viewer = self._login_as("ni_patient.group_viewer")
+        self._cancel(self.other)
+        self.assertEqual(self.other.state, "active")
+        self.assertFalse(self.other.cancel_reason_id)
+        self.other.partner_ids += viewer.partner_id
+        self._cancel(self.other)
+        self.assertEqual(self.other.state, "revoked")
+
+    def test_user_with_write_access_can_cancel(self):
+        self._login_as("ni_patient.group_user")
+        self._cancel(self.other)
+        self.assertEqual(self.other.state, "revoked")
+
+    def test_cancel_with_invalid_values(self):
+        for data in ({"appointment_id": "x"}, {"reason_id": "x"}, {"reason_id": ""}):
+            with self.subTest(data=data):
+                response = self._cancel(self.mine, **data)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(self.mine.state, "active")
 
     def test_cancel_only_by_post_with_csrf(self):
         reason = self.env["ni.appointment.cancel.reason"].search([], limit=1)
