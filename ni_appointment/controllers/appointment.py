@@ -107,22 +107,26 @@ class AppointmentPortal(CustomerPortal):
 
         try:
             appointment_id = int(post.get("appointment_id"))
+            reason_id = int(post.get("reason_id") or 0)
             appoint = self._document_check_access("ni.appointment", appointment_id)
+            if request.env.user.partner_id not in appoint.partner_ids:
+                record = request.env["ni.appointment"].browse(appointment_id)
+                record.check_access_rights("write")
+                record.check_access_rule("write")
         except (AccessError, MissingError, TypeError, ValueError):
             return request.redirect("/my/appointment")
         reason = (
             request.env["ni.appointment.cancel.reason"]
             .sudo()
-            .browse(int(post.get("reason_id") or 0))
+            .browse(reason_id)
             .exists()
         )
         if not reason or appoint.state not in ("draft", "active"):
             return request.redirect("/my/appointment/%s" % appointment_id)
-        reason_id = reason.id
         reason_detail = (post.get("reason_detail") or "").strip()
         appoint.write(
             {
-                "cancel_reason_id": reason_id,
+                "cancel_reason_id": reason.id,
                 "cancel_note": reason_detail,
                 "state": "revoked",
             }
