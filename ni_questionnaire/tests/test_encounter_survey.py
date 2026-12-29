@@ -53,3 +53,15 @@ class TestEncounterSurvey(HttpCase):
         token = encounter.sudo().response_id.access_token
         self.assertIn(f"answer_token={token}", action["url"])
         self.assertEqual(action["target"], "new")
+
+    def test_completed_response_becomes_the_latest(self):
+        encounter = self.encounter.with_user(self.clinician)
+        encounter.action_start_survey()
+        response = encounter.sudo().response_id
+        self.assertFalse(self.encounter.response_latest_id)
+
+        response._mark_done()
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+        self.assertEqual(self.encounter.response_latest_id.id, response.id)
