@@ -3,7 +3,7 @@
 {
     "name": "Questionnaire",
     "summary": "Patient questionnaires and survey administration",
-    "version": "16.0.0.5.1",
+    "version": "16.0.0.5.2",
     "development_status": "Alpha",
     "category": "Healthcare",
     "author": "NSTDA, Piruin P.",

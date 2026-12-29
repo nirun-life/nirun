@@ -103,18 +103,20 @@ class Encounter(models.Model):
         self.ensure_one()
         # create a response and link it to this applicant
         if not self.response_id:
-            response = self.survey_id._create_answer(
-                partner=self.partner_id,
+            # With partner=<patient>, core rejects the clinician's session as
+            # "answer_wrong_user". Superuser, as in the survey_subject wizard: core
+            # only lets a survey officer create answers on their own surveys.
+            response = self.survey_id.sudo()._create_answer(
+                user=self.env.user,
                 subject_model="ni.encounter",
                 subject_id=self.id,
+                patient_id=self.patient_id.id,
+                encounter_id=self.id,
             )
             self.response_id = response.id
         else:
             response = self.response_id
-        # grab the token of the response and start surveying
-        action = self.survey_id.with_context(
-            survey_token=response.token
-        ).action_start_survey()
+        action = self.survey_id.action_start_survey(answer=response)
         action.update({"target": "new"})
         return action
 
@@ -125,9 +127,7 @@ class Encounter(models.Model):
         if not self.response_id:
             return self.survey_id.action_print_survey()
         else:
-            action = self.survey_id.with_context(
-                survey_token=self.response_id.token
-            ).action_print_survey()
+            action = self.survey_id.action_print_survey(answer=self.response_id)
             action.update({"target": "new"})
             return action
 
